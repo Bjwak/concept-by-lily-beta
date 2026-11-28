@@ -329,17 +329,22 @@ async function loadNewArrivals() {
 
   try {
     // La carga de tiendas se inicia en el bootstrap; si se demora, no bloqueamos las novedades.
+    const visibleHomepageIds = new Set(storeRows.filter(store => store.is_active && store.catalog_enabled !== false && store.show_in_homepage === true).map(store => store.id));
+    if (!visibleHomepageIds.size) {
+      message.textContent = "Muy pronto encontrarás aquí nuestros productos disponibles.";
+      return;
+    }
     const { data: products, error } = await supabase
       .from("products")
       .select("id, store_id, category_id, name, price, currency, created_at, is_archived")
+      .in("store_id", [...visibleHomepageIds])
       .eq("is_active", true)
       .eq("is_archived", false)
       .order("created_at", { ascending: false })
       .limit(24);
 
     if (error) throw error;
-    const visibleHomepageIds = new Set(storeRows.filter(store => store.is_active && store.catalog_enabled !== false && store.show_in_homepage === true).map(store => store.id));
-    const visibleProducts = (products || []).filter(product => (activeStoreIds === null || activeStoreIds.has(product.store_id)) && visibleHomepageIds.has(product.store_id));
+    const visibleProducts = (products || []).filter(product => activeStoreIds === null || activeStoreIds.has(product.store_id));
     const productIds = visibleProducts.map(product => product.id);
     if (!productIds.length) {
       message.textContent = "Muy pronto encontrarás aquí nuestros productos disponibles.";
