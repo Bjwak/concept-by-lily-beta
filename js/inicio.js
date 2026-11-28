@@ -51,7 +51,7 @@ async function loadHomepageSettings() {
   } else {
     homepageSettings = data?.settings || null;
   }
-  if (homepageSettings?.homepage_enabled === false) {
+  if (!isAdminPreview && homepageSettings?.homepage_enabled === false) {
     const { data: directStores, error: storeError } = await supabase.from("stores")
       .select("slug").eq("is_active", true).eq("catalog_enabled", true).order("homepage_order");
     if (!storeError) {
@@ -400,6 +400,61 @@ async function loadNewArrivals() {
   }
 }
 
+
+const ADMIN_PREVIEW_ORIGIN="https://concept-by-lily-admin-beta.pages.dev";
+const isAdminPreview=new URLSearchParams(location.search).get("adminPreview")==="1";
+let adminPreviewPending=null,homepageReadyForPreview=false;
+const adminPreviewObjectUrls=new Map();
+function adminPreviewFileUrl(file){
+ if(!(file instanceof Blob))return "";
+ const key=[file.name||"image",file.size,file.lastModified||0].join(":");
+ if(!adminPreviewObjectUrls.has(key))adminPreviewObjectUrls.set(key,URL.createObjectURL(file));
+ return adminPreviewObjectUrls.get(key);
+}
+function reportAdminPreviewHeight(){
+ if(!isAdminPreview||parent===window)return;
+ parent.postMessage({type:"concept-lily-preview-size",height:Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)},ADMIN_PREVIEW_ORIGIN);
+}
+function applyAdminPreviewPayload(payload){
+ if(!isAdminPreview||!payload?.settings||!Array.isArray(payload.stores))return;
+ homepageSettings=payload.settings;storeRows=payload.stores;
+ STORE_LINKS=Object.fromEntries(storeRows.map(store=>[store.id,store.slug]));
+ activeStoreIds=new Set(storeRows.filter(store=>store.is_active&&store.catalog_enabled!==false).map(store=>store.id));
+ applyHomepageSettings();
+ const images=payload.images||{};
+ const heroUrl=adminPreviewFileUrl(images.hero),hero=document.querySelector("[data-home-hero-image]");
+ if(hero&&heroUrl){hero.src=heroUrl;hero.hidden=false;}
+ const logoUrl=adminPreviewFileUrl(images.logo),logo=document.getElementById("brand-logo-image");
+ if(logo&&logoUrl){logo.src=logoUrl;logo.hidden=false;}
+ const backgroundUrl=adminPreviewFileUrl(images.background);
+ if(backgroundUrl){
+  let layer=document.getElementById("homepageBackgroundLayer");
+  if(!layer){layer=document.createElement("div");layer.id="homepageBackgroundLayer";layer.className="homepage-background-layer";layer.setAttribute("aria-hidden","true");document.body.prepend(layer);}
+  layer.style.backgroundImage='linear-gradient(rgba(255,250,252,.62),rgba(255,250,252,.62)),url("'+backgroundUrl.replace(/"/g,"%22")+'")';
+  document.body.classList.add("homepage-has-background");
+ }
+ Object.entries(images.cards||{}).forEach(([slug,file])=>{
+  const url=adminPreviewFileUrl(file),store=storeRows.find(row=>row.slug===slug);if(!url||!store)return;
+  const card=document.querySelector('.collection-card[data-store-id="'+CSS.escape(store.id)+'"]');if(!card)return;
+  let image=card.querySelector(".collection-card-image");
+  if(!image){image=document.createElement("img");image.className="collection-card-image";image.alt="";image.setAttribute("aria-hidden","true");image.draggable=false;card.prepend(image);}
+  image.src=url;const cfg=homepageSettings.cards?.[slug]||{};
+  image.style.objectPosition=Math.max(0,Math.min(100,Number(cfg.image_position_x??50)))+"% "+Math.max(0,Math.min(100,Number(cfg.image_position_y??50)))+"%";
+  image.style.transform="scale("+ (Math.max(100,Math.min(200,Number(cfg.image_zoom??100)))/100).toFixed(2)+")";
+ });
+ document.body.classList.remove("homepage-config-loading","homepage-admin-preview-loading");
+ document.body.classList.add("homepage-admin-preview");reportAdminPreviewHeight();
+}
+window.addEventListener("message",event=>{
+ if(!isAdminPreview||event.origin!==ADMIN_PREVIEW_ORIGIN||event.data?.type!=="concept-lily-admin-preview")return;
+ adminPreviewPending=event.data;if(homepageReadyForPreview)applyAdminPreviewPayload(adminPreviewPending);
+});
+if(isAdminPreview){
+ document.body.classList.add("homepage-admin-preview-loading");
+ window.addEventListener("load",reportAdminPreviewHeight);
+ if("ResizeObserver"in window)new ResizeObserver(reportAdminPreviewHeight).observe(document.documentElement);
+}
+
 const withHomepageTimeout = (promise, label) => Promise.race([
   promise,
   new Promise((_, reject) => setTimeout(() => reject(new Error("Tiempo de espera agotado al cargar " + label)), 10000))
@@ -409,7 +464,9 @@ Promise.allSettled([
   withHomepageTimeout(loadStoreVisibility(), "las tiendas")
 ]).then(() => {
   applyHomepageSettings();
-  return loadNewArrivals();
+  homepageReadyForPreview = true;
+  if (adminPreviewPending) applyAdminPreviewPayload(adminPreviewPending);
+  return loadNewArrivals().then(() => { reportAdminPreviewHeight(); });
 }).catch(error => {
   console.error("No se pudo iniciar la portada:", error);
   loadNewArrivals();
