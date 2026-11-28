@@ -1202,3 +1202,8 @@ body.homepage-config-loading main,body.homepage-config-loading .site-header,body
 .collection-grid[data-template="grid"] .collection-card[data-card-size="compact"]{grid-row:span 1!important}
 .collection-grid[data-template="grid"] .collection-card[data-card-size="large"]{grid-row:span 3!important}
 .collection-grid[data-template="grid"] .collection-card[data-card-size="wide"]{grid-column:span 2!important;grid-row:span 2!important;aspect-ratio:2.84/1!important}
+
+@media(max-width:760px){
+ .collection-grid[data-template="grid"]{grid-auto-rows:calc(100cqw / 1.48 / 2)!important}
+ .collection-grid[data-template="grid"] .collection-card[data-card-size="wide"]{grid-column:span 1!important;grid-row:span 2!important;aspect-ratio:auto!important}
+}
