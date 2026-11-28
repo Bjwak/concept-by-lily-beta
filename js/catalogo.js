@@ -1,6 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
 const cfg=window.CATALOG_CONFIG,$=id=>document.getElementById(id);
+const requestedProductId=new URLSearchParams(window.location.search).get("producto");
 let products=[],categories=[],activeCategory="all",cart=new Map(),selection=new Map(),quickViewProductId=null,quickViewImageIndex=0,quickViewHistoryOpen=false;
 
 let catalogSettings={brand_name:"Concept by Lily",whatsapp_number:"+505 8798 4118",show_prices:true,show_stock:true,show_out_of_stock:true,show_descriptions:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
@@ -419,8 +420,11 @@ async function load(){
    colors:cor.data.filter(c=>c.product_id===p.id),
    visualAttributes:[...(visualByProduct.get(p.id)||[])],
    images:ir.data.filter(i=>i.product_id===p.id).map(i=>({...i,attributeValues:rulesByImage.get(i.id)||{}}))
-  })).filter(p=>p.variants.length);
+  }));
+  // Mantener productos sin variantes para permitir abrir fichas desde enlaces directos.
+  // Se muestran como no disponibles; esto no habilita compras sin stock.
   restoreCartDraft();renderCategories();renderProducts();renderCart();$("catalogMessage").textContent="";
+  if(requestedProductId&&products.some(product=>product.id===requestedProductId))renderQuickView(requestedProductId);
  }catch(e){
   console.error("Catalog load error",e);
   $("catalogMessage").textContent="No fue posible cargar el catálogo. Revisa conexión, permisos de lectura y la migración de atributos visuales en Supabase.";
