@@ -253,7 +253,7 @@ function applyHomepageSettings() {
     const template = count <= 1 ? "one" : count === 2 ? "two" : count === 3 ? "three" : "grid";
     grid.dataset.template = template;
     if (template === "grid") {
-      grid.style.gridTemplateColumns = "repeat(auto-fit,minmax(260px,1fr))";
+      grid.style.gridTemplateColumns = "repeat(2,minmax(0,1fr))";
       visibleCards.forEach(card => { card.dataset.layoutPosition = "auto"; card.style.gridArea = "auto"; });
       visibleCards.sort((a,b) => (Number(storeRows.find(s=>s.id===a.dataset.storeId)?.homepage_order)||0) - (Number(storeRows.find(s=>s.id===b.dataset.storeId)?.homepage_order)||0)).forEach(card => grid.appendChild(card));
     } else {
