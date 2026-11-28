@@ -206,6 +206,8 @@ function applyHomepageSettings() {
     const store = storeRows.find(item => item.id === storeId);
     const slug = store?.slug || STORE_LINKS[storeId];
     const cardConfig = cards[slug] || {};
+    const cardSize = ['compact','medium','large','wide'].includes(cardConfig.card_size) ? cardConfig.card_size : 'medium';
+    card.dataset.cardSize = cardSize;
     card.hidden = !(store && store.is_active && store.catalog_enabled !== false && store.show_in_homepage === true);
     const title = card.querySelector(".card-title");
     const action = card.querySelector(".card-action");
