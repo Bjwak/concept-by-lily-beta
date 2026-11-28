@@ -1186,7 +1186,6 @@ body.homepage-config-loading main,body.homepage-config-loading .site-header,body
 .collection-grid[data-template="two"] .collection-card{aspect-ratio:1.42/1!important;min-height:0!important}
 .collection-grid[data-template="three"]{grid-template-columns:minmax(0,1.235fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;aspect-ratio:1.9/1!important}
 .collection-grid[data-template="three"] .collection-card{aspect-ratio:auto!important;min-height:0!important}
-.collection-grid[data-template="three"] .collection-card[data-layout-position="left"]{grid-row:span 2!important}
 .collection-grid[data-template="three"] .collection-card[data-layout-position="right_top"],.collection-grid[data-template="three"] .collection-card[data-layout-position="right_bottom"]{min-height:0!important}
 .collection-grid[data-template="grid"] .collection-card-image,.collection-grid[data-template="one"] .collection-card-image,.collection-grid[data-template="two"] .collection-card-image,.collection-grid[data-template="three"] .collection-card-image{object-fit:cover;transform-origin:center center}
 @media(max-width:760px){
