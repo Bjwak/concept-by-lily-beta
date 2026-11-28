@@ -374,7 +374,17 @@ async function trackOrder(){
 const orderStatusLabels={pending_confirmation:"Pendiente de confirmación",confirmed:"Confirmado",preparing:"En preparación",ready_for_delivery:"Listo para entregar",in_transit:"En camino",delivered:"Entregado",cancelled_by_customer:"Cancelado por ti",cancelled_by_store:"Cancelado por la tienda",rejected:"Rechazado"};
 async function share(){try{if(!registeredOrder?.id||!$("invoiceArea").querySelector(".invoice-saved"))throw new Error("Primero registra el pedido para poder compartir su comprobante.");if(!window.html2canvas)throw Error("No se cargó html2canvas");const canvas=await html2canvas($("invoiceArea"),{backgroundColor:"#fff",scale:2}),blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob)throw Error("No se generó la imagen");const file=new File([blob],"Pedido-Concept-by-Lily.png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"Pedido Concept by Lily",text:"Hola, me gustaría realizar este pedido."});else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;a.click();URL.revokeObjectURL(u);alert("La proforma se descargó. Puedes adjuntarla en WhatsApp.")}}catch(e){if(!String(e.message).toLowerCase().includes("cancel")){console.error(e);alert("No fue posible compartir la proforma.")}}}
 async function resolveCatalogStore(){
- if(cfg.storeId)return true;
+ if(cfg.storeId){
+  const {data:configuredStore,error:storeError}=await supabase.from("stores").select("id,name,slug,is_active,catalog_enabled").eq("id",cfg.storeId).maybeSingle();
+  if(storeError)throw storeError;
+  if(!configuredStore||!configuredStore.is_active||configuredStore.catalog_enabled===false){
+   $("catalogMessage").textContent="Este catálogo no está disponible o fue desactivado.";
+   $("productsContainer").innerHTML='<div class="empty-state"><h2>Catálogo no disponible</h2><p>Esta tienda está inactiva o su catálogo fue deshabilitado.</p></div>';
+   return false;
+  }
+  cfg.storeSlug=configuredStore.slug;cfg.storeName=configuredStore.name;
+  return true;
+ }
  const slug=new URLSearchParams(window.location.search).get("tienda");
  let query=supabase.from("stores").select("id,name,slug,description,is_active,catalog_enabled").eq("is_active",true).eq("catalog_enabled",true).order("name");
  if(slug)query=query.eq("slug",slug);
