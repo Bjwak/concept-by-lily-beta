@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
-const cfg=window.CATALOG_CONFIG,$=id=>document.getElementById(id);
+const cfg=window.CATALOG_CONFIG || {},$=id=>document.getElementById(id);
 const requestedProductId=new URLSearchParams(window.location.search).get("producto");
 let products=[],categories=[],activeCategory="all",cart=new Map(),selection=new Map(),quickViewProductId=null,quickViewImageIndex=0,quickViewHistoryOpen=false;
 
@@ -373,9 +373,33 @@ async function trackOrder(){
 }
 const orderStatusLabels={pending_confirmation:"Pendiente de confirmación",confirmed:"Confirmado",preparing:"En preparación",ready_for_delivery:"Listo para entregar",in_transit:"En camino",delivered:"Entregado",cancelled_by_customer:"Cancelado por ti",cancelled_by_store:"Cancelado por la tienda",rejected:"Rechazado"};
 async function share(){try{if(!registeredOrder?.id||!$("invoiceArea").querySelector(".invoice-saved"))throw new Error("Primero registra el pedido para poder compartir su comprobante.");if(!window.html2canvas)throw Error("No se cargó html2canvas");const canvas=await html2canvas($("invoiceArea"),{backgroundColor:"#fff",scale:2}),blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob)throw Error("No se generó la imagen");const file=new File([blob],"Pedido-Concept-by-Lily.png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"Pedido Concept by Lily",text:"Hola, me gustaría realizar este pedido."});else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;a.click();URL.revokeObjectURL(u);alert("La proforma se descargó. Puedes adjuntarla en WhatsApp.")}}catch(e){if(!String(e.message).toLowerCase().includes("cancel")){console.error(e);alert("No fue posible compartir la proforma.")}}}
+async function resolveCatalogStore(){
+ if(cfg.storeId)return true;
+ const slug=new URLSearchParams(window.location.search).get("tienda");
+ let query=supabase.from("stores").select("id,name,slug,description,is_active,catalog_enabled").eq("is_active",true).eq("catalog_enabled",true).order("name");
+ if(slug)query=query.eq("slug",slug);
+ const {data,error}=slug?await query.maybeSingle():await query;
+ if(error)throw error;
+ if(slug){
+  if(!data){$("catalogMessage").textContent="Este catálogo no está disponible o fue desactivado.";return false;}
+  cfg.storeId=data.id;cfg.storeSlug=data.slug;cfg.storeName=data.name;
+  document.title=data.name+" | Concept by Lily";
+  const back=document.querySelector(".back-home");if(back){back.href="../";back.textContent="← Volver al inicio";}
+  return true;
+ }
+ const stores=data||[];
+ if(stores.length===1){cfg.storeId=stores[0].id;cfg.storeSlug=stores[0].slug;cfg.storeName=stores[0].name;return true;}
+ const container=$("productsContainer");
+ $("catalogMessage").textContent="";
+ $("categoryNav").hidden=true;$("productSearch").closest(".search-wrap").hidden=true;$("productCount").hidden=true;
+ $("cart").hidden=true;
+ container.innerHTML='<section class="store-selector"><p class="eyebrow">CATÁLOGOS</p><h1>Elige una tienda</h1><p>Selecciona la colección que deseas explorar.</p><div class="store-selector-grid">'+stores.map(store=>'<a class="store-selector-card" href="?tienda='+encodeURIComponent(store.slug)+'"><strong>'+esc(store.name)+'</strong><span>'+esc(store.description||"Explorar catálogo")+'</span><b>Ver catálogo ↗</b></a>').join("")+'</div></section>';
+ return false;
+}
 async function load(){
  $("catalogMessage").textContent="Cargando catálogo…";
  try{
+  if(!await resolveCatalogStore())return;
   const settingsResult=await supabase.from("store_settings").select("settings").eq("store_id",cfg.storeId).maybeSingle();
   if(!settingsResult.error&&settingsResult.data?.settings)catalogSettings={...catalogSettings,...settingsResult.data.settings};
   else if(settingsResult.error)console.warn("Se utilizarán los ajustes predeterminados del catálogo:",settingsResult.error.message);
