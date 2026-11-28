@@ -32,6 +32,7 @@
 
     const params = new URLSearchParams(window.location.search);
     const storeKey = params.get("tienda");
+    const requestedProductId = params.get("producto");
     const store = stores[storeKey];
 
     if (!store) {
@@ -47,13 +48,19 @@
     const catalogUrl = new URL(
         store.path,
         window.location.href
-    ).href;
+    );
 
     // Enlace público: siempre apunta a GitHub Pages.
     const publicCatalogUrl = new URL(
         store.path.replace(/^\.\.\//, ""),
         PUBLIC_BASE_URL
-    ).href;
+    );
+
+    // Conservar el producto elegido desde Recién llegados durante el acceso.
+    if (requestedProductId) {
+        catalogUrl.searchParams.set("producto", requestedProductId);
+        publicCatalogUrl.searchParams.set("producto", requestedProductId);
+    }
 
     // ======================================
     // COMPROBAR CLIENTE RECURRENTE
@@ -78,7 +85,7 @@
 
     // Si ya compró anteriormente, entrar directamente.
     if (isReturningCustomer()) {
-        window.location.replace(catalogUrl);
+        window.location.replace(catalogUrl.href);
         return;
     }
 
@@ -88,7 +95,7 @@
 
     document.getElementById("store-name").textContent = store.name;
 
-    document.getElementById("returning-button").href = catalogUrl;
+    document.getElementById("returning-button").href = catalogUrl.href;
 
     document.getElementById("current-year").textContent =
         new Date().getFullYear();
@@ -105,7 +112,7 @@
                 "¡Hola! Estoy visitando Concept by Lily y quiero conocer sus productos.",
                 "",
                 "Me interesa la colección: " + store.name + ".",
-                "Enlace del catálogo: " + publicCatalogUrl
+                "Enlace del catálogo: " + publicCatalogUrl.href
             ].join("\n");
 
             const whatsappUrl =
