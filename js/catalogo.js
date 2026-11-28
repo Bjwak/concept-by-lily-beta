@@ -381,13 +381,14 @@ async function resolveCatalogStore(){
  const {data,error}=slug?await query.maybeSingle():await query;
  if(error)throw error;
  if(slug){
-  if(!data){$("catalogMessage").textContent="Este catálogo no está disponible o fue desactivado.";return false;}
+  if(!data){$("catalogMessage").textContent="Este catálogo no está disponible o fue desactivado.";$("productsContainer").innerHTML='<div class="empty-state"><h2>Catálogo no disponible</h2><p>Esta tienda está inactiva o su catálogo fue deshabilitado.</p></div>';return false;}
   cfg.storeId=data.id;cfg.storeSlug=data.slug;cfg.storeName=data.name;
   document.title=data.name+" | Concept by Lily";
   const back=document.querySelector(".back-home");if(back){back.href="../";back.textContent="← Volver al inicio";}
   return true;
  }
  const stores=data||[];
+ if(!stores.length){$("catalogMessage").textContent="Todavía no hay catálogos activos.";$("productsContainer").innerHTML='<div class="empty-state"><h2>No hay catálogos disponibles</h2><p>Vuelve más tarde para explorar las tiendas.</p></div>';return false;}
  if(stores.length===1){cfg.storeId=stores[0].id;cfg.storeSlug=stores[0].slug;cfg.storeName=stores[0].name;return true;}
  const container=$("productsContainer");
  $("catalogMessage").textContent="";
