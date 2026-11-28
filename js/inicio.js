@@ -210,15 +210,15 @@ function applyHomepageSettings() {
     const title = card.querySelector(".card-title");
     const action = card.querySelector(".card-action");
     const number = card.querySelector(".card-number");
-    if (title) title.textContent = cardConfig.title || store?.homepage_card_title || store?.name || "";
+    if (title) title.textContent = store?.homepage_card_title || cardConfig.title || store?.name || "";
     if (action) {
       const arrow = action.querySelector("span");
-      action.textContent = (cardConfig.action || store?.homepage_card_action || "Explorar colección") + " ";
+      action.textContent = (store?.homepage_card_action || cardConfig.action || "Explorar colección") + " ";
       if (arrow) action.append(arrow);
     }
-    if (number) number.textContent = (number.dataset.cardNumber ? number.dataset.cardNumber + " " : "") + (cardConfig.eyebrow || store?.homepage_card_eyebrow || store?.name || "");
+    if (number) number.textContent = (number.dataset.cardNumber ? number.dataset.cardNumber + " " : "") + (store?.homepage_card_eyebrow || cardConfig.eyebrow || store?.name || "");
     let cardImage = card.querySelector(".collection-card-image");
-    const imagePath = cardConfig.image_path || store?.homepage_image_path || "";
+    const imagePath = store?.homepage_image_path || cardConfig.image_path || "";
     if (imagePath) {
       const url = imageUrl(imagePath);
       if (url) {
