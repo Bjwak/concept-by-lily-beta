@@ -407,6 +407,29 @@ async function resolveCatalogStore(){
  container.innerHTML='<section class="store-selector"><p class="eyebrow">CATÁLOGOS</p><h1>Elige una tienda</h1><p>Selecciona la colección que deseas explorar.</p><div class="store-selector-grid">'+stores.map(store=>'<a class="store-selector-card" href="?tienda='+encodeURIComponent(store.slug)+'"><strong>'+esc(store.name)+'</strong><span>'+esc(store.description||"Explorar catálogo")+'</span><b>Ver catálogo ↗</b></a>').join("")+'</div></section>';
  return false;
 }
+function orderCatalogCategories(list, products, settings) {
+ const mode = settings?.category_order_mode || "alphabetical_asc";
+ const ordered = [...(list || [])];
+ const nameCompare = (a,b) => String(a.name || "").localeCompare(String(b.name || ""), "es", {sensitivity:"base"});
+ const counts = new Map(ordered.map(category => [category.id, 0]));
+ (products || []).forEach(product => {
+  if (product.category_id && counts.has(product.category_id)) counts.set(product.category_id, counts.get(product.category_id) + 1);
+ });
+ if (mode === "custom") {
+  const saved = Array.isArray(settings?.category_order) ? settings.category_order : [];
+  const position = new Map(saved.map((id,index) => [id,index]));
+  ordered.sort((a,b) => (position.has(a.id) ? position.get(a.id) : Number.MAX_SAFE_INTEGER) - (position.has(b.id) ? position.get(b.id) : Number.MAX_SAFE_INTEGER) || nameCompare(a,b));
+ } else if (mode === "alphabetical_desc") {
+  ordered.sort((a,b) => nameCompare(b,a));
+ } else if (mode === "product_count_desc") {
+  ordered.sort((a,b) => (counts.get(b.id)||0) - (counts.get(a.id)||0) || nameCompare(a,b));
+ } else if (mode === "product_count_asc") {
+  ordered.sort((a,b) => (counts.get(a.id)||0) - (counts.get(b.id)||0) || nameCompare(a,b));
+ } else {
+  ordered.sort(nameCompare);
+ }
+ return ordered;
+}
 async function load(){
  $("catalogMessage").textContent="Cargando catálogo…";
  try{
@@ -420,7 +443,7 @@ async function load(){
    supabase.from("categories").select("id,name,slug").eq("store_id",cfg.storeId).eq("is_active",true).order("name")
   ]);
   for(const r of [pr,cr])if(r.error)throw r.error;
-  categories=cr.data;
+  categories=orderCatalogCategories(cr.data||[],pr.data||[],catalogSettings);
   const ids=pr.data.map(p=>p.id);
   let vr={data:[]},cor={data:[]},ir={data:[]},visual={data:[]},imageRules={data:[]};
   if(ids.length){
