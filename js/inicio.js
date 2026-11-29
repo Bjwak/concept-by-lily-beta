@@ -447,11 +447,19 @@ function applyAdminPreviewPayload(payload){
 }
 window.addEventListener("message",event=>{
  if(!isAdminPreview||event.origin!==ADMIN_PREVIEW_ORIGIN||event.data?.type!=="concept-lily-admin-preview")return;
- adminPreviewPending=event.data;if(homepageReadyForPreview)applyAdminPreviewPayload(adminPreviewPending);
+ adminPreviewPending=event.data;
+ // The editor payload is authoritative in preview mode; do not wait for Supabase.
+ // The DOM is already parsed because this is a module script.
+ applyAdminPreviewPayload(adminPreviewPending);
 });
 if(isAdminPreview){
  document.body.classList.add("homepage-admin-preview-loading");
- window.addEventListener("load",reportAdminPreviewHeight);
+ const announcePreviewReady=()=>{
+  parent.postMessage({type:"concept-lily-preview-ready"},ADMIN_PREVIEW_ORIGIN);
+  reportAdminPreviewHeight();
+ };
+ window.addEventListener("load",announcePreviewReady);
+ if(document.readyState==="complete")announcePreviewReady();
  if("ResizeObserver"in window)new ResizeObserver(reportAdminPreviewHeight).observe(document.documentElement);
 }
 
