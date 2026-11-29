@@ -42,6 +42,61 @@ const HOME_DEFAULTS = {
   cards: {}
 };
 
+
+// Keep dynamic homepage cards geometrically consistent at the actual rendered grid width.
+// The cqw unit on grid-auto-rows was resolving against an ancestor viewport, not the grid.
+function syncPublicCollectionGridGeometry(grid) {
+  if (!grid || grid.dataset.template !== 'grid') return;
+  const cards = [...grid.querySelectorAll('.collection-card:not([hidden])')];
+  const mobile = window.matchMedia('(max-width:760px)').matches;
+  grid.style.setProperty('grid-auto-flow', 'row dense', 'important');
+  grid.style.setProperty('align-items', 'stretch', 'important');
+  if (mobile) {
+    grid.style.setProperty('grid-template-columns', 'minmax(0,1fr)', 'important');
+    grid.style.setProperty('grid-auto-rows', 'auto', 'important');
+    cards.forEach(card => {
+      const size = card.dataset.cardSize || 'medium';
+      const ratio = size === 'compact' ? '2.84 / 1' : size === 'large' ? '0.95 / 1' : '1.48 / 1';
+      card.style.setProperty('grid-column', '1 / -1', 'important');
+      card.style.setProperty('grid-row', 'auto', 'important');
+      card.style.setProperty('grid-area', 'auto', 'important');
+      card.style.setProperty('aspect-ratio', ratio, 'important');
+    });
+    return;
+  }
+  grid.style.setProperty('grid-template-columns', 'repeat(2,minmax(0,1fr))', 'important');
+  const width = grid.clientWidth;
+  const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+  const columnWidth = Math.max(1, (width - gap) / 2);
+  const rowHeight = Math.max(1, (columnWidth / 1.42 - gap) / 2);
+  grid.style.setProperty('grid-auto-rows', rowHeight + 'px', 'important');
+  cards.forEach(card => {
+    const size = card.dataset.cardSize || 'medium';
+    const columns = size === 'wide' ? 2 : 1;
+    const rows = size === 'compact' ? 1 : size === 'large' ? 3 : 2;
+    card.style.setProperty('grid-column', 'span ' + columns, 'important');
+    card.style.setProperty('grid-row', 'span ' + rows, 'important');
+    card.style.setProperty('grid-area', 'auto', 'important');
+    card.style.setProperty('aspect-ratio', 'auto', 'important');
+  });
+}
+let publicCollectionGridObserver = null;
+function observePublicCollectionGrid(grid) {
+  if (!grid || grid.dataset.geometryObserver === 'active') return;
+  grid.dataset.geometryObserver = 'active';
+  if (typeof ResizeObserver === 'undefined') {
+    window.addEventListener('resize', () => syncPublicCollectionGridGeometry(grid));
+    return;
+  }
+  if (!publicCollectionGridObserver) {
+    publicCollectionGridObserver = new ResizeObserver(() => {
+      const grid = document.querySelector('.collection-grid[data-template="grid"]');
+      if (grid) syncPublicCollectionGridGeometry(grid);
+    });
+  }
+  publicCollectionGridObserver.observe(grid);
+}
+
 async function loadHomepageSettings() {
   const { data, error } = await supabase.from("homepage_settings")
     .select("settings").eq("id", 1).maybeSingle();
@@ -265,6 +320,8 @@ function applyHomepageSettings() {
       visibleCards.forEach(card => { const slug = slugById.get(card.dataset.storeId); const slot = slotBySlug.get(slug) || order[0]; card.dataset.layoutPosition = slot; card.style.gridArea = slot; });
       visibleCards.sort((a,b) => order.indexOf(a.dataset.layoutPosition) - order.indexOf(b.dataset.layoutPosition)).forEach(card => grid.appendChild(card));
     }
+    syncPublicCollectionGridGeometry(grid);
+    observePublicCollectionGrid(grid);
   }
 
   const backgroundPath = config.background_image_path || "";
