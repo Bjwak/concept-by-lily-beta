@@ -49,21 +49,19 @@ function syncPublicCollectionGridGeometry(grid) {
   if (!grid || grid.dataset.template !== 'grid') return;
   const cards = [...grid.querySelectorAll('.collection-card:not([hidden])')];
   const mobile = window.matchMedia('(max-width:760px)').matches;
-  grid.style.setProperty('grid-auto-flow', 'row dense', 'important');
+  grid.style.setProperty('grid-auto-flow', 'row', 'important');
   grid.style.setProperty('align-items', 'stretch', 'important');
   if (mobile) {
     grid.style.setProperty('grid-template-columns', 'minmax(0,1fr)', 'important');
     grid.style.setProperty('grid-auto-rows', 'auto', 'important');
     cards.forEach(card => {
       const size = card.dataset.cardSize || 'medium';
-      const ratio = size === 'compact' ? '2.84 / 1' : size === 'large' ? '0.95 / 1' : '1.48 / 1';
+      const ratio = size === 'compact' ? '3.4 / 1' : size === 'large' ? '0.95 / 1' : '1.48 / 1';
       card.style.setProperty('grid-area', 'auto', 'important');
       card.style.setProperty('grid-column', '1 / -1', 'important');
       card.style.setProperty('grid-row', 'auto', 'important');
       card.style.setProperty('aspect-ratio', ratio, 'important');
-      // Compact cards need a real minimum height: an auto-sized grid track can
-      // otherwise collapse the absolutely-positioned artwork to a thin strip.
-      card.style.setProperty('min-height', size === 'compact' ? (grid.clientWidth / 2.84) + 'px' : '0px', 'important');
+      card.style.setProperty('min-height', '0px', 'important');
     });
     return;
   }
@@ -71,21 +69,22 @@ function syncPublicCollectionGridGeometry(grid) {
   const width = grid.clientWidth;
   const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
   const columnWidth = Math.max(1, (width - gap) / 2);
-  const rowHeight = Math.max(1, (columnWidth / 1.42 - gap) / 2);
+  // Mismo cálculo que el Admin: Normal = 3 filas, Compacta = 1,
+  // Grande = 4 y Ancha = 2 columnas por 3 filas.
+  const rowHeight = Math.max(1, (columnWidth / 1.42 - gap * 2) / 3);
   grid.style.setProperty('grid-auto-rows', rowHeight + 'px', 'important');
   cards.forEach(card => {
     const size = card.dataset.cardSize || 'medium';
     const columns = size === 'wide' ? 2 : 1;
-    const rows = size === 'compact' ? 1 : size === 'large' ? 3 : 2;
+    const rows = size === 'compact' ? 1 : size === 'large' ? 4 : 3;
     card.style.setProperty('grid-area', 'auto', 'important');
     card.style.setProperty('grid-column', 'span ' + columns, 'important');
     card.style.setProperty('grid-row', 'span ' + rows, 'important');
     card.style.setProperty('aspect-ratio', 'auto', 'important');
-    // Preserve the compact preset's 2.84:1 footprint even if CSS auto tracks
-    // are recalculated or constrained by the surrounding grid.
-    card.style.setProperty('min-height', size === 'compact' ? (columnWidth / 2.84) + 'px' : '0px', 'important');
+    card.style.setProperty('min-height', '0px', 'important');
   });
 }
+
 let publicCollectionGridObserver = null;
 function observePublicCollectionGrid(grid) {
   if (!grid || grid.dataset.geometryObserver === 'active') return;
