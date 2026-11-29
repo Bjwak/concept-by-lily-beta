@@ -266,11 +266,40 @@ function applyHomepageSettings() {
         four: { top_left: visibleStoreRows[0]?.slug, top_right: visibleStoreRows[1]?.slug, bottom_left: visibleStoreRows[2]?.slug, bottom_right: visibleStoreRows[3]?.slug },
         five: { left_tall: visibleStoreRows[0]?.slug, right_top: visibleStoreRows[1]?.slug, right_bottom: visibleStoreRows[2]?.slug, bottom_left: visibleStoreRows[3]?.slug, bottom_right: visibleStoreRows[4]?.slug }
       };
-      const layout = { ...layoutDefaults[template], ...(config.layout?.[template] || {}) };
-      const slotBySlug = new Map(Object.entries(layout).map(([slot, slug]) => [slug, slot]));
-      const slugById = new Map(storeRows.map(store => [store.id, store.slug]));
       const order = template === "one" ? ["primary"] : template === "two" ? ["left", "right"] : template === "three" ? ["left", "right_top", "right_bottom"] : template === "four" ? ["top_left", "top_right", "bottom_left", "bottom_right"] : ["left_tall", "right_top", "right_bottom", "bottom_left", "bottom_right"];
-      visibleCards.forEach(card => { const slug = slugById.get(card.dataset.storeId); const slot = slotBySlug.get(slug) || order[0]; card.dataset.layoutPosition = slot; card.style.gridArea = slot; });
+      const layout = { ...layoutDefaults[template], ...(config.layout?.[template] || {}) };
+
+      // Compatibilidad con las claves antiguas guardadas por el editor de mosaicos.
+      // En la plantilla de cinco tiendas, top_left/top_right corresponden a
+      // left_tall/right_top; si no se normalizan, CSS Grid los coloca en celdas
+      // automáticas y la tarjeta grande deja de ocupar las dos filas.
+      const slotAliases = template === "five" ? {
+        top_left: "left_tall",
+        top_right: "right_top",
+        center_right: "right_bottom",
+        middle_right: "right_bottom",
+        right_middle: "right_bottom",
+        left: "left_tall",
+        right: "right_top"
+      } : {};
+      const normalizedLayout = {};
+      Object.entries(layout).forEach(([slot, slug]) => {
+        const normalizedSlot = slotAliases[slot] || slot;
+        if (order.includes(normalizedSlot) && slug) normalizedLayout[normalizedSlot] = slug;
+      });
+      const slotBySlug = new Map(Object.entries(normalizedLayout).map(([slot, slug]) => [slug, slot]));
+      const slugById = new Map(storeRows.map(store => [store.id, store.slug]));
+      const usedSlots = new Set();
+      visibleCards.forEach((card, index) => {
+        const slug = slugById.get(card.dataset.storeId);
+        let slot = slotBySlug.get(slug);
+        if (!order.includes(slot) || usedSlots.has(slot)) {
+          slot = order.find(candidate => !usedSlots.has(candidate)) || order[index] || order[0];
+        }
+        usedSlots.add(slot);
+        card.dataset.layoutPosition = slot;
+        card.style.gridArea = slot;
+      });
       visibleCards.sort((a,b) => order.indexOf(a.dataset.layoutPosition) - order.indexOf(b.dataset.layoutPosition)).forEach(card => grid.appendChild(card));
     }
   }
