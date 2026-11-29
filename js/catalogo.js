@@ -1,6 +1,23 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
 const cfg=window.CATALOG_CONFIG || {},$=id=>document.getElementById(id);
+
+// Mantiene el acceso al inicio fuera de cualquier contenedor/estilo de tienda.
+// Se fuerza inline para evitar que personalizaciones de cada catálogo lo sobrescriban.
+function enforceFixedBackHome(){
+ const back=document.querySelector(".back-home");
+ if(!back||!document.body)return;
+ if(back.parentElement!==document.body)document.body.appendChild(back);
+ const fixed={
+  position:"fixed",top:"18px",left:"18px",right:"auto",bottom:"auto",
+  zIndex:"1598",margin:"0",transform:"none",visibility:"visible",
+  opacity:"1",pointerEvents:"auto"
+ };
+ for(const [key,value] of Object.entries(fixed))back.style.setProperty(key,value,"important");
+}
+enforceFixedBackHome();
+window.addEventListener("DOMContentLoaded",enforceFixedBackHome,{once:true});
+window.addEventListener("load",enforceFixedBackHome,{once:true});
 const requestedProductId=new URLSearchParams(window.location.search).get("producto");
 let products=[],categories=[],activeCategory="all",cart=new Map(),selection=new Map(),quickViewProductId=null,quickViewImageIndex=0,quickViewHistoryOpen=false;
 
