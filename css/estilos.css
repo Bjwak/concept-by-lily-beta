@@ -1218,19 +1218,3 @@ body.homepage-config-loading main,body.homepage-config-loading .site-header,body
   .collection-grid[data-template="five"]{aspect-ratio:auto!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;grid-template-areas:"left_tall" "right_top" "right_bottom" "bottom_left" "bottom_right"!important}
   .collection-grid[data-template="five"] .collection-card{grid-column:1!important;grid-row:auto!important;aspect-ratio:2.6/1!important}
 }
-
-
-/* Beta: two-store cards slightly more compact, closer to the production reference. */
-.collection-grid[data-template="two"]{
-  width:100%!important;
-  max-width:1080px!important;
-  margin-inline:auto!important;
-  gap:16px!important;
-}
-.collection-grid[data-template="two"] .collection-card{
-  min-width:0!important;
-  aspect-ratio:1.42/1!important;
-}
-@media(max-width:760px){
-  .collection-grid[data-template="two"]{max-width:100%!important}
-}
