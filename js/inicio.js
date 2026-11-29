@@ -250,19 +250,26 @@ function applyHomepageSettings() {
   if (grid) {
     const visibleCards = [...grid.querySelectorAll(".collection-card")].filter(card => !card.hidden);
     const count = visibleCards.length;
-    const template = count <= 1 ? "one" : count === 2 ? "two" : count === 3 ? "three" : "grid";
+    const requestedTemplate = config.template;
+    const template = requestedTemplate === "four" && count === 4 ? "four" : requestedTemplate === "five" && count === 5 ? "five" : count <= 1 ? "one" : count === 2 ? "two" : count === 3 ? "three" : "grid";
     grid.dataset.template = template;
     if (template === "grid") {
-      grid.style.gridTemplateColumns = "repeat(auto-fit,minmax(260px,1fr))";
+      grid.style.gridTemplateColumns = "repeat(2,minmax(0,1fr))";
       visibleCards.forEach(card => { card.dataset.layoutPosition = "auto"; card.style.gridArea = "auto"; });
       visibleCards.sort((a,b) => (Number(storeRows.find(s=>s.id===a.dataset.storeId)?.homepage_order)||0) - (Number(storeRows.find(s=>s.id===b.dataset.storeId)?.homepage_order)||0)).forEach(card => grid.appendChild(card));
     } else {
       grid.style.gridTemplateColumns = "";
-      const layoutDefaults = { one: { primary: visibleStoreRows[0]?.slug }, two: { left: visibleStoreRows[0]?.slug, right: visibleStoreRows[1]?.slug }, three: { left: visibleStoreRows[0]?.slug, right_top: visibleStoreRows[1]?.slug, right_bottom: visibleStoreRows[2]?.slug } };
+      const layoutDefaults = {
+        one: { primary: visibleStoreRows[0]?.slug },
+        two: { left: visibleStoreRows[0]?.slug, right: visibleStoreRows[1]?.slug },
+        three: { left: visibleStoreRows[0]?.slug, right_top: visibleStoreRows[1]?.slug, right_bottom: visibleStoreRows[2]?.slug },
+        four: { top_left: visibleStoreRows[0]?.slug, top_right: visibleStoreRows[1]?.slug, bottom_left: visibleStoreRows[2]?.slug, bottom_right: visibleStoreRows[3]?.slug },
+        five: { left_tall: visibleStoreRows[0]?.slug, right_top: visibleStoreRows[1]?.slug, right_bottom: visibleStoreRows[2]?.slug, bottom_left: visibleStoreRows[3]?.slug, bottom_right: visibleStoreRows[4]?.slug }
+      };
       const layout = { ...layoutDefaults[template], ...(config.layout?.[template] || {}) };
       const slotBySlug = new Map(Object.entries(layout).map(([slot, slug]) => [slug, slot]));
       const slugById = new Map(storeRows.map(store => [store.id, store.slug]));
-      const order = template === "one" ? ["primary"] : template === "two" ? ["left", "right"] : ["left", "right_top", "right_bottom"];
+      const order = template === "one" ? ["primary"] : template === "two" ? ["left", "right"] : template === "three" ? ["left", "right_top", "right_bottom"] : template === "four" ? ["top_left", "top_right", "bottom_left", "bottom_right"] : ["left_tall", "right_top", "right_bottom", "bottom_left", "bottom_right"];
       visibleCards.forEach(card => { const slug = slugById.get(card.dataset.storeId); const slot = slotBySlug.get(slug) || order[0]; card.dataset.layoutPosition = slot; card.style.gridArea = slot; });
       visibleCards.sort((a,b) => order.indexOf(a.dataset.layoutPosition) - order.indexOf(b.dataset.layoutPosition)).forEach(card => grid.appendChild(card));
     }
