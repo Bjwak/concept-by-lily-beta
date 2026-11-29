@@ -57,9 +57,9 @@ function syncPublicCollectionGridGeometry(grid) {
     cards.forEach(card => {
       const size = card.dataset.cardSize || 'medium';
       const ratio = size === 'compact' ? '2.84 / 1' : size === 'large' ? '0.95 / 1' : '1.48 / 1';
+      card.style.setProperty('grid-area', 'auto', 'important');
       card.style.setProperty('grid-column', '1 / -1', 'important');
       card.style.setProperty('grid-row', 'auto', 'important');
-      card.style.setProperty('grid-area', 'auto', 'important');
       card.style.setProperty('aspect-ratio', ratio, 'important');
     });
     return;
@@ -74,9 +74,9 @@ function syncPublicCollectionGridGeometry(grid) {
     const size = card.dataset.cardSize || 'medium';
     const columns = size === 'wide' ? 2 : 1;
     const rows = size === 'compact' ? 1 : size === 'large' ? 3 : 2;
+    card.style.setProperty('grid-area', 'auto', 'important');
     card.style.setProperty('grid-column', 'span ' + columns, 'important');
     card.style.setProperty('grid-row', 'span ' + rows, 'important');
-    card.style.setProperty('grid-area', 'auto', 'important');
     card.style.setProperty('aspect-ratio', 'auto', 'important');
   });
 }
