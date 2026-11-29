@@ -1207,3 +1207,22 @@ body.homepage-config-loading main,body.homepage-config-loading .site-header,body
  .collection-grid[data-template="grid"]{grid-auto-rows:calc(100cqw / 1.48 / 2)!important}
  .collection-grid[data-template="grid"] .collection-card[data-card-size="wide"]{grid-column:span 1!important;grid-row:span 2!important;aspect-ratio:auto!important}
 }
+
+/* Homepage dynamic card geometry: compact is intentionally much shorter than normal.
+   Admin preview and public catalog use the same 3-row normal baseline. */
+.collection-grid[data-template="grid"]{
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  grid-auto-rows:calc(((100cqw - clamp(12px,1.35vw,20px)) / 2 / 1.42 - clamp(12px,1.35vw,20px) - clamp(12px,1.35vw,20px)) / 3)!important;
+}
+.collection-grid[data-template="grid"] .collection-card{grid-column:span 1!important;grid-row:span 3!important;min-height:0!important;aspect-ratio:auto!important}
+.collection-grid[data-template="grid"] .collection-card[data-card-size="compact"]{grid-row:span 1!important}
+.collection-grid[data-template="grid"] .collection-card[data-card-size="large"]{grid-row:span 4!important}
+.collection-grid[data-template="grid"] .collection-card[data-card-size="wide"]{grid-column:span 2!important;grid-row:span 3!important;aspect-ratio:auto!important}
+@media(max-width:760px){
+ .collection-grid[data-template="grid"]{grid-auto-rows:auto!important;grid-auto-flow:row!important}
+ .collection-grid[data-template="grid"] .collection-card{grid-column:1/-1!important;grid-row:auto!important;min-height:0!important;aspect-ratio:1.48/1!important}
+ .collection-grid[data-template="grid"] .collection-card[data-card-size="compact"]{aspect-ratio:3.4/1!important}
+ .collection-grid[data-template="grid"] .collection-card[data-card-size="large"]{aspect-ratio:.95/1!important}
+ .collection-grid[data-template="grid"] .collection-card[data-card-size="wide"]{aspect-ratio:1.48/1!important}
+}
