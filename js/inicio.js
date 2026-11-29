@@ -61,6 +61,9 @@ function syncPublicCollectionGridGeometry(grid) {
       card.style.setProperty('grid-column', '1 / -1', 'important');
       card.style.setProperty('grid-row', 'auto', 'important');
       card.style.setProperty('aspect-ratio', ratio, 'important');
+      // Compact cards need a real minimum height: an auto-sized grid track can
+      // otherwise collapse the absolutely-positioned artwork to a thin strip.
+      card.style.setProperty('min-height', size === 'compact' ? (grid.clientWidth / 2.84) + 'px' : '0px', 'important');
     });
     return;
   }
@@ -78,6 +81,9 @@ function syncPublicCollectionGridGeometry(grid) {
     card.style.setProperty('grid-column', 'span ' + columns, 'important');
     card.style.setProperty('grid-row', 'span ' + rows, 'important');
     card.style.setProperty('aspect-ratio', 'auto', 'important');
+    // Preserve the compact preset's 2.84:1 footprint even if CSS auto tracks
+    // are recalculated or constrained by the surrounding grid.
+    card.style.setProperty('min-height', size === 'compact' ? (columnWidth / 2.84) + 'px' : '0px', 'important');
   });
 }
 let publicCollectionGridObserver = null;
