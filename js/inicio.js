@@ -256,7 +256,15 @@ function applyHomepageSettings() {
     if (template === "grid") {
       grid.style.gridTemplateColumns = "repeat(2,minmax(0,1fr))";
       visibleCards.forEach(card => { card.dataset.layoutPosition = "auto"; card.style.gridArea = "auto"; });
-      visibleCards.sort((a,b) => (Number(storeRows.find(s=>s.id===a.dataset.storeId)?.homepage_order)||0) - (Number(storeRows.find(s=>s.id===b.dataset.storeId)?.homepage_order)||0)).forEach(card => grid.appendChild(card));
+      const savedGridOrder = Object.entries(config.layout?.grid || {}).sort(([a],[b]) => a.localeCompare(b, "en", { numeric: true })).map(([,slug]) => slug);
+      const gridRank = new Map(savedGridOrder.map((slug,index) => [slug,index]));
+      visibleCards.sort((a,b) => {
+        const slugA = storeRows.find(store => store.id === a.dataset.storeId)?.slug;
+        const slugB = storeRows.find(store => store.id === b.dataset.storeId)?.slug;
+        const rankA = gridRank.has(slugA) ? gridRank.get(slugA) : 100000 + (Number(storeRows.find(store => store.id === a.dataset.storeId)?.homepage_order)||0);
+        const rankB = gridRank.has(slugB) ? gridRank.get(slugB) : 100000 + (Number(storeRows.find(store => store.id === b.dataset.storeId)?.homepage_order)||0);
+        return rankA - rankB;
+      }).forEach(card => grid.appendChild(card));
     } else {
       grid.style.gridTemplateColumns = "";
       const layoutDefaults = {
