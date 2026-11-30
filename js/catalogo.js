@@ -353,7 +353,7 @@ async function registerOrder(e){
   const {data:result,error}=await supabase.rpc("create_global_public_order",{
    p_client_request_id:activeGlobalRequestId,p_customer_name:customer.name,p_customer_phone:customer.phone,
    p_delivery_method:customer.method,p_delivery_address:customer.address||null,p_customer_notes:customer.notes||null,
-   p_payment_method:customer.payment,p_items:orderItems
+   p_payment_method:customer.payment,p_items:orderItems,p_store_request_ids:Object.fromEntries(activeOrderRequestIds)
   });
   if(error)throw error;
   const orders=Array.isArray(result?.orders)?result.orders:[];
