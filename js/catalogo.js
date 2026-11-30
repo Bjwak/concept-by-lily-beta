@@ -314,7 +314,11 @@ function cartTotalsByStore(items){
  for(const item of items){const id=item.store_id||cfg.storeId;const group=groups.get(id)||{name:item.store_name||cfg.storeName||"Concept by Lily",currency:item.currency||"NIO",total:0};group.total+=Number(item.price||0)*Number(item.quantity||0);groups.set(id,group);}
  return [...groups.values()];
 }
-function formatCartTotals(items){const groups=cartTotalsByStore(items);const total=groups.reduce((sum,group)=>sum+group.total,0);const currency=groups[0]?.currency||"NIO";return "Total completo: "+money(total,currency);}
+function formatCartTotals(items){
+ const totals=new Map();
+ for(const item of items){const currency=item.currency||"NIO";totals.set(currency,(totals.get(currency)||0)+Number(item.price||0)*Number(item.quantity||0));}
+ return "Total completo: "+[...totals.entries()].map(([currency,total])=>money(total,currency)).join(" · ");
+}
 function renderCart(){
  saveCartDraft();const items=[...cart.values()];ensureCartFeedback();
  const quantity=items.reduce((sum,item)=>sum+item.quantity,0);
@@ -328,7 +332,7 @@ function renderCart(){
   const subtotal=group.items.reduce((sum,item)=>sum+item.price*item.quantity,0),currency=group.items[0]?.currency||"NIO";
   return '<section class="global-cart-store" data-store-id="'+esc(storeId)+'"><h3>'+esc(group.name)+'</h3>'+group.items.map(i=>{const sub=i.price*i.quantity,a=Object.entries(i.attributes||{}).map(([k,v])=>esc(k)+": "+esc(v)).join(" · ");return '<div class="cart-item"><div><strong>'+esc(i.name)+'</strong>'+(a?'<small>'+a+'</small>':'')+'<small>'+i.quantity+' × '+(i.discounted?'<s>'+money(i.originalPrice,i.currency)+'</s> ':'')+money(i.price,i.currency)+' = '+money(sub,i.currency)+'</small></div><button class="remove-button" data-remove="'+esc(i.key)+'" aria-label="Quitar una unidad de '+esc(i.name)+'">−</button></div>'}).join("")+'<p class="global-cart-subtotal">Subtotal: '+money(subtotal,currency)+'</p></section>';
  }).join("");
- const storeTotals=cartTotalsByStore(items);const completeTotal=storeTotals.reduce((sum,group)=>sum+group.total,0);const totalCurrency=storeTotals[0]?.currency||"NIO";$("total").textContent="Total completo: "+money(completeTotal,totalCurrency);
+ $("total").textContent=formatCartTotals(items);
  $("cartItems").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{const i=cart.get(b.dataset.remove);if(i.quantity>1)i.quantity--;else cart.delete(b.dataset.remove);renderCart();showCartToast("Carrito global actualizado.")});
 }
 function invoice(){
