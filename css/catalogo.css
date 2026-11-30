@@ -1299,3 +1299,8 @@ body{font-family:'DM Sans',Arial,sans-serif;background:radial-gradient(ellipse a
  .store-switcher-label{font-size:10px;letter-spacing:.04em}
  .store-switcher-link{padding:8px 12px;font-size:12px}
 }
+
+.customer-order-store-statuses{margin:14px 0;padding:12px;border:1px solid #eadde2;border-radius:12px;background:#fffafb}
+.customer-order-store-statuses h3{margin:0 0 10px;font-size:1rem}
+.customer-order-store-statuses>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #f1e6ea;font-size:.9rem}
+.customer-order-store-statuses .order-status{white-space:nowrap}
