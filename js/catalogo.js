@@ -356,7 +356,7 @@ async function registerOrder(e){
   if(!result?.global_order_id||!orders.length)throw new Error("El servidor no devolvió el pedido global completo.");
   registeredOrder={id:result.global_order_id,number:result.global_order_number};
   const currencyTotals=Object.entries(result.totals_by_currency||{}).map(([currency,total])=>money(total,currency)).join(" · ");
-  $("invoiceArea").innerHTML='<div class="invoice invoice-saved"><p class="invoice-kicker">COMPRA REGISTRADA</p><h2>Concept by Lily</h2><div class="invoice-order-number">Pedido global #'+esc(result.global_order_number)+'</div><p>Tu compra se registró en un solo pedido. Cada tienda conserva su número interno.</p>'+orders.map(order=>'<section class="global-order-receipt"><h3>'+esc(order.store_name||"Tienda")+'</h3><div class="invoice-order-number">Pedido de tienda #'+esc(order.order_number)+'</div>'+order.items.map(item=>'<div class="invoice-line"><strong>'+esc(item.product_name||"Producto")+'</strong><small>'+Object.entries(item.attributes||{}).map(([k,v])=>esc(k)+": "+esc(v)).join(" · ")+'</small><span>'+Number(item.quantity)+' × '+money(item.unit_price,item.currency||order.currency)+' = '+money(Number(item.unit_price)*Number(item.quantity),item.currency||order.currency)+'</span></div>').join("")+'<p class="store-subtotal">Subtotal de '+esc(order.store_name||"tienda")+': '+money(Number(order.total||0),order.currency||"NIO")+'</p></section>').join("")+'<hr><h2 class="invoice-total">Total completo: '+currencyTotals+'</h2></div>';
+  $("invoiceArea").innerHTML='<div class="invoice invoice-saved"><p class="invoice-kicker">COMPRA REGISTRADA</p><h2>Concept by Lily</h2><div class="invoice-order-number">Pedido global #'+esc(result.global_order_number)+'</div><p>Tu compra se registró en un solo pedido. Cada tienda conserva su número interno.</p>'+orders.map(order=>'<section class="global-order-receipt"><h3>'+esc(order.store_name||"Tienda")+'</h3><div class="invoice-order-number">Pedido de tienda #'+esc(order.order_number)+'</div>'+order.items.map(item=>'<div class="invoice-line"><strong>'+(item.store_name?"["+esc(item.store_name)+" · Pedido #"+esc(item.store_order_number||"")+"] ":"")+esc(item.product_name||"Producto")+'</strong><small>'+Object.entries(item.attributes||{}).map(([k,v])=>esc(k)+": "+esc(v)).join(" · ")+'</small><span>'+Number(item.quantity)+' × '+money(item.unit_price,item.currency||order.currency)+' = '+money(Number(item.unit_price)*Number(item.quantity),item.currency||order.currency)+'</span></div>').join("")+'<p class="store-subtotal">Subtotal de '+esc(order.store_name||"tienda")+': '+money(Number(order.total||0),order.currency||"NIO")+'</p></section>').join("")+'<hr><h2 class="invoice-total">Total completo: '+currencyTotals+'</h2></div>';
   $("shareInvoice").hidden=false;$("shareInvoice").disabled=false;cart.clear();activeOrderRequestIds.clear();activeGlobalRequestId=null;renderCart();
  }catch(err){console.error(err);message.textContent=err.message||"No fue posible registrar la compra.";button.disabled=false;button.textContent="Reintentar registro";}
 }
@@ -386,9 +386,10 @@ function renderCustomerOrders(rows){
  if(!currentTrackedOrders.length){box.textContent="No encontramos pedidos asociados a este número telefónico.";return}
  box.innerHTML='<div class="customer-orders-list">'+currentTrackedOrders.map(order=>{
   const status=orderStatusLabels[order.status]||order.status;
-  return '<article class="customer-order-status"><div class="customer-order-status-head"><strong>Pedido #'+esc(order.order_number)+'</strong><span class="order-status '+esc(order.status)+'">'+esc(status)+'</span></div><p>'+esc(order.store_name||"Concept by Lily")+'</p><time>'+esc(formatOrderDate(order.created_at))+'</time><button type="button" class="customer-order-details" data-order-number="'+esc(order.order_number)+'">Ver detalle del pedido</button></article>';
+  const heading=order.global_order_id?"Pedido global #":"Pedido #";
+  return '<article class="customer-order-status"><div class="customer-order-status-head"><strong>'+heading+esc(order.order_number)+'</strong><span class="order-status '+esc(order.status)+'">'+esc(status)+'</span></div><p>'+esc(order.store_name||"Concept by Lily")+'</p><time>'+esc(formatOrderDate(order.created_at))+'</time><button type="button" class="customer-order-details" data-order-number="'+esc(order.order_number)+'" data-global-order="'+(order.global_order_id?"true":"false")+'">Ver detalle del pedido</button></article>';
  }).join("")+'</div><button type="button" class="customer-order-whatsapp" id="trackAnotherPhone">Consultar otro número</button>';
- box.querySelectorAll("[data-order-number]").forEach(button=>button.addEventListener("click",()=>showOrderDetails(button.dataset.orderNumber,true)));
+ box.querySelectorAll("[data-order-number]").forEach(button=>button.addEventListener("click",()=>showOrderDetails(button.dataset.orderNumber,true,button.dataset.globalOrder==="true")));
  $("trackAnotherPhone")?.addEventListener("click",()=>{
   $("trackOrderPhone").value="";$("trackOrderResult").textContent="";$("trackOrderPhone").focus();
  });
@@ -407,13 +408,13 @@ function renderOrderDetails(order){
  box.innerHTML='<button type="button" class="customer-order-whatsapp" id="backToCustomerOrders">← Volver a pedidos</button><article class="customer-order-status customer-order-detail"><div class="customer-order-status-head"><strong>Pedido #'+esc(order.order_number)+'</strong><span class="order-status '+esc(order.status)+'">'+esc(status)+'</span></div><p>'+esc(order.store_name||"Concept by Lily")+'</p><time>'+esc(formatOrderDate(order.created_at))+'</time><div class="customer-order-meta"><p><span>Entrega</span><strong>'+esc(deliveryLabels[order.delivery_method]||"Por coordinar")+'</strong></p><p><span>Pago</span><strong>'+esc(paymentLabels[order.payment_status]||"Estado pendiente de actualización")+'</strong></p></div><h3>Resumen de tu compra</h3><div class="customer-order-items">'+(itemMarkup||"<p>No hay artículos disponibles para mostrar.</p>")+'</div><div class="customer-order-totals"><p><span>Subtotal</span><strong>'+money(order.subtotal,order.currency)+'</strong></p>'+(Number(order.discount_total)>0?'<p><span>Descuento</span><strong>−'+money(order.discount_total,order.currency)+'</strong></p>':'')+'<p class="customer-order-grand-total"><span>Total</span><strong>'+money(order.total,order.currency)+'</strong></p></div></article>'+(timeline?'<section class="customer-order-history"><h3>Seguimiento</h3><ol class="customer-order-timeline">'+timeline+'</ol></section>':'');
  $("backToCustomerOrders")?.addEventListener("click",()=>renderCustomerOrders(currentTrackedOrders));
 }
-async function showOrderDetails(orderNumber,fromPhone=false){
+async function showOrderDetails(orderNumber,fromPhone=false,isGlobal=false){
  const box=$("trackOrderResult");
  const number=String(orderNumber||"").replace(/\D/g,"");
  if(!number||number.length>18){box.textContent="Ingresa un número de pedido válido.";return}
  box.textContent="Cargando detalle del pedido…";
  try{
-  const {data,error}=await supabase.rpc("get_public_order_details_by_number",{p_order_number:number});
+  const {data,error}=await supabase.rpc(isGlobal?"get_public_global_order_details_by_number":"get_public_order_details_by_number",isGlobal?{p_global_order_number:number}:{p_order_number:number});
   if(error)throw error;
   const order=Array.isArray(data)?data[0]:data;
   if(!order){box.textContent="No encontramos un pedido con ese número.";return}
@@ -436,7 +437,7 @@ async function trackOrder(){
   const phone=normalizeTrackingPhone($("trackOrderPhone").value);
   if(!phone){box.textContent="Ingresa un número válido. Para Nicaragua, puedes escribir los 8 dígitos locales.";return}
   box.textContent="Buscando pedidos asociados al teléfono…";
-  const {data,error}=await supabase.rpc("get_customer_order_statuses_by_phone",{p_phone:phone});
+  const {data,error}=await supabase.rpc("get_global_order_statuses_by_phone",{p_phone:phone});
   if(error)throw error;
   renderCustomerOrders(data||[]);
  }catch(err){
