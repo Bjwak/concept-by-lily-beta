@@ -1,4 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js";
 
 const supabase = createClient(
   "https://lljlmyshxijzuzyzafxa.supabase.co",
@@ -9,6 +10,7 @@ let STORE_LINKS = {};
 let storeRows = [];
 let activeStoreIds = null;
 let homepageSettings = null;
+let publicBusinessContext = null;
 
 const HOME_PALETTES = {"lily_signature":{"paper":"#fffaf5","ink":"#49343f","muted":"#846f78","accent":"#d78aa5","deep":"#6b4a5a","soft":"#f7dce7","line":"#eadde1","header":"#6b4a5a","footer":"#f7e9ed","cardStart":"#f4c8d8","cardEnd":"#d98aa7","heroStart":"#fffaf5","heroEnd":"#f9eaf0","closing":"#f7e9ed"},"rose_garden":{"paper":"#fff7f8","ink":"#512f40","muted":"#866777","accent":"#d97d9b","deep":"#8d3e60","soft":"#f8dce6","line":"#efd6df","header":"#7b3d59","footer":"#f8e7ed","cardStart":"#f1b7ca","cardEnd":"#c96d8e","heroStart":"#fff7f8","heroEnd":"#f8e0e9","closing":"#f8e7ed"},"sage_cream":{"paper":"#faf8f0","ink":"#35483d","muted":"#7a887c","accent":"#a9bda8","deep":"#526e5c","soft":"#e8eee3","line":"#dfe6d9","header":"#425b4b","footer":"#e8eee3","cardStart":"#c6d5c1","cardEnd":"#718d78","heroStart":"#faf8f0","heroEnd":"#e8eee3","closing":"#e8eee3"},"midnight_lilac":{"paper":"#f7f5f9","ink":"#302b3d","muted":"#777185","accent":"#b9a8d4","deep":"#4e4268","soft":"#e8e0f2","line":"#e0d9ea","header":"#342c45","footer":"#e8e0f2","cardStart":"#c9bce0","cardEnd":"#76658f","heroStart":"#f7f5f9","heroEnd":"#e8e0f2","closing":"#e8e0f2"},"cocoa_blush":{"paper":"#fbf5ef","ink":"#4a332d","muted":"#8c756b","accent":"#c99684","deep":"#745044","soft":"#f0dfd5","line":"#e9d9ce","header":"#65483e","footer":"#f0dfd5","cardStart":"#e4b9a8","cardEnd":"#a87560","heroStart":"#fbf5ef","heroEnd":"#f0dfd5","closing":"#f0dfd5"}};
 function renderPublicBrandName(node, value, config = {}) {
@@ -44,7 +46,7 @@ const HOME_DEFAULTS = {
 
 async function loadHomepageSettings() {
   const { data, error } = await supabase.from("homepage_settings")
-    .select("settings").eq("id", 1).maybeSingle();
+    .select("settings").eq("business_id", publicBusinessContext.businessId).maybeSingle();
   if (error) {
     console.warn("No se pudo cargar la configuración de la portada:", error.message);
     homepageSettings = null;
@@ -53,7 +55,7 @@ async function loadHomepageSettings() {
   }
   if (homepageSettings?.homepage_enabled === false) {
     const { data: directStores, error: storeError } = await supabase.from("stores")
-      .select("slug").eq("is_active", true).eq("catalog_enabled", true).order("homepage_order");
+      .select("slug").eq("business_id", publicBusinessContext.businessId).eq("is_active", true).eq("catalog_enabled", true).order("homepage_order");
     if (!storeError) {
       const target = directStores?.length === 1 ? "?tienda=" + encodeURIComponent(directStores[0].slug) : "";
       window.location.replace("catalogo/index.html" + target);
@@ -196,7 +198,7 @@ function applyHomepageSettings() {
   const visibleStoreRows = storeRows.filter(store => store.is_active && store.catalog_enabled !== false && store.show_in_homepage === true);
   if (grid) {
     grid.innerHTML = visibleStoreRows.map((store, index) =>
-      '<a class="collection-card collection-card-dynamic" data-store-id="' + escapeHtml(store.id) + '" href="acceso/index.html?tienda=' + encodeURIComponent(store.slug) + '">' +
+      '<a class="collection-card collection-card-dynamic" data-store-id="' + escapeHtml(store.id) + '" href="' + escapeHtml(publicBusinessUrl("acceso/index.html", { tienda: store.slug }, publicBusinessContext)) + '">' +
       '<span class="card-number" data-card-number="' + String(index + 1).padStart(2, "0") + '"><i></i></span>' +
       '<span class="card-content"><span class="card-title"></span><span class="card-action"><span aria-hidden="true">↗</span></span></span></a>'
     ).join("");
@@ -334,6 +336,7 @@ function applyHomepageSettings() {
 async function loadStoreVisibility() {
   const { data, error } = await supabase.from("stores")
     .select("id,name,slug,is_active,catalog_enabled,show_in_homepage,homepage_order,homepage_card_title,homepage_card_eyebrow,homepage_card_action,homepage_image_path")
+    .eq("business_id", publicBusinessContext.businessId)
     .order("homepage_order").order("name");
   if (error) {
     console.warn("No se pudo consultar el estado de las tiendas:", error.message);
@@ -347,7 +350,7 @@ async function loadStoreVisibility() {
   const first = storeRows.find(store => activeStoreIds.has(store.id));
   if (allLink) {
     allLink.hidden = !first;
-    if (first) allLink.href = "acceso/index.html?tienda=" + encodeURIComponent(first.slug);
+    if (first) allLink.href = publicBusinessUrl("acceso/index.html", { tienda: first.slug }, publicBusinessContext);
   }
   return activeStoreIds;
 }
@@ -415,7 +418,7 @@ async function loadNewArrivals() {
       const available = variants.some(variant => variant.product_id === product.id && Number(variant.stock) > 0);
       const storeSlug = STORE_LINKS[product.store_id];
       if (!storeSlug) return "";
-      const href = `acceso/index.html?tienda=${encodeURIComponent(storeSlug)}&producto=${encodeURIComponent(product.id)}`;
+      const href = publicBusinessUrl("acceso/index.html", { tienda: storeSlug, producto: product.id }, publicBusinessContext);
       const picture = image?.image_path
         ? `<img src="${escapeHtml(imageUrl(image.image_path))}" alt="${escapeHtml(product.name)}" loading="lazy">`
         : `<div class="new-product-placeholder">Concept by Lily</div>`;
@@ -449,13 +452,19 @@ const withHomepageTimeout = (promise, label) => Promise.race([
   promise,
   new Promise((_, reject) => setTimeout(() => reject(new Error("Tiempo de espera agotado al cargar " + label)), 10000))
 ]);
-Promise.allSettled([
-  withHomepageTimeout(loadHomepageSettings(), "la configuración de portada"),
-  withHomepageTimeout(loadStoreVisibility(), "las tiendas")
-]).then(() => {
+resolvePublicBusiness(supabase).then(context => {
+  publicBusinessContext = context;
+  applyPublicBusinessIdentity(context);
+  return Promise.allSettled([
+    withHomepageTimeout(loadHomepageSettings(), "la configuración de portada"),
+    withHomepageTimeout(loadStoreVisibility(), "las tiendas")
+  ]);
+}).then(() => {
   applyHomepageSettings();
   return loadNewArrivals();
 }).catch(error => {
   console.error("No se pudo iniciar la portada:", error);
-  loadNewArrivals();
+  document.body.classList.remove("homepage-config-loading");
+  const message = document.getElementById("newProductsMessage");
+  if (message) message.textContent = "No pudimos identificar este negocio. Revisa el enlace público.";
 });
