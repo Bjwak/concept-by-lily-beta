@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-tenant-dynamic-05";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-tenant-settings-11";
 
 const supabase = createClient(
   "https://lljlmyshxijzuzyzafxa.supabase.co",
@@ -93,6 +93,11 @@ function applyHomepageSettings() {
   document.documentElement.style.setProperty("--home-section-hero-bg", backgroundMode === "custom" ? heroBackground : (backgroundMode === "uniform" ? palette.paper : "linear-gradient(135deg,"+palette.heroStart+","+palette.heroEnd+")"));
   document.documentElement.style.setProperty("--home-section-content-bg", backgroundMode === "custom" ? contentBackground : palette.paper);
   const defaultTexts = {
+    nav_collections_label: "Colecciones",
+    nav_new_arrivals_label: "Novedades",
+    nav_contact_label: "Contacto",
+    nav_order_tracking_label: "Mis pedidos",
+    footer_copyright_text: "Todos los derechos reservados.",
     hero_eyebrow: "BIENVENIDO",
     hero_title: "Descubre nuestras colecciones",
     hero_description: "Explora nuestras tiendas, productos y novedades.",
@@ -111,6 +116,12 @@ function applyHomepageSettings() {
   const texts = Object.fromEntries(Object.entries(defaultTexts).map(([key,value]) => [key, config.texts?.[key] || value]));
   const sections = { ...HOME_DEFAULTS.sections, ...(config.sections || {}) };
   const visibleIds = new Set(Array.isArray(config.visible_store_ids) ? config.visible_store_ids : HOME_DEFAULTS.visible_store_ids);
+
+  // Element-level visibility is configured per business in homepage_settings.sections.
+  document.querySelectorAll("[data-home-element]").forEach(element => {
+    const key = element.dataset.homeElement;
+    element.hidden = sections[key] === false;
+  });
 
   document.querySelectorAll("[data-home-section]").forEach(section => {
     const key = section.dataset.homeSection;
@@ -132,12 +143,18 @@ function applyHomepageSettings() {
     if (node) node.textContent = value ?? "";
   };
   setText("#header-tagline", texts.header_tagline);
+  setText("#navCollectionsLabel", texts.nav_collections_label);
+  setText("#navNewArrivalsLabel", texts.nav_new_arrivals_label);
+  setText("#navContactLabel", texts.nav_contact_label);
+  setText("#navOrderTrackingLabel", texts.nav_order_tracking_label);
   const siteHeader = document.querySelector(".site-header");
   const brand = document.querySelector(".site-header .brand");
   const brandLogo = document.getElementById("brand-logo-image");
   const brandMark = document.querySelector(".site-header .brand-mark");
   const brandName = document.querySelector(".site-header .brand-name");
-  renderPublicBrandName(brandName, config.brand_name || publicBusinessContext?.businessName || "Tienda", config);
+  const configuredBrand = String(config.brand_name || '').trim();
+  const tenantBrand = String(publicBusinessContext?.businessName || 'Tienda').trim();
+  renderPublicBrandName(brandName, configuredBrand || tenantBrand, config);
   if (brandName) brandName.dataset.brandColorMode = config.brand_color_mode === "separated" ? "separated" : "uniform";
   const markColor = /^#[0-9a-f]{6}$/i.test(config.brand_symbol_color || "") ? config.brand_symbol_color : palette.accent;
   if (brandMark) { brandMark.textContent = config.brand_symbol ?? "✦"; brandMark.style.color = markColor; }
@@ -185,19 +202,31 @@ function applyHomepageSettings() {
   setText("#closing-text", texts.closing_text);
   setText("#closing-brand", texts.closing_brand);
   setText("#footer-description", texts.footer_description);
+  setText("#footerCopyrightText", texts.footer_copyright_text);
+  const footerBrand = document.querySelector(".footer-brand");
+  if (footerBrand) {
+    footerBrand.textContent = configuredBrand || tenantBrand;
+    footerBrand.href = publicBusinessUrl("./", {}, publicBusinessContext);
+  }
   const socialConfig = config.social_links || {};
   document.querySelectorAll('.social-links [data-social]').forEach(anchor => {
-    const key = anchor.dataset.social;
-    const item = socialConfig[key];
-    if (!item) { anchor.hidden = false; return; }
-    const href = String(item.url || '').trim();
+    const item = socialConfig[anchor.dataset.social];
+    const href = String(item?.url || '').trim();
     let safeUrl = false;
-    try { const parsed = new URL(href); safeUrl = ['https:','http:'].includes(parsed.protocol); } catch {}
-    anchor.hidden = item.enabled === false || !safeUrl;
-    anchor.style.display = anchor.hidden ? 'none' : '';
-    if (safeUrl) anchor.href = href;
-    else anchor.removeAttribute('href');
+    try { const parsed = new URL(href); safeUrl = ['https:','http:'].includes(parsed.protocol) && !parsed.username && !parsed.password; } catch {}
+    const enabled = item?.enabled === true && safeUrl;
+    anchor.hidden = !enabled;
+    anchor.style.display = enabled ? '' : 'none';
+    if (enabled) {
+      anchor.href = href;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+    } else {
+      anchor.removeAttribute('href');
+    }
   });
+  const copyrightName = document.getElementById('footerCopyrightName');
+  if (copyrightName) copyrightName.textContent = configuredBrand || tenantBrand;
 
   const heroImage = document.querySelector(".intro-visual .visual-main img");
   if (heroImage) {
@@ -252,7 +281,7 @@ function applyHomepageSettings() {
         }
         cardImage.src = url;
         const x = Math.max(0, Math.min(100, Number(cardConfig.image_position_x ?? 50)));
-        const defaultY = slug === "mujer" ? 40 : slug === "cosmeticos" ? 42 : 48;
+        const defaultY = 50;
         const y = Math.max(0, Math.min(100, Number(cardConfig.image_position_y ?? defaultY)));
         const zoom = Math.max(100, Math.min(200, Number(cardConfig.image_zoom ?? 100)));
         cardImage.style.objectPosition = "50% 50%";
@@ -364,12 +393,6 @@ async function loadStoreVisibility() {
   STORE_LINKS = Object.fromEntries(storeRows.map(store => [store.id, store.slug]));
   activeStoreIds = new Set(storeRows.filter(store => store.is_active && store.catalog_enabled !== false).map(store => store.id));
   applyHomepageSettings();
-  const allLink = document.getElementById("allCollectionsLink");
-  const first = storeRows.find(store => activeStoreIds.has(store.id));
-  if (allLink) {
-    allLink.hidden = !first;
-    if (first) allLink.href = publicBusinessUrl("acceso/index.html", { tienda: first.slug }, publicBusinessContext);
-  }
   return activeStoreIds;
 }
 
