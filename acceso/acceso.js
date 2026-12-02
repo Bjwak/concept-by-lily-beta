@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "../js/public-business.js?v=20261202-business-routing-01";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "../js/public-business.js?v=20261202-business-routing-02";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
 (() => {
  const params=new URLSearchParams(window.location.search),slug=params.get("tienda"),productId=params.get("producto");
