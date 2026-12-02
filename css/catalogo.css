@@ -1467,11 +1467,14 @@ body{font-family:'DM Sans',Arial,sans-serif;background:radial-gradient(ellipse a
   text-align: center;
 }
 .store-selector-grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 270px));
   align-items: stretch;
   justify-content: center;
-  flex-wrap: wrap;
+  justify-items: stretch;
   gap: 18px;
+  width: 100%;
+  margin-inline: auto;
 }
 .store-selector-card {
   flex: 0 1 270px;
@@ -1482,5 +1485,6 @@ body{font-family:'DM Sans',Arial,sans-serif;background:radial-gradient(ellipse a
   .store-switcher { padding: 72px 14px 18px; }
   .store-switcher-links { gap: 8px; }
   .store-switcher-link { flex: 0 1 auto; }
-  .store-selector-card { flex-basis: min(100%, 320px); }
+  .store-selector-grid { grid-template-columns: minmax(0, min(100%, 320px)); }
+  .store-selector-card { width: 100%; }
 }
