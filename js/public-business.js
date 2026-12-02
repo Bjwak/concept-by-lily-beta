@@ -1,0 +1,70 @@
+/**
+ * Resolves the public tenant from ?negocio=<slug> or a custom domain
+ * registered in businesses.settings.public_domain.
+ * Existing unqualified URLs continue to resolve to Concept By Lily.
+ */
+export async function resolvePublicBusiness(client) {
+  if (!client?.rpc) throw new Error("No se configuró el cliente de datos público.");
+  const params = new URLSearchParams(window.location.search);
+  const requestedSlug = params.get("negocio")?.trim() || null;
+  const host = window.location.hostname || "";
+  const { data, error } = await client.rpc("resolve_public_business", {
+    p_slug: requestedSlug,
+    p_host: host
+  });
+  if (error) throw new Error("No se pudo identificar el negocio de este enlace: " + error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row?.business_id || !row?.business_slug) {
+    throw new Error("El enlace corresponde a un negocio inexistente, inactivo o no publicado.");
+  }
+  const domain = String(row.public_domain || "").trim().toLowerCase();
+  const validDomain = /^[a-z0-9.-]+$/.test(domain);
+  // import.meta.url keeps the project-site base path on GitHub Pages as well as root deployments.
+  const appBaseUrl = new URL("../", import.meta.url).href;
+  const publicBaseUrl = validDomain ? "https://" + domain + "/" : appBaseUrl;
+  return {
+    businessId: row.business_id,
+    businessName: row.business_name || row.business_slug,
+    businessSlug: row.business_slug,
+    publicDomain: validDomain ? domain : null,
+    publicBaseUrl
+  };
+}
+
+export function publicBusinessUrl(path, params = {}, businessContext) {
+  const context = businessContext;
+  if (!context?.businessSlug) throw new Error("Falta el contexto del negocio para generar el enlace público.");
+  const base = context.publicBaseUrl || window.location.origin;
+  const url = new URL(path, base.endsWith("/") ? base : base + "/");
+  url.searchParams.set("negocio", context.businessSlug);
+  for (const [key, value] of Object.entries(params || {})) {
+    if (value !== null && value !== undefined && String(value) !== "") {
+      url.searchParams.set(key, String(value));
+    }
+  }
+  return url.toString();
+}
+
+export function applyPublicBusinessIdentity(context) {
+  if (!context?.businessName) return;
+  document.title = context.businessName + " | Tienda";
+  const brand = document.querySelector(".brand-name");
+  if (brand) {
+    brand.textContent = context.businessName;
+    const brandLink = brand.closest("a");
+    if (brandLink) brandLink.href = publicBusinessUrl("./", {}, context);
+  }
+  const footerBrand = document.querySelector(".footer-brand");
+  if (footerBrand) {
+    footerBrand.textContent = context.businessName;
+    if (footerBrand.matches("a")) footerBrand.href = publicBusinessUrl("./", {}, context);
+  }
+  document.querySelectorAll('a[href="catalogo/index.html#orderTracking"]').forEach(link => {
+    link.href = publicBusinessUrl("catalogo/index.html", {}, context) + "#orderTracking";
+  });
+  document.querySelectorAll('a[href="../"]').forEach(link => {
+    if (link.classList.contains("brand")) link.href = publicBusinessUrl("./", {}, context);
+  });
+  const logo = document.querySelector(".brand-logo-image");
+  if (logo) logo.alt = "Logo de " + context.businessName;
+}

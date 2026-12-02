@@ -1,6 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-business-routing-02";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
 const cfg=window.CATALOG_CONFIG || {},$=id=>document.getElementById(id);
+let publicBusinessContext = null;
 
 // Mantiene el acceso al inicio fuera de cualquier contenedor/estilo de tienda.
 // Se fuerza inline para evitar que personalizaciones de cada catálogo lo sobrescriban.
@@ -22,7 +24,7 @@ const requestedProductId=new URLSearchParams(window.location.search).get("produc
 let products=[],categories=[],activeCategory="all",cart=new Map(),selection=new Map(),quickViewProductId=null,quickViewImageIndex=0,quickViewHistoryOpen=false,cartRestoreFailed=false;
 
 let catalogSettings={brand_name:"Concept by Lily",whatsapp_number:"+505 8798 4118",show_prices:true,show_stock:true,show_out_of_stock:true,show_descriptions:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
-const cartStorageKey=()=> "concept-by-lily:cart:global:lljlmyshxijzuzyzafxa";
+const cartStorageKey=()=> "concept-by-lily:cart:global:"+(publicBusinessContext?.businessId||"unresolved");
 function saveCartDraft(){
  if(cartRestoreFailed)return;
  try{
@@ -530,27 +532,30 @@ async function trackOrder(){
 const orderStatusLabels={pending_confirmation:"Pendiente de confirmación",confirmed:"Confirmado",preparing:"En preparación",ready_for_delivery:"Listo para entregar",in_transit:"En camino",delivered:"Entregado",cancelled_by_customer:"Cancelado por ti",cancelled_by_store:"Cancelado por la tienda",rejected:"Rechazado"};
 async function share(){try{if(!registeredOrder?.id||!$("invoiceArea").querySelector(".invoice-saved"))throw new Error("Primero registra el pedido para poder compartir su comprobante.");if(!window.html2canvas)throw Error("No se cargó html2canvas");const canvas=await html2canvas($("invoiceArea"),{backgroundColor:"#fff",scale:2}),blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob)throw Error("No se generó la imagen");const file=new File([blob],"Pedido-Concept-by-Lily.png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"Pedido Concept by Lily",text:"Hola, me gustaría realizar este pedido."});else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;a.click();URL.revokeObjectURL(u);alert("La proforma se descargó. Puedes adjuntarla en WhatsApp.")}}catch(e){if(!String(e.message).toLowerCase().includes("cancel")){console.error(e);alert("No fue posible compartir la proforma.")}}}
 async function resolveCatalogStore(){
+ publicBusinessContext=await resolvePublicBusiness(supabase);
+ applyPublicBusinessIdentity(publicBusinessContext);
+ catalogSettings.brand_name=publicBusinessContext.businessName;
  if(cfg.storeId){
-  const {data:configuredStore,error:storeError}=await supabase.from("stores").select("id,name,slug,is_active,catalog_enabled").eq("id",cfg.storeId).maybeSingle();
+  const {data:configuredStore,error:storeError}=await supabase.from("stores").select("id,name,slug,is_active,catalog_enabled").eq("id",cfg.storeId).eq("business_id",publicBusinessContext.businessId).maybeSingle();
   if(storeError)throw storeError;
   if(!configuredStore||!configuredStore.is_active||configuredStore.catalog_enabled===false){
    $("catalogMessage").textContent="Este catálogo no está disponible o fue desactivado.";
-   $("productsContainer").innerHTML='<div class="empty-state"><h2>Catálogo no disponible</h2><p>Esta tienda está inactiva o su catálogo fue deshabilitado.</p></div>';
+   $("productsContainer").innerHTML='<div class="empty-state"><h2>Catálogo no disponible</h2><p>Esta tienda no pertenece al negocio de este enlace, está inactiva o su catálogo fue deshabilitado.</p></div>';
    return false;
   }
   cfg.storeSlug=configuredStore.slug;cfg.storeName=configuredStore.name;
   return true;
  }
  const slug=new URLSearchParams(window.location.search).get("tienda");
- let query=supabase.from("stores").select("id,name,slug,description,is_active,catalog_enabled").eq("is_active",true).eq("catalog_enabled",true).order("name");
+ let query=supabase.from("stores").select("id,name,slug,description,is_active,catalog_enabled").eq("business_id",publicBusinessContext.businessId).eq("is_active",true).eq("catalog_enabled",true).order("name");
  if(slug)query=query.eq("slug",slug);
  const {data,error}=slug?await query.maybeSingle():await query;
  if(error)throw error;
  if(slug){
-  if(!data){$("catalogMessage").textContent="Este catálogo no está disponible o fue desactivado.";$("productsContainer").innerHTML='<div class="empty-state"><h2>Catálogo no disponible</h2><p>Esta tienda está inactiva o su catálogo fue deshabilitado.</p></div>';return false;}
+  if(!data){$("catalogMessage").textContent="Este catálogo no está disponible o fue desactivado.";$("productsContainer").innerHTML='<div class="empty-state"><h2>Catálogo no disponible</h2><p>Esta tienda no pertenece al negocio de este enlace o está desactivada.</p></div>';return false;}
   cfg.storeId=data.id;cfg.storeSlug=data.slug;cfg.storeName=data.name;
-  document.title=data.name+" | Concept by Lily";
-  const back=document.querySelector(".back-home");if(back){back.href="../";back.textContent="← Volver al inicio";}
+  document.title=data.name+" | "+publicBusinessContext.businessName;
+  const back=document.querySelector(".back-home");if(back){back.href=publicBusinessUrl("./",{},publicBusinessContext);back.textContent="← Volver al inicio";}
   return true;
  }
  const stores=data||[];
@@ -560,8 +565,22 @@ async function resolveCatalogStore(){
  $("catalogMessage").textContent="";
  $("categoryNav").hidden=true;$("productSearch").closest(".search-wrap").hidden=true;$("productCount").hidden=true;
  document.querySelector(".cart")?.setAttribute("hidden","");
- container.innerHTML='<section class="store-selector"><p class="eyebrow">CATÁLOGOS</p><h1>Elige una tienda</h1><p>Selecciona la colección que deseas explorar.</p><div class="store-selector-grid">'+stores.map(store=>'<a class="store-selector-card" href="?tienda='+encodeURIComponent(store.slug)+'"><strong>'+esc(store.name)+'</strong><span>'+esc(store.description||"Explorar catálogo")+'</span><b>Ver catálogo ↗</b></a>').join("")+'</div></section>';
+ container.innerHTML='<section class="store-selector"><p class="eyebrow">'+esc(publicBusinessContext.businessName)+'</p><h1>Elige una tienda</h1><p>Selecciona la colección que deseas explorar.</p><div class="store-selector-grid">'+stores.map(store=>'<a class="store-selector-card" href="'+esc(publicBusinessUrl("catalogo/index.html",{tienda:store.slug},publicBusinessContext))+'"><strong>'+esc(store.name)+'</strong><span>'+esc(store.description||"Explorar catálogo")+'</span><b>Ver catálogo ↗</b></a>').join("")+'</div></section>';
  return false;
+}
+async function renderBusinessStoreSwitcher(){
+ const links=document.querySelector(".store-switcher-links");
+ if(!links||!publicBusinessContext)return;
+ const {data,error}=await supabase.from("stores").select("name,slug").eq("business_id",publicBusinessContext.businessId).eq("is_active",true).eq("catalog_enabled",true).order("homepage_order").order("name");
+ if(error){console.warn("No se pudieron cargar los enlaces de tiendas:",error.message);return;}
+ const current=new URLSearchParams(window.location.search).get("tienda");
+ const allUrl=publicBusinessUrl("catalogo/index.html",{},publicBusinessContext);
+ const items=['<a class="store-switcher-link" href="'+esc(allUrl)+'"'+(!current?' aria-current="page"':'')+'>Todas las tiendas</a>'];
+ for(const store of data||[]){
+  const url=publicBusinessUrl("catalogo/index.html",{tienda:store.slug},publicBusinessContext);
+  items.push('<a class="store-switcher-link" href="'+esc(url)+'"'+(current===store.slug?' aria-current="page"':'')+'>'+esc(store.name)+'</a>');
+ }
+ links.innerHTML=items.join("");
 }
 function orderCatalogCategories(list, products, settings) {
  const mode = settings?.category_order_mode || "alphabetical_asc";
