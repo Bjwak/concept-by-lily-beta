@@ -535,6 +535,8 @@ async function resolveCatalogStore(){
  publicBusinessContext=await resolvePublicBusiness(supabase);
  applyPublicBusinessIdentity(publicBusinessContext);
  catalogSettings.brand_name=publicBusinessContext.businessName;
+ const backHome=document.querySelector(".back-home");
+ if(backHome){backHome.href=publicBusinessUrl("./",{},publicBusinessContext);backHome.textContent="← Volver al inicio";}
  await renderBusinessStoreSwitcher();
  if(cfg.storeId){
   const {data:configuredStore,error:storeError}=await supabase.from("stores").select("id,name,slug,is_active,catalog_enabled").eq("id",cfg.storeId).eq("business_id",publicBusinessContext.businessId).maybeSingle();
@@ -573,7 +575,7 @@ async function renderBusinessStoreSwitcher(){
  const links=document.querySelector(".store-switcher-links");
  if(!links||!publicBusinessContext)return;
  const {data,error}=await supabase.from("stores").select("name,slug").eq("business_id",publicBusinessContext.businessId).eq("is_active",true).eq("catalog_enabled",true).order("homepage_order").order("name");
- if(error){console.warn("No se pudieron cargar los enlaces de tiendas:",error.message);return;}
+ if(error){console.warn("No se pudieron cargar los enlaces de tiendas:",error.message);const nav=links.closest(".store-switcher");if(nav)nav.hidden=true;return;}
  const current=new URLSearchParams(window.location.search).get("tienda");
  const items=[];
  for(const store of data||[]){
