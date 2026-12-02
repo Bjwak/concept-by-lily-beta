@@ -31,7 +31,7 @@ function saveCartDraft(){
  if(cartRestoreFailed)return;
  try{
   const draft=[...cart.values()].map(item=>({variant_id:item.variant_id,store_id:item.store_id||cfg.storeId,store_name:item.store_name||cfg.storeName||"Tienda",store_slug:item.store_slug||cfg.storeSlug||null,quantity:item.quantity}));
-  if(draft.length)localStorage.setItem(cartStorageKey(),JSON.stringify({version:2,updatedAt:Date.now(),items:draft,request_ids:Object.fromEntries(activeOrderRequestIds||[]),global_request_id:activeGlobalRequestId}));
+  if(draft.length)localStorage.setItem(cartStorageKey(),JSON.stringify({version:2,updatedAt:Date.now(),items:draft,requested_delivery_date:requestedDeliveryDate,request_ids:Object.fromEntries(activeOrderRequestIds||[]),global_request_id:activeGlobalRequestId}));
   else localStorage.removeItem(cartStorageKey());
  }catch(e){console.warn("No se pudo guardar el carrito global:",e)}
 }
@@ -40,7 +40,7 @@ async function restoreCartDraft(){
  try{
   const globalRaw=localStorage.getItem(cartStorageKey());
   const entries=[];
-  if(globalRaw){const saved=JSON.parse(globalRaw);if(saved.version===2&&Array.isArray(saved.items)){entries.push(...saved.items);if(saved.request_ids&&typeof saved.request_ids==="object")activeOrderRequestIds=new Map(Object.entries(saved.request_ids));if(saved.global_request_id)activeGlobalRequestId=saved.global_request_id;}}
+  if(globalRaw){const saved=JSON.parse(globalRaw);if(saved.version===2&&Array.isArray(saved.items)){entries.push(...saved.items);requestedDeliveryDate=String(saved.requested_delivery_date||'');if(saved.request_ids&&typeof saved.request_ids==="object")activeOrderRequestIds=new Map(Object.entries(saved.request_ids));if(saved.global_request_id)activeGlobalRequestId=saved.global_request_id;}}
   const legacyPrefix="concept-by-lily:cart:",legacyKeysToRemove=[];
   const legacyKeys=[];for(let index=0;index<localStorage.length;index++){const key=localStorage.key(index);if(key&&key.startsWith(legacyPrefix)&&!key.startsWith(legacyPrefix+"global:"))legacyKeys.push(key);}
   const legacyStoreIds=[...new Set(legacyKeys.map(key=>key.slice(legacyPrefix.length)).filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))];
