@@ -210,12 +210,23 @@ function safeExternalUrl(value){
 function whatsappDigits(){return String(catalogSettings.whatsapp_number||"").replace(/\D/g,"");}
 function renderContactElements(){
  const footer=document.querySelector(".site-footer");
- if(footer){
-  const brand=String(catalogSettings.brand_name||"Tienda").trim()||"Tienda";
-  const socials=[["Instagram",safeExternalUrl(catalogSettings.instagram_url),"instagram"],["Facebook",safeExternalUrl(catalogSettings.facebook_url),"facebook"]].filter(([,href])=>href);
-  footer.innerHTML=`<div class="footer-inner"><a class="footer-brand" href="../">${esc(brand)}</a><div class="footer-socials" aria-label="Redes sociales">${socials.map(([label,href,kind])=>`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="Visitar ${label}"><span class="footer-social-icon ${kind}" aria-hidden="true">${kind==="instagram"?"◎":"f"}</span>${label}</a>`).join("")}</div><small>© ${new Date().getFullYear()} ${esc(brand)}. Todos los derechos reservados.</small></div>`;
- }
+ const brand=String(catalogSettings.brand_name||publicBusinessContext?.businessName||"Tienda").trim()||"Tienda";
+ const socials=[
+  ["Instagram",safeExternalUrl(catalogSettings.instagram_url),"instagram"],
+  ["Facebook",safeExternalUrl(catalogSettings.facebook_url),"facebook"]
+ ].filter(([,href])=>href);
  const digits=whatsappDigits();
+ const hasOwnContact=socials.length>0||Boolean(digits);
+ const footerEnabled=catalogSettings.show_footer!==false;
+ if(footer){
+  footer.hidden=!footerEnabled||!hasOwnContact;
+  if(!footer.hidden){
+   const socialMarkup=socials.map(([label,href,kind])=>`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="Visitar ${label}"><span class="footer-social-icon ${kind}" aria-hidden="true">${kind==="instagram"?"◎":"f"}</span>${label}</a>`).join("");
+   footer.innerHTML=`<div class="footer-inner"><a class="footer-brand" href="../">${esc(brand)}</a>${socialMarkup?'<div class="footer-socials" aria-label="Redes sociales">'+socialMarkup+'</div>':""}<small>© ${new Date().getFullYear()} ${esc(brand)}. Todos los derechos reservados.</small></div>`;
+  }else{
+   footer.replaceChildren();
+  }
+ }
  let contact=document.getElementById("catalogWhatsappContact");
  if(digits&&catalogSettings.show_whatsapp_contact!==false){
   if(!contact){contact=document.createElement("a");contact.id="catalogWhatsappContact";contact.className="catalog-whatsapp-contact";contact.target="_blank";contact.rel="noopener noreferrer";contact.setAttribute("aria-label","Contactar por WhatsApp");contact.innerHTML='<span class="catalog-whatsapp-mark" aria-hidden="true">✆</span><span>WhatsApp</span>';document.body.append(contact);}
@@ -629,8 +640,9 @@ async function load(){
  try{
   if(!await resolveCatalogStore())return;
   const settingsResult=await supabase.from("store_settings").select("settings").eq("store_id",cfg.storeId).maybeSingle();
-  if(!settingsResult.error&&settingsResult.data?.settings)catalogSettings={...catalogSettings,...settingsResult.data.settings};
-  else if(settingsResult.error)console.warn("Se utilizarán los ajustes predeterminados del catálogo:",settingsResult.error.message);
+  if(settingsResult.error)throw new Error("No se pudo verificar la configuración propia de esta tienda: "+settingsResult.error.message);
+  if(settingsResult.data?.settings)catalogSettings={...catalogSettings,...settingsResult.data.settings};
+  else catalogSettings={...catalogSettings,brand_name:cfg.storeName||publicBusinessContext.businessName,whatsapp_number:"",instagram_url:"",facebook_url:"",show_footer:false,show_whatsapp_contact:false};
   applyCatalogSettings();
   enforceFixedBackHome();
   const [pr,cr]=await Promise.all([
