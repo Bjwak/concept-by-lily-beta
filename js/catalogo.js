@@ -583,6 +583,7 @@ async function renderBusinessStoreSwitcher(){
   items.push('<a class="store-switcher-link" href="'+esc(url)+'"'+(current===store.slug?' aria-current="page"':'')+'>'+esc(store.name)+'</a>');
  }
  links.innerHTML=items.join("");
+ links.querySelectorAll("a,button").forEach(element=>{if(/^todas las tiendas$/i.test(element.textContent.trim()))element.remove();});
  const nav=links.closest(".store-switcher");
  if(nav) {
   nav.hidden=!items.length;
