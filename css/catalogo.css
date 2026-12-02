@@ -1558,3 +1558,10 @@ body.order-tracking-only>#orderTracking #trackOrderResult{
  body.order-tracking-only>#orderTracking form{grid-template-columns:1fr;}
  body.order-tracking-only>#orderTracking form button{width:100%;}
 }
+
+.requested-delivery-date-wrap{display:grid;gap:8px;margin:16px 0;padding:14px;border:1px solid var(--catalog-border,var(--border,#e8dce2));border-radius:14px;background:var(--catalog-surface,#fff)}
+.requested-delivery-date-wrap[hidden]{display:none}
+.requested-delivery-date-wrap label{font-weight:700;font-size:14px}
+.requested-delivery-date-wrap input{width:100%;min-height:44px;padding:10px;border:1px solid var(--catalog-border,#e8dce2);border-radius:10px;background:var(--catalog-surface,#fff);color:var(--catalog-text,#342b31);font:inherit}
+.requested-delivery-date-wrap small,.cart-sale-mode{font-size:12px;line-height:1.45;color:var(--catalog-muted,#817780)}
+.checkout-delivery-date{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--catalog-soft,#f8edf2);font-size:13px}
