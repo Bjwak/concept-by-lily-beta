@@ -1492,7 +1492,11 @@ body{font-family:'DM Sans',Arial,sans-serif;background:radial-gradient(ellipse a
 /* Vista independiente de consulta de pedidos: aplica a cualquier negocio y tienda. */
 html.order-tracking-only,
 body.order-tracking-only{min-height:100%;background:var(--page,#fbf7f5)!important;}
-body.order-tracking-only> :not(#orderTracking){display:none!important;}
+body.order-tracking-only> :not(#orderTracking):not(.back-home):not(.store-switcher){display:none!important;}
+body.order-tracking-only>.back-home,
+body.order-tracking-only>.store-switcher{display:flex!important;}
+body.order-tracking-only>.back-home{position:relative;z-index:901;margin:12px 16px;}
+body.order-tracking-only>.store-switcher{position:sticky;top:0;}
 body.order-tracking-only>#orderTracking{
  display:block!important;
  box-sizing:border-box;
