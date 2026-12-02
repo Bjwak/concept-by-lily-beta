@@ -145,8 +145,7 @@ function applyHomepageSettings() {
   const brandName = document.querySelector(".site-header .brand-name");
   const configuredBrand = String(config.brand_name || '').trim();
   const tenantBrand = String(publicBusinessContext?.businessName || 'Tienda').trim();
-  const safeConfiguredBrand = configuredBrand && configuredBrand.toLocaleLowerCase('es') !== 'concept by lily' && configuredBrand.toLocaleLowerCase('es') !== 'concept by lily.' ? configuredBrand : tenantBrand;
-  renderPublicBrandName(brandName, safeConfiguredBrand || tenantBrand, config);
+  renderPublicBrandName(brandName, configuredBrand || tenantBrand, config);
   if (brandName) brandName.dataset.brandColorMode = config.brand_color_mode === "separated" ? "separated" : "uniform";
   const markColor = /^#[0-9a-f]{6}$/i.test(config.brand_symbol_color || "") ? config.brand_symbol_color : palette.accent;
   if (brandMark) { brandMark.textContent = config.brand_symbol ?? "✦"; brandMark.style.color = markColor; }
