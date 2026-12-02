@@ -93,6 +93,10 @@ function applyHomepageSettings() {
   document.documentElement.style.setProperty("--home-section-hero-bg", backgroundMode === "custom" ? heroBackground : (backgroundMode === "uniform" ? palette.paper : "linear-gradient(135deg,"+palette.heroStart+","+palette.heroEnd+")"));
   document.documentElement.style.setProperty("--home-section-content-bg", backgroundMode === "custom" ? contentBackground : palette.paper);
   const defaultTexts = {
+    nav_collections_label: "Colecciones",
+    nav_new_arrivals_label: "Novedades",
+    nav_contact_label: "Contacto",
+    nav_order_tracking_label: "Mis pedidos",
     hero_eyebrow: "BIENVENIDO",
     hero_title: "Descubre nuestras colecciones",
     hero_description: "Explora nuestras tiendas, productos y novedades.",
@@ -138,6 +142,10 @@ function applyHomepageSettings() {
     if (node) node.textContent = value ?? "";
   };
   setText("#header-tagline", texts.header_tagline);
+  setText("#navCollectionsLabel", texts.nav_collections_label);
+  setText("#navNewArrivalsLabel", texts.nav_new_arrivals_label);
+  setText("#navContactLabel", texts.nav_contact_label);
+  setText("#navOrderTrackingLabel", texts.nav_order_tracking_label);
   const siteHeader = document.querySelector(".site-header");
   const brand = document.querySelector(".site-header .brand");
   const brandLogo = document.getElementById("brand-logo-image");
