@@ -1,11 +1,10 @@
-import { supabase } from "./supabase.js";
-
 /**
  * Resolves the public tenant from ?negocio=<slug> or a custom domain
  * registered in businesses.settings.public_domain.
  * Existing unqualified URLs continue to resolve to Concept By Lily.
  */
-export async function resolvePublicBusiness(client = supabase) {
+export async function resolvePublicBusiness(client) {
+  if (!client?.rpc) throw new Error("No se configuró el cliente de datos público.");
   const params = new URLSearchParams(window.location.search);
   const requestedSlug = params.get("negocio")?.trim() || null;
   const host = window.location.hostname || "";
