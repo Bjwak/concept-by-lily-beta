@@ -21,6 +21,8 @@ enforceFixedBackHome();
 window.addEventListener("DOMContentLoaded",enforceFixedBackHome,{once:true});
 window.addEventListener("load",enforceFixedBackHome,{once:true});
 const requestedProductId=new URLSearchParams(window.location.search).get("producto");
+const orderTrackingOnly=(()=>{const params=new URLSearchParams(window.location.search);const hash=String(window.location.hash||"").replace(/^#/,"").toLowerCase();return hash==="ordertracking"||params.has("orderTracking")||["orders","pedidos","order-tracking"].includes(String(params.get("vista")||"").toLowerCase())})();
+if(orderTrackingOnly){document.body.classList.add("order-tracking-only");document.documentElement.classList.add("order-tracking-only");}
 let products=[],categories=[],activeCategory="all",cart=new Map(),selection=new Map(),quickViewProductId=null,quickViewImageIndex=0,quickViewHistoryOpen=false,cartRestoreFailed=false;
 
 let catalogSettings={brand_name:"Tienda",whatsapp_number:"",show_prices:true,show_stock:true,show_out_of_stock:true,show_descriptions:true,show_store_switcher:true,show_product_search:true,show_category_filters:true,show_product_count:true,show_products:true,show_cart:true,show_order_tracking:true,show_footer:true,show_whatsapp_contact:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
@@ -182,6 +184,7 @@ function applyCatalogSettings(){
   [".site-footer","show_footer"]
  ];
  visibility.forEach(([selector,key])=>{const element=document.querySelector(selector);if(element)element.hidden=catalogSettings[key]===false;});
+ if(orderTrackingOnly){const tracking=document.querySelector("#orderTracking");if(tracking)tracking.hidden=false;}
  const overlay=Math.max(0,Math.min(0.85,Number(catalogSettings.background_overlay??35)/100));
  if(header){
   header.classList.toggle("has-banner",Boolean(bannerEnabled&&bannerUrl));
