@@ -25,7 +25,7 @@ const orderTrackingOnly=(()=>{const params=new URLSearchParams(window.location.s
 if(orderTrackingOnly){document.body.classList.add("order-tracking-only");document.documentElement.classList.add("order-tracking-only");}
 let products=[],categories=[],activeCategory="all",cart=new Map(),selection=new Map(),quickViewProductId=null,quickViewImageIndex=0,quickViewHistoryOpen=false,cartRestoreFailed=false;
 
-let catalogSettings={brand_name:"Tienda",whatsapp_number:"",show_prices:true,show_stock:true,show_out_of_stock:true,show_descriptions:true,show_store_switcher:true,show_product_search:true,show_category_filters:true,show_product_count:true,show_products:true,show_cart:true,show_order_tracking:true,show_footer:true,show_whatsapp_contact:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
+let catalogSettings={brand_name:"Tienda",whatsapp_number:"",show_prices:true,show_stock:true,show_out_of_stock:true,sale_mode:"stock",minimum_preparation_days:0,show_descriptions:true,show_store_switcher:true,show_product_search:true,show_category_filters:true,show_product_count:true,show_products:true,show_cart:true,show_order_tracking:true,show_footer:true,show_whatsapp_contact:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
 const cartStorageKey=()=> "omnira:cart:global:"+(publicBusinessContext?.businessId||"unresolved");
 function saveCartDraft(){
  if(cartRestoreFailed)return;
