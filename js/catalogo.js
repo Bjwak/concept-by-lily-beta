@@ -420,8 +420,33 @@ function formatCartTotals(items){
  for(const item of items){const currency=item.currency||"NIO";totals.set(currency,(totals.get(currency)||0)+Number(item.price||0)*Number(item.quantity||0));}
  return "Total completo: "+[...totals.entries()].map(([currency,total])=>money(total,currency)).join(" · ");
 }
+function localDateISO(date=new Date()){
+ const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');
+ return y+'-'+m+'-'+d;
+}
+function earliestDeliveryDate(items=[...cart.values()]){
+ const maxDays=items.filter(item=>item.sale_mode==='made_to_order').reduce((max,item)=>Math.max(max,Number(item.minimum_preparation_days||0)),0);
+ const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()+maxDays);
+ return localDateISO(date);
+}
+function dateForDisplay(value){
+ if(!value)return '';
+ const parts=value.split('-').map(Number);
+ if(parts.length!==3||parts.some(n=>!n))return value;
+ return new Date(parts[0],parts[1]-1,parts[2],12).toLocaleDateString('es-NI',{dateStyle:'long'});
+}
 function renderCart(){
  saveCartDraft();const items=[...cart.values()];ensureCartFeedback();
+ const preorderItems=items.filter(item=>item.sale_mode==='made_to_order'),dateWrap=$("requestedDeliveryDateWrap"),dateInput=$("requestedDeliveryDate"),dateHint=$("requestedDeliveryDateHint");
+ if(dateWrap&&dateInput){
+  dateWrap.hidden=!preorderItems.length;
+  if(preorderItems.length){
+   const minDate=earliestDeliveryDate(items);
+   if(!requestedDeliveryDate||requestedDeliveryDate<minDate)requestedDeliveryDate=minDate;
+   dateInput.min=minDate;dateInput.value=requestedDeliveryDate;
+   if(dateHint)dateHint.textContent='Fecha más próxima: '+dateForDisplay(minDate)+'. Se aplica a los productos por encargo del carrito.';
+  }else{requestedDeliveryDate='';dateInput.value='';dateInput.removeAttribute('min');}
+ }
  const quantity=items.reduce((sum,item)=>sum+item.quantity,0);
  $("floatingCartCount").textContent=quantity;$("floatingCartCount").hidden=quantity===0;$("floatingCart").classList.toggle("has-items",quantity>0);
  if(!$("clearCartBtn")){const clear=document.createElement("button");clear.id="clearCartBtn";clear.type="button";clear.className="clear-cart-button";clear.textContent="Vaciar carrito";clear.onclick=clearSavedCart;$("total").insertAdjacentElement("afterend",clear)}
@@ -431,7 +456,7 @@ function renderCart(){
  items.forEach(item=>{const id=item.store_id||cfg.storeId;const group=grouped.get(id)||{name:item.store_name||cfg.storeName||"Tienda",items:[]};group.items.push(item);grouped.set(id,group)});
  $("cartItems").innerHTML=[...grouped.entries()].map(([storeId,group])=>{
   const subtotal=group.items.reduce((sum,item)=>sum+item.price*item.quantity,0),currency=group.items[0]?.currency||"NIO";
-  return '<section class="global-cart-store" data-store-id="'+esc(storeId)+'"><h3>'+esc(group.name)+'</h3>'+group.items.map(i=>{const sub=i.price*i.quantity,a=Object.entries(i.attributes||{}).map(([k,v])=>esc(k)+": "+esc(v)).join(" · ");return '<div class="cart-item"><div><strong>'+esc(i.name)+'</strong>'+(a?'<small>'+a+'</small>':'')+'<small>'+i.quantity+' × '+(i.discounted?'<s>'+money(i.originalPrice,i.currency)+'</s> ':'')+money(i.price,i.currency)+' = '+money(sub,i.currency)+'</small></div><button class="remove-button" data-remove="'+esc(i.key)+'" aria-label="Quitar una unidad de '+esc(i.name)+'">−</button></div>'}).join("")+'<p class="global-cart-subtotal">Subtotal: '+money(subtotal,currency)+'</p></section>';
+  return '<section class="global-cart-store" data-store-id="'+esc(storeId)+'"><h3>'+esc(group.name)+'</h3>'+group.items.map(i=>{const sub=i.price*i.quantity,a=Object.entries(i.attributes||{}).map(([k,v])=>esc(k)+": "+esc(v)).join(" · "),mode=i.sale_mode==='made_to_order'?'<small class="cart-sale-mode">Por encargo · '+Number(i.minimum_preparation_days||0)+' día(s) de preparación</small>':'';return '<div class="cart-item"><div><strong>'+esc(i.name)+'</strong>'+(a?'<small>'+a+'</small>':'')+mode+'<small>'+i.quantity+' × '+(i.discounted?'<s>'+money(i.originalPrice,i.currency)+'</s> ':'')+money(i.price,i.currency)+' = '+money(sub,i.currency)+'</small></div><button class="remove-button" data-remove="'+esc(i.key)+'" aria-label="Quitar una unidad de '+esc(i.name)+'">−</button></div>'}).join("")+'<p class="global-cart-subtotal">Subtotal: '+money(subtotal,currency)+'</p></section>';
  }).join("");
  $("total").textContent=formatCartTotals(items);
  $("cartItems").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{const i=cart.get(b.dataset.remove);if(i.quantity>1)i.quantity--;else cart.delete(b.dataset.remove);renderCart();showCartToast("Carrito global actualizado.")});
@@ -440,14 +465,15 @@ function invoice(){
  const items=[...cart.values()];if(!items.length){alert("Agrega productos al carrito primero.");return}
  registeredOrder=null;$("shareInvoice").hidden=true;$("shareInvoice").disabled=true;
  const storeCount=new Set(items.map(item=>item.store_id||cfg.storeId)).size;
- $("invoiceArea").innerHTML='<div class="checkout-card"><h2>Carrito global</h2><p>Se registrará un solo pedido global y cada tienda conservará su número interno. Recibirás una sola factura.</p><form id="checkoutForm" class="checkout-form"><label>Nombre completo<input name="customer_name" required minlength="2" maxlength="120"></label><label>Teléfono<input name="customer_phone" required minlength="8" maxlength="30"></label><label>Modalidad<select name="delivery_method"><option value="to_agree">Por coordinar</option><option value="pickup">Retiro</option><option value="delivery">Envío a domicilio</option></select></label><label>Dirección<textarea name="delivery_address" rows="2" maxlength="500"></textarea></label><label>Notas<textarea name="customer_notes" rows="2" maxlength="500"></textarea></label><label>Método de pago<select name="payment_method" required><option value="transfer">Transferencia</option><option value="cash">Efectivo</option></select></label><div class="checkout-summary"><strong>'+storeCount+' tienda(s) · '+items.length+' línea(s)</strong><span>'+formatCartTotals(items)+'</span></div><button type="submit" class="checkout-submit" id="submitOrder">Registrar pedido</button><p id="checkoutMessage" role="status"></p></form></div>';
+ $("invoiceArea").innerHTML='<div class="checkout-card"><h2>Carrito global</h2><p>Se registrará un solo pedido global y cada tienda conservará su número interno. Recibirás una sola factura.</p><p class="checkout-delivery-date">Fecha solicitada: <strong>${esc(requestedDeliveryDate?dateForDisplay(requestedDeliveryDate):'A coordinar')}</strong></p><form id="checkoutForm" class="checkout-form"><label>Nombre completo<input name="customer_name" required minlength="2" maxlength="120"></label><label>Teléfono<input name="customer_phone" required minlength="8" maxlength="30"></label><label>Modalidad<select name="delivery_method"><option value="to_agree">Por coordinar</option><option value="pickup">Retiro</option><option value="delivery">Envío a domicilio</option></select></label><label>Dirección<textarea name="delivery_address" rows="2" maxlength="500"></textarea></label><label>Notas<textarea name="customer_notes" rows="2" maxlength="500"></textarea></label><label>Método de pago<select name="payment_method" required><option value="transfer">Transferencia</option><option value="cash">Efectivo</option></select></label><div class="checkout-summary"><strong>'+storeCount+' tienda(s) · '+items.length+' línea(s)</strong><span>'+formatCartTotals(items)+'</span></div><button type="submit" class="checkout-submit" id="submitOrder">Registrar pedido</button><p id="checkoutMessage" role="status"></p></form></div>';
  $("invoiceModal").classList.add("open");$("checkoutForm").addEventListener("submit",registerOrder);
 }
 let activeOrderRequestIds=new Map(),activeGlobalRequestId=null,registeredOrder=null;
 async function registerOrder(e){
  e.preventDefault();const form=e.currentTarget,button=$("submitOrder"),message=$("checkoutMessage"),data=new FormData(form);button.disabled=true;button.textContent="Registrando…";message.textContent="";
  const items=[...cart.values()],customer={name:String(data.get("customer_name")).trim(),phone:String(data.get("customer_phone")).trim(),method:String(data.get("delivery_method")),payment:String(data.get("payment_method")||"cash"),address:String(data.get("delivery_address")||"").trim(),notes:String(data.get("customer_notes")||"").trim()};
- const orderItems=items.map(item=>({store_id:item.store_id||cfg.storeId,variant_id:item.variant_id,quantity:item.quantity}));
+ const chosenDate=requestedDeliveryDate||localDateISO();
+ const orderItems=items.map(item=>({store_id:item.store_id||cfg.storeId,variant_id:item.variant_id,quantity:item.quantity,requested_delivery_date:chosenDate}));
  if(orderItems.some(item=>!item.store_id||!item.variant_id)){message.textContent="Hay un producto sin tienda o variante de origen. Actualiza el catálogo y vuelve a intentarlo.";button.disabled=false;button.textContent="Reintentar";return;}
  try{
   activeGlobalRequestId=activeGlobalRequestId||crypto.randomUUID();saveCartDraft();
@@ -652,8 +678,8 @@ async function load(){
   applyCatalogSettings();
   enforceFixedBackHome();
   const [pr,cr]=await Promise.all([
-   supabase.from("products").select("id,store_id,category_id,name,description,details,price,currency,is_active,is_archived,discount_type,discount_value,discount_starts_at,discount_ends_at").eq("store_id",cfg.storeId).eq("is_active",true).eq("is_archived",false).order("name"),
-   supabase.from("categories").select("id,name,slug").eq("store_id",cfg.storeId).eq("is_active",true).order("name")
+   supabase.from("products").select("id,store_id,category_id,name,description,details,price,currency,is_active,is_archived,sale_mode,minimum_preparation_days,discount_type,discount_value,discount_starts_at,discount_ends_at").eq("store_id",cfg.storeId).eq("is_active",true).eq("is_archived",false).order("name"),
+   supabase.from("categories").select("id,name,slug,sale_mode,minimum_preparation_days").eq("store_id",cfg.storeId).eq("is_active",true).order("name")
   ]);
   for(const r of [pr,cr])if(r.error)throw r.error;
   categories=orderCatalogCategories(cr.data||[],pr.data||[],catalogSettings);
@@ -687,6 +713,8 @@ async function load(){
   });
   products=pr.data.map(p=>({
    ...p,category:cm.get(p.category_id),
+   saleMode:p.sale_mode||cm.get(p.category_id)?.sale_mode||catalogSettings.sale_mode||'stock',
+   minimumPreparationDays:Number(p.minimum_preparation_days??cm.get(p.category_id)?.minimum_preparation_days??catalogSettings.minimum_preparation_days??0),
    variants:vr.data.filter(v=>v.product_id===p.id),
    colors:cor.data.filter(c=>c.product_id===p.id),
    visualAttributes:[...(visualByProduct.get(p.id)||[])],
@@ -769,4 +797,5 @@ document.addEventListener("touchmove",e=>{
 const stopSparkleTouch=e=>{for(const touch of e.changedTouches)activeSparkleTouches.delete(touch.identifier)};
 document.addEventListener("touchend",stopSparkleTouch,{passive:true});
 document.addEventListener("touchcancel",stopSparkleTouch,{passive:true});
+$("requestedDeliveryDate")?.addEventListener('change',event=>{requestedDeliveryDate=event.target.value||'';renderCart();});
 $("whatsappBtn").onclick=invoice;$("trackOrderForm")?.addEventListener("submit",e=>{e.preventDefault();trackOrder()});document.querySelectorAll("[data-track-mode]").forEach(button=>button.addEventListener("click",()=>setTrackingMode(button.dataset.trackMode)));$("closeInvoice").onclick=()=>$("invoiceModal").classList.remove("open");$("shareInvoice").onclick=share;$("invoiceModal").onclick=e=>{if(e.target.id==="invoiceModal")$("invoiceModal").classList.remove("open")};$("productSearch").oninput=renderProducts;$("currentYear").textContent=new Date().getFullYear();load();
