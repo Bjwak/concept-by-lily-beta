@@ -15,6 +15,7 @@ const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publi
   businessContext=await resolvePublicBusiness(supabase);
   applyPublicBusinessIdentity(businessContext);
   catalogUrl.searchParams.set("negocio",businessContext.businessSlug);
+  publicCatalogUrl.searchParams.set("negocio",businessContext.businessSlug);
   const {data:store,error}=await supabase.from("stores").select("id,name,slug,is_active,catalog_enabled").eq("business_id",businessContext.businessId).eq("slug",slug).eq("is_active",true).eq("catalog_enabled",true).maybeSingle();
   if(error||!store){window.location.replace(publicBusinessUrl("./",{},businessContext));return;}
   const {data:settings}=await supabase.from("store_settings").select("settings").eq("store_id",store.id).maybeSingle();
