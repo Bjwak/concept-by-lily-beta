@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-business-routing-03";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-tenant-dynamic-04";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
 const cfg=window.CATALOG_CONFIG || {},$=id=>document.getElementById(id);
 let publicBusinessContext = null;
@@ -23,12 +23,12 @@ window.addEventListener("load",enforceFixedBackHome,{once:true});
 const requestedProductId=new URLSearchParams(window.location.search).get("producto");
 let products=[],categories=[],activeCategory="all",cart=new Map(),selection=new Map(),quickViewProductId=null,quickViewImageIndex=0,quickViewHistoryOpen=false,cartRestoreFailed=false;
 
-let catalogSettings={brand_name:"Concept by Lily",whatsapp_number:"+505 8798 4118",show_prices:true,show_stock:true,show_out_of_stock:true,show_descriptions:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
+let catalogSettings={brand_name:"Tienda",whatsapp_number:"+505 8798 4118",show_prices:true,show_stock:true,show_out_of_stock:true,show_descriptions:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
 const cartStorageKey=()=> "concept-by-lily:cart:global:"+(publicBusinessContext?.businessId||"unresolved");
 function saveCartDraft(){
  if(cartRestoreFailed)return;
  try{
-  const draft=[...cart.values()].map(item=>({variant_id:item.variant_id,store_id:item.store_id||cfg.storeId,store_name:item.store_name||cfg.storeName||"Concept by Lily",store_slug:item.store_slug||cfg.storeSlug||null,quantity:item.quantity}));
+  const draft=[...cart.values()].map(item=>({variant_id:item.variant_id,store_id:item.store_id||cfg.storeId,store_name:item.store_name||cfg.storeName||"Tienda",store_slug:item.store_slug||cfg.storeSlug||null,quantity:item.quantity}));
   if(draft.length)localStorage.setItem(cartStorageKey(),JSON.stringify({version:2,updatedAt:Date.now(),items:draft,request_ids:Object.fromEntries(activeOrderRequestIds||[]),global_request_id:activeGlobalRequestId}));
   else localStorage.removeItem(cartStorageKey());
  }catch(e){console.warn("No se pudo guardar el carrito global:",e)}
@@ -68,7 +68,7 @@ async function restoreCartDraft(){
    const v=variantById.get(entry.variant_id),product=v&&productById.get(v.product_id),store=product&&storeById.get(product.store_id),quantity=Math.floor(Number(entry.quantity));
    if(!product||!v||!Number.isFinite(quantity)||quantity<1||Number(v.stock)<1){removed++;continue;}
    const available=Math.min(quantity,Number(v.stock)),pInfo=pricing(product,v),key=product.id+":"+v.id,settings=settingsByStore.get(product.store_id)||{};
-   cart.set(key,{key,variant_id:v.id,product_id:product.id,store_id:product.store_id,store_name:store?.name||entry.store_name||"Concept by Lily",store_slug:store?.slug||entry.store_slug||null,name:product.name,price:Number(pInfo.final),originalPrice:Number(pInfo.original),discounted:pInfo.active,currency:settings.currency_code||product.currency||"NIO",attributes:attrs(v),quantity:available,stock:Number(v.stock)});
+   cart.set(key,{key,variant_id:v.id,product_id:product.id,store_id:product.store_id,store_name:store?.name||entry.store_name||"Tienda",store_slug:store?.slug||entry.store_slug||null,name:product.name,price:Number(pInfo.final),originalPrice:Number(pInfo.original),discounted:pInfo.active,currency:settings.currency_code||product.currency||"NIO",attributes:attrs(v),quantity:available,stock:Number(v.stock)});
    restored+=available;if(available<quantity)removed++;
   }
   legacyKeysToRemove.forEach(key=>localStorage.removeItem(key));saveCartDraft();
@@ -200,7 +200,7 @@ function whatsappDigits(){return String(catalogSettings.whatsapp_number||"").rep
 function renderContactElements(){
  const footer=document.querySelector(".site-footer");
  if(footer){
-  const brand=String(catalogSettings.brand_name||"Concept by Lily").trim()||"Concept by Lily";
+  const brand=String(catalogSettings.brand_name||"Tienda").trim()||"Tienda";
   const socials=[["Instagram",safeExternalUrl(catalogSettings.instagram_url),"instagram"],["Facebook",safeExternalUrl(catalogSettings.facebook_url),"facebook"]].filter(([,href])=>href);
   footer.innerHTML=`<div class="footer-inner"><a class="footer-brand" href="../">${esc(brand)}</a><div class="footer-socials" aria-label="Redes sociales">${socials.map(([label,href,kind])=>`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="Visitar ${label}"><span class="footer-social-icon ${kind}" aria-hidden="true">${kind==="instagram"?"◎":"f"}</span>${label}</a>`).join("")}</div><small>© ${new Date().getFullYear()} ${esc(brand)}. Todos los derechos reservados.</small></div>`;
  }
@@ -370,7 +370,7 @@ function add(id,sourceButton){
  if(qty>Number(v.stock)){showCartToast("No hay más unidades disponibles.");return false}
  addCooldown.set(key,now+750);
  const pricingInfo=pricing(p,v);
- cart.set(key,{key,variant_id:v.id,product_id:p.id,store_id:p.store_id||cfg.storeId,store_name:cfg.storeName||catalogSettings.brand_name||'Concept by Lily',store_slug:cfg.storeSlug||null,name:p.name,price:Number(pricingInfo.final),originalPrice:Number(pricingInfo.original),discounted:pricingInfo.active,currency:currencyOf(p),attributes:attrs(v),quantity:qty,stock:Number(v.stock)});
+ cart.set(key,{key,variant_id:v.id,product_id:p.id,store_id:p.store_id||cfg.storeId,store_name:cfg.storeName||catalogSettings.brand_name||'Tienda',store_slug:cfg.storeSlug||null,name:p.name,price:Number(pricingInfo.final),originalPrice:Number(pricingInfo.original),discounted:pricingInfo.active,currency:currencyOf(p),attributes:attrs(v),quantity:qty,stock:Number(v.stock)});
  renderCart();showProductCardAdded(p.id,qty);showCartToast("¡"+p.name+" agregado al carrito!");
  if(sourceButton){
   sourceButton.disabled=true;
@@ -387,7 +387,7 @@ function add(id,sourceButton){
 }
 function cartTotalsByStore(items){
  const groups=new Map();
- for(const item of items){const id=item.store_id||cfg.storeId;const group=groups.get(id)||{name:item.store_name||cfg.storeName||"Concept by Lily",currency:item.currency||"NIO",total:0};group.total+=Number(item.price||0)*Number(item.quantity||0);groups.set(id,group);}
+ for(const item of items){const id=item.store_id||cfg.storeId;const group=groups.get(id)||{name:item.store_name||cfg.storeName||"Tienda",currency:item.currency||"NIO",total:0};group.total+=Number(item.price||0)*Number(item.quantity||0);groups.set(id,group);}
  return [...groups.values()];
 }
 function formatCartTotals(items){
@@ -403,7 +403,7 @@ function renderCart(){
  $("clearCartBtn").hidden=!items.length;
  if(!items.length){$("cartItems").innerHTML='<p class="empty-cart">Tu carrito global está vacío.</p>';$("total").textContent="Total: "+money(0);return}
  const grouped=new Map();
- items.forEach(item=>{const id=item.store_id||cfg.storeId;const group=grouped.get(id)||{name:item.store_name||cfg.storeName||"Concept by Lily",items:[]};group.items.push(item);grouped.set(id,group)});
+ items.forEach(item=>{const id=item.store_id||cfg.storeId;const group=grouped.get(id)||{name:item.store_name||cfg.storeName||"Tienda",items:[]};group.items.push(item);grouped.set(id,group)});
  $("cartItems").innerHTML=[...grouped.entries()].map(([storeId,group])=>{
   const subtotal=group.items.reduce((sum,item)=>sum+item.price*item.quantity,0),currency=group.items[0]?.currency||"NIO";
   return '<section class="global-cart-store" data-store-id="'+esc(storeId)+'"><h3>'+esc(group.name)+'</h3>'+group.items.map(i=>{const sub=i.price*i.quantity,a=Object.entries(i.attributes||{}).map(([k,v])=>esc(k)+": "+esc(v)).join(" · ");return '<div class="cart-item"><div><strong>'+esc(i.name)+'</strong>'+(a?'<small>'+a+'</small>':'')+'<small>'+i.quantity+' × '+(i.discounted?'<s>'+money(i.originalPrice,i.currency)+'</s> ':'')+money(i.price,i.currency)+' = '+money(sub,i.currency)+'</small></div><button class="remove-button" data-remove="'+esc(i.key)+'" aria-label="Quitar una unidad de '+esc(i.name)+'">−</button></div>'}).join("")+'<p class="global-cart-subtotal">Subtotal: '+money(subtotal,currency)+'</p></section>';
@@ -436,7 +436,7 @@ async function registerOrder(e){
   if(!result?.global_order_id||!orders.length)throw new Error("El servidor no devolvió el pedido global completo.");
   registeredOrder={id:result.global_order_id,number:result.global_order_number};
   const currencyTotals=Object.entries(result.totals_by_currency||{}).map(([currency,total])=>money(total,currency)).join(" · ");
-  $("invoiceArea").innerHTML='<div class="invoice invoice-saved"><p class="invoice-kicker">COMPRA REGISTRADA</p><h2>Concept by Lily</h2><div class="invoice-order-number">Pedido global #'+esc(result.global_order_number)+'</div><p>Tu compra se registró en un solo pedido. Cada tienda conserva su número interno.</p>'+orders.map(order=>'<section class="global-order-receipt"><h3>'+esc(order.store_name||"Tienda")+'</h3><div class="invoice-order-number">Pedido de tienda #'+esc(order.order_number)+'</div>'+order.items.map(item=>'<div class="invoice-line"><strong>'+esc(item.product_name||"Producto")+'</strong><small>Cantidad: '+Number(item.quantity)+' unidad'+(Number(item.quantity)===1?"":"es")+'</small><span>'+money(Number(item.unit_price)*Number(item.quantity),item.currency||order.currency)+'</span></div>').join("")+'<p class="store-subtotal">Subtotal de '+esc(order.store_name||"tienda")+': '+money(Number(order.total||0),order.currency||"NIO")+'</p></section>').join("")+'<hr><h2 class="invoice-total">Total completo: '+currencyTotals+'</h2></div>';
+  $("invoiceArea").innerHTML='<div class="invoice invoice-saved"><p class="invoice-kicker">COMPRA REGISTRADA</p><h2>'+esc(publicBusinessContext?.businessName||"Tienda")+'</h2><div class="invoice-order-number">Pedido global #'+esc(result.global_order_number)+'</div><p>Tu compra se registró en un solo pedido. Cada tienda conserva su número interno.</p>'+orders.map(order=>'<section class="global-order-receipt"><h3>'+esc(order.store_name||"Tienda")+'</h3><div class="invoice-order-number">Pedido de tienda #'+esc(order.order_number)+'</div>'+order.items.map(item=>'<div class="invoice-line"><strong>'+esc(item.product_name||"Producto")+'</strong><small>Cantidad: '+Number(item.quantity)+' unidad'+(Number(item.quantity)===1?"":"es")+'</small><span>'+money(Number(item.unit_price)*Number(item.quantity),item.currency||order.currency)+'</span></div>').join("")+'<p class="store-subtotal">Subtotal de '+esc(order.store_name||"tienda")+': '+money(Number(order.total||0),order.currency||"NIO")+'</p></section>').join("")+'<hr><h2 class="invoice-total">Total completo: '+currencyTotals+'</h2></div>';
   $("shareInvoice").hidden=false;$("shareInvoice").disabled=false;cart.clear();activeOrderRequestIds.clear();activeGlobalRequestId=null;renderCart();
  }catch(err){console.error(err);message.textContent=err.message||"No fue posible registrar la compra.";button.disabled=false;button.textContent="Reintentar registro";}
 }
@@ -467,7 +467,7 @@ function renderCustomerOrders(rows){
  box.innerHTML='<div class="customer-orders-list">'+currentTrackedOrders.map(order=>{
   const status=orderStatusLabels[order.status]||order.status;
   const heading=order.global_order_id?"Pedido global #":"Pedido #";
-  return '<article class="customer-order-status"><div class="customer-order-status-head"><strong>'+heading+esc(order.order_number)+'</strong><span class="order-status '+esc(order.status)+'">'+esc(status)+'</span></div><p>'+esc(order.store_name||"Concept by Lily")+'</p><time>'+esc(formatOrderDate(order.created_at))+'</time><button type="button" class="customer-order-details" data-order-number="'+esc(order.order_number)+'" data-global-order="'+(order.global_order_id?"true":"false")+'">Ver detalle del pedido</button></article>';
+  return '<article class="customer-order-status"><div class="customer-order-status-head"><strong>'+heading+esc(order.order_number)+'</strong><span class="order-status '+esc(order.status)+'">'+esc(status)+'</span></div><p>'+esc(order.store_name||"Tienda")+'</p><time>'+esc(formatOrderDate(order.created_at))+'</time><button type="button" class="customer-order-details" data-order-number="'+esc(order.order_number)+'" data-global-order="'+(order.global_order_id?"true":"false")+'">Ver detalle del pedido</button></article>';
  }).join("")+'</div><button type="button" class="customer-order-whatsapp" id="trackAnotherPhone">Consultar otro número</button>';
  box.querySelectorAll("[data-order-number]").forEach(button=>button.addEventListener("click",()=>showOrderDetails(button.dataset.orderNumber,true,button.dataset.globalOrder==="true")));
  $("trackAnotherPhone")?.addEventListener("click",()=>{
@@ -487,7 +487,7 @@ function renderOrderDetails(order){
   return '<article class="customer-order-item"><div><strong>'+(item.store_name?"["+esc(item.store_name)+" · Pedido #"+esc(item.store_order_number||"")+"] ":"")+esc(item.product_name||"Producto")+'</strong>'+(attributes?'<small>'+attributes+'</small>':'')+'<small>'+Number(item.quantity||0)+' × '+money(item.unit_price,item.currency||order.currency)+'</small></div><strong>'+money(item.line_total,item.currency||order.currency)+'</strong></article>';
  }).join("");
  const timeline=history.map(entry=>'<li><div><span>'+esc(orderStatusLabels[entry.status]||entry.status||"Actualización")+'</span></div><time>'+esc(formatOrderDate(entry.created_at))+'</time></li>').join("");
- box.innerHTML='<button type="button" class="customer-order-whatsapp" id="backToCustomerOrders">← Volver a pedidos</button><article class="customer-order-status customer-order-detail"><div class="customer-order-status-head"><strong>'+(order.global_order_id?"Pedido global #":"Pedido #")+esc(order.order_number)+'</strong><span class="order-status '+esc(order.status)+'">'+esc(status)+'</span></div><p>'+esc(order.store_name||"Concept by Lily")+'</p><time>'+esc(formatOrderDate(order.created_at))+'</time>'+storeStatusMarkup+'<div class="customer-order-meta"><p><span>Entrega</span><strong>'+esc(deliveryLabels[order.delivery_method]||"Por coordinar")+'</strong></p><p><span>Pago</span><strong>'+esc(paymentLabels[order.payment_status]||"Estado pendiente de actualización")+'</strong></p></div><h3>Resumen de tu compra</h3><div class="customer-order-items">'+(itemMarkup||"<p>No hay artículos disponibles para mostrar.</p>")+'</div><div class="customer-order-totals"><p><span>Subtotal</span><strong>'+money(order.subtotal,order.currency)+'</strong></p>'+(Number(order.discount_total)>0?'<p><span>Descuento</span><strong>−'+money(order.discount_total,order.currency)+'</strong></p>':'')+'<p class="customer-order-grand-total"><span>Total completo</span><strong>'+money(order.total,order.currency)+'</strong></p></div></article>'+(timeline?'<section class="customer-order-history"><h3>Seguimiento</h3><ol class="customer-order-timeline">'+timeline+'</ol></section>':'');
+ box.innerHTML='<button type="button" class="customer-order-whatsapp" id="backToCustomerOrders">← Volver a pedidos</button><article class="customer-order-status customer-order-detail"><div class="customer-order-status-head"><strong>'+(order.global_order_id?"Pedido global #":"Pedido #")+esc(order.order_number)+'</strong><span class="order-status '+esc(order.status)+'">'+esc(status)+'</span></div><p>'+esc(order.store_name||"Tienda")+'</p><time>'+esc(formatOrderDate(order.created_at))+'</time>'+storeStatusMarkup+'<div class="customer-order-meta"><p><span>Entrega</span><strong>'+esc(deliveryLabels[order.delivery_method]||"Por coordinar")+'</strong></p><p><span>Pago</span><strong>'+esc(paymentLabels[order.payment_status]||"Estado pendiente de actualización")+'</strong></p></div><h3>Resumen de tu compra</h3><div class="customer-order-items">'+(itemMarkup||"<p>No hay artículos disponibles para mostrar.</p>")+'</div><div class="customer-order-totals"><p><span>Subtotal</span><strong>'+money(order.subtotal,order.currency)+'</strong></p>'+(Number(order.discount_total)>0?'<p><span>Descuento</span><strong>−'+money(order.discount_total,order.currency)+'</strong></p>':'')+'<p class="customer-order-grand-total"><span>Total completo</span><strong>'+money(order.total,order.currency)+'</strong></p></div></article>'+(timeline?'<section class="customer-order-history"><h3>Seguimiento</h3><ol class="customer-order-timeline">'+timeline+'</ol></section>':'');
  $("backToCustomerOrders")?.addEventListener("click",()=>renderCustomerOrders(currentTrackedOrders));
 }
 async function showOrderDetails(orderNumber,fromPhone=false,isGlobal=false){
@@ -530,11 +530,12 @@ async function trackOrder(){
  }
 }
 const orderStatusLabels={pending_confirmation:"Pendiente de confirmación",confirmed:"Confirmado",preparing:"En preparación",ready_for_delivery:"Listo para entregar",in_transit:"En camino",delivered:"Entregado",cancelled_by_customer:"Cancelado por ti",cancelled_by_store:"Cancelado por la tienda",rejected:"Rechazado"};
-async function share(){try{if(!registeredOrder?.id||!$("invoiceArea").querySelector(".invoice-saved"))throw new Error("Primero registra el pedido para poder compartir su comprobante.");if(!window.html2canvas)throw Error("No se cargó html2canvas");const canvas=await html2canvas($("invoiceArea"),{backgroundColor:"#fff",scale:2}),blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob)throw Error("No se generó la imagen");const file=new File([blob],"Pedido-Concept-by-Lily.png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"Pedido Concept by Lily",text:"Hola, me gustaría realizar este pedido."});else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;a.click();URL.revokeObjectURL(u);alert("La proforma se descargó. Puedes adjuntarla en WhatsApp.")}}catch(e){if(!String(e.message).toLowerCase().includes("cancel")){console.error(e);alert("No fue posible compartir la proforma.")}}}
+async function share(){try{if(!registeredOrder?.id||!$("invoiceArea").querySelector(".invoice-saved"))throw new Error("Primero registra el pedido para poder compartir su comprobante.");if(!window.html2canvas)throw Error("No se cargó html2canvas");const canvas=await html2canvas($("invoiceArea"),{backgroundColor:"#fff",scale:2}),blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob)throw Error("No se generó la imagen");const file=new File([blob],"Pedido-Tienda.png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"Pedido "+(publicBusinessContext?.businessName||"Tienda"),text:"Hola, me gustaría realizar este pedido."});else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;a.click();URL.revokeObjectURL(u);alert("La proforma se descargó. Puedes adjuntarla en WhatsApp.")}}catch(e){if(!String(e.message).toLowerCase().includes("cancel")){console.error(e);alert("No fue posible compartir la proforma.")}}}
 async function resolveCatalogStore(){
  publicBusinessContext=await resolvePublicBusiness(supabase);
  applyPublicBusinessIdentity(publicBusinessContext);
  catalogSettings.brand_name=publicBusinessContext.businessName;
+ await renderBusinessStoreSwitcher();
  if(cfg.storeId){
   const {data:configuredStore,error:storeError}=await supabase.from("stores").select("id,name,slug,is_active,catalog_enabled").eq("id",cfg.storeId).eq("business_id",publicBusinessContext.businessId).maybeSingle();
   if(storeError)throw storeError;
