@@ -519,7 +519,7 @@ async function trackOrder(){
   const phone=normalizeTrackingPhone($("trackOrderPhone").value);
   if(!phone){box.textContent="Ingresa un número válido. Para Nicaragua, puedes escribir los 8 dígitos locales.";return}
   box.textContent="Buscando pedidos asociados al teléfono…";
-  const {data,error}=await supabase.rpc("get_global_order_statuses_by_phone",{p_phone:phone});
+  const {data,error}=await supabase.rpc("get_global_order_statuses_by_phone",{p_phone:phone,p_business_id:publicBusinessContext.businessId});
   if(error)throw error;
   renderCustomerOrders(data||[]);
  }catch(err){
