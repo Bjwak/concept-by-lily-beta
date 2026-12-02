@@ -77,7 +77,7 @@ export function applyPublicBusinessIdentity(context) {
     link.href = publicBusinessUrl("catalogo/index.html", {}, context) + "#orderTracking";
   });
   document.querySelectorAll('a[href="../"]').forEach(link => {
-    if (link.classList.contains("brand")) link.href = publicBusinessUrl("./", {}, context);
+    link.href = publicBusinessUrl("./", {}, context);
   });
   const logo = document.querySelector(".brand-logo-image");
   if (logo) logo.alt = "Logo de " + context.businessName;
