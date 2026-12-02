@@ -112,6 +112,12 @@ function applyHomepageSettings() {
   const sections = { ...HOME_DEFAULTS.sections, ...(config.sections || {}) };
   const visibleIds = new Set(Array.isArray(config.visible_store_ids) ? config.visible_store_ids : HOME_DEFAULTS.visible_store_ids);
 
+  // Element-level visibility is configured per business in homepage_settings.sections.
+  document.querySelectorAll("[data-home-element]").forEach(element => {
+    const key = element.dataset.homeElement;
+    element.hidden = sections[key] === false;
+  });
+
   document.querySelectorAll("[data-home-section]").forEach(section => {
     const key = section.dataset.homeSection;
     section.hidden = sections[key] === false;
