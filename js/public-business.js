@@ -1,0 +1,56 @@
+import { supabase } from "./supabase.js";
+
+/**
+ * Resolves the public tenant from ?negocio=<slug> or a custom domain
+ * registered in businesses.settings.public_domain.
+ * Existing unqualified URLs continue to resolve to Concept By Lily.
+ */
+export async function resolvePublicBusiness(client = supabase) {
+  const params = new URLSearchParams(window.location.search);
+  const requestedSlug = params.get("negocio")?.trim() || null;
+  const host = window.location.hostname || "";
+  const { data, error } = await client.rpc("resolve_public_business", {
+    p_slug: requestedSlug,
+    p_host: host
+  });
+  if (error) throw new Error("No se pudo identificar el negocio de este enlace: " + error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row?.business_id || !row?.business_slug) {
+    throw new Error("El enlace corresponde a un negocio inexistente, inactivo o no publicado.");
+  }
+  const domain = String(row.public_domain || "").trim().toLowerCase();
+  const validDomain = /^[a-z0-9.-]+$/.test(domain);
+  const publicBaseUrl = validDomain ? "https://" + domain : window.location.origin;
+  return {
+    businessId: row.business_id,
+    businessName: row.business_name || row.business_slug,
+    businessSlug: row.business_slug,
+    publicDomain: validDomain ? domain : null,
+    publicBaseUrl
+  };
+}
+
+export function publicBusinessUrl(path, params = {}, businessContext) {
+  const context = businessContext;
+  if (!context?.businessSlug) throw new Error("Falta el contexto del negocio para generar el enlace público.");
+  const base = context.publicBaseUrl || window.location.origin;
+  const url = new URL(path, base.endsWith("/") ? base : base + "/");
+  url.searchParams.set("negocio", context.businessSlug);
+  for (const [key, value] of Object.entries(params || {})) {
+    if (value !== null && value !== undefined && String(value) !== "") {
+      url.searchParams.set(key, String(value));
+    }
+  }
+  return url.toString();
+}
+
+export function applyPublicBusinessIdentity(context) {
+  if (!context?.businessName) return;
+  document.title = context.businessName + " | Tienda";
+  const brand = document.querySelector(".brand-name");
+  if (brand) brand.textContent = context.businessName;
+  const footerBrand = document.querySelector(".footer-brand");
+  if (footerBrand) footerBrand.textContent = context.businessName;
+  const logo = document.querySelector(".brand-logo-image");
+  if (logo) logo.alt = "Logo de " + context.businessName;
+}
