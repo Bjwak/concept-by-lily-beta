@@ -568,6 +568,20 @@ async function resolveCatalogStore(){
  container.innerHTML='<section class="store-selector"><p class="eyebrow">'+esc(publicBusinessContext.businessName)+'</p><h1>Elige una tienda</h1><p>Selecciona la colección que deseas explorar.</p><div class="store-selector-grid">'+stores.map(store=>'<a class="store-selector-card" href="'+esc(publicBusinessUrl("catalogo/index.html",{tienda:store.slug},publicBusinessContext))+'"><strong>'+esc(store.name)+'</strong><span>'+esc(store.description||"Explorar catálogo")+'</span><b>Ver catálogo ↗</b></a>').join("")+'</div></section>';
  return false;
 }
+async function renderBusinessStoreSwitcher(){
+ const links=document.querySelector(".store-switcher-links");
+ if(!links||!publicBusinessContext)return;
+ const {data,error}=await supabase.from("stores").select("name,slug").eq("business_id",publicBusinessContext.businessId).eq("is_active",true).eq("catalog_enabled",true).order("homepage_order").order("name");
+ if(error){console.warn("No se pudieron cargar los enlaces de tiendas:",error.message);return;}
+ const current=new URLSearchParams(window.location.search).get("tienda");
+ const allUrl=publicBusinessUrl("catalogo/index.html",{},publicBusinessContext);
+ const items=['<a class="store-switcher-link" href="'+esc(allUrl)+'"'+(!current?' aria-current="page"':'')+'>Todas las tiendas</a>'];
+ for(const store of data||[]){
+  const url=publicBusinessUrl("catalogo/index.html",{tienda:store.slug},publicBusinessContext);
+  items.push('<a class="store-switcher-link" href="'+esc(url)+'"'+(current===store.slug?' aria-current="page"':'')+'>'+esc(store.name)+'</a>');
+ }
+ links.innerHTML=items.join("");
+}
 function orderCatalogCategories(list, products, settings) {
  const mode = settings?.category_order_mode || "alphabetical_asc";
  const ordered = [...(list || [])];
