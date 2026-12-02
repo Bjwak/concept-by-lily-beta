@@ -81,4 +81,26 @@ export function applyPublicBusinessIdentity(context) {
   });
   const logo = document.querySelector(".brand-logo-image");
   if (logo) logo.alt = "Logo de " + context.businessName;
+  const brandPattern = /concept\s+by\s+lily/gi;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let textNode;
+  while ((textNode = walker.nextNode())) {
+    if (textNode.parentElement?.closest("script,style")) continue;
+    brandPattern.lastIndex = 0;
+    if (brandPattern.test(textNode.nodeValue)) {
+      brandPattern.lastIndex = 0;
+      textNode.nodeValue = textNode.nodeValue.replace(brandPattern, context.businessName);
+    }
+  }
+  document.querySelectorAll("*").forEach(element => {
+    for (const attribute of element.getAttributeNames()) {
+      const value = element.getAttribute(attribute);
+      brandPattern.lastIndex = 0;
+      if (value && brandPattern.test(value)) {
+        brandPattern.lastIndex = 0;
+        element.setAttribute(attribute, value.replace(brandPattern, context.businessName));
+      }
+    }
+  });
+  document.title = context.businessName + " | Tienda";
 }
