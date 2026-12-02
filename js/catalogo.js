@@ -23,7 +23,7 @@ window.addEventListener("load",enforceFixedBackHome,{once:true});
 const requestedProductId=new URLSearchParams(window.location.search).get("producto");
 let products=[],categories=[],activeCategory="all",cart=new Map(),selection=new Map(),quickViewProductId=null,quickViewImageIndex=0,quickViewHistoryOpen=false,cartRestoreFailed=false;
 
-let catalogSettings={brand_name:"Tienda",whatsapp_number:"",show_prices:true,show_stock:true,show_out_of_stock:true,show_descriptions:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
+let catalogSettings={brand_name:"Tienda",whatsapp_number:"",show_prices:true,show_stock:true,show_out_of_stock:true,show_descriptions:true,show_store_switcher:true,show_product_search:true,show_category_filters:true,show_product_count:true,show_products:true,show_cart:true,show_order_tracking:true,show_footer:true,show_whatsapp_contact:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
 const cartStorageKey=()=> "omnira:cart:global:"+(publicBusinessContext?.businessId||"unresolved");
 function saveCartDraft(){
  if(cartRestoreFailed)return;
@@ -171,6 +171,17 @@ function applyCatalogSettings(){
  const backgroundPath=typeof catalogSettings.background_path==="string"?catalogSettings.background_path.trim():"";
  const backgroundUrl=backgroundPath?url(backgroundPath):"";
  const backgroundEnabled=typeof catalogSettings.background_enabled==="boolean"?catalogSettings.background_enabled:Boolean(backgroundPath);
+ const visibility=[
+  [".store-switcher","show_store_switcher"],
+  [".search-wrap","show_product_search"],
+  ["#categoryNav","show_category_filters"],
+  ["#productCount","show_product_count"],
+  ["#productsContainer","show_products"],
+  [".cart","show_cart"],
+  ["#orderTracking","show_order_tracking"],
+  [".site-footer","show_footer"]
+ ];
+ visibility.forEach(([selector,key])=>{const element=document.querySelector(selector);if(element)element.hidden=catalogSettings[key]===false;});
  const overlay=Math.max(0,Math.min(0.85,Number(catalogSettings.background_overlay??35)/100));
  if(header){
   header.classList.toggle("has-banner",Boolean(bannerEnabled&&bannerUrl));
@@ -206,7 +217,7 @@ function renderContactElements(){
  }
  const digits=whatsappDigits();
  let contact=document.getElementById("catalogWhatsappContact");
- if(digits){
+ if(digits&&catalogSettings.show_whatsapp_contact!==false){
   if(!contact){contact=document.createElement("a");contact.id="catalogWhatsappContact";contact.className="catalog-whatsapp-contact";contact.target="_blank";contact.rel="noopener noreferrer";contact.setAttribute("aria-label","Contactar por WhatsApp");contact.innerHTML='<span class="catalog-whatsapp-mark" aria-hidden="true">✆</span><span>WhatsApp</span>';document.body.append(contact);}
   contact.href=`https://wa.me/${digits}`;
  }else if(contact){contact.remove();}
