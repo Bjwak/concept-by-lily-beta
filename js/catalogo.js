@@ -641,7 +641,7 @@ function orderCatalogCategories(list, products, settings) {
 async function load(){
  $("catalogMessage").textContent="Cargando catálogo…";
  try{
-  if(!await resolveCatalogStore())return;
+  if(!await resolveCatalogStore()){if(orderTrackingOnly)document.documentElement.classList.remove("order-tracking-pending");return;}
   // La vista de consulta no necesita cargar productos, variantes ni carrito.
   // Revelar la interfaz solo cuando el selector de tiendas ya esté completo.
   if(orderTrackingOnly){document.documentElement.classList.remove("order-tracking-pending");return;}
