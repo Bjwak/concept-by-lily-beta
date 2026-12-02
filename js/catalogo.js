@@ -642,6 +642,9 @@ async function load(){
  $("catalogMessage").textContent="Cargando catálogo…";
  try{
   if(!await resolveCatalogStore())return;
+  // La vista de consulta no necesita cargar productos, variantes ni carrito.
+  // Revelar la interfaz solo cuando el selector de tiendas ya esté completo.
+  if(orderTrackingOnly){document.documentElement.classList.remove("order-tracking-pending");return;}
   const settingsResult=await supabase.from("store_settings").select("settings").eq("store_id",cfg.storeId).maybeSingle();
   if(settingsResult.error)throw new Error("No se pudo verificar la configuración propia de esta tienda: "+settingsResult.error.message);
   if(settingsResult.data?.settings)catalogSettings={...catalogSettings,...settingsResult.data.settings};
@@ -698,6 +701,7 @@ async function load(){
   $("catalogMessage").textContent="No fue posible cargar el catálogo. Revisa conexión, permisos de lectura y la migración de atributos visuales en Supabase.";
   $("productsContainer").innerHTML='<div class="empty-state"><h2>No se pudo cargar la colección</h2><p>Verifica la conexión y la configuración de Supabase.</p></div>';
  }
+ if(orderTrackingOnly)document.documentElement.classList.remove("order-tracking-pending");
 }
 $("quickViewClose").onclick=closeQuickView;$("quickViewModal").addEventListener("click",e=>{if(e.target.id==="quickViewModal")closeQuickView()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){const lightbox=document.getElementById("catalogImageLightbox");if(lightbox){lightbox.remove();document.body.classList.remove("catalog-image-lightbox-open");e.stopPropagation();}else closeQuickView();}});window.addEventListener("popstate",()=>{if(quickViewHistoryOpen)closeQuickView(true)});
 // Sparkle Trail: mouse en escritorio y eventos táctiles nativos en móviles.
