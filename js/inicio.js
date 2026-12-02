@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-tenant-dynamic-05";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-tenant-settings-06";
 
 const supabase = createClient(
   "https://lljlmyshxijzuzyzafxa.supabase.co",
@@ -137,7 +137,10 @@ function applyHomepageSettings() {
   const brandLogo = document.getElementById("brand-logo-image");
   const brandMark = document.querySelector(".site-header .brand-mark");
   const brandName = document.querySelector(".site-header .brand-name");
-  renderPublicBrandName(brandName, config.brand_name || publicBusinessContext?.businessName || "Tienda", config);
+  const configuredBrand = String(config.brand_name || '').trim();
+  const tenantBrand = String(publicBusinessContext?.businessName || 'Tienda').trim();
+  const safeConfiguredBrand = configuredBrand && configuredBrand.toLocaleLowerCase('es') !== 'concept by lily' && configuredBrand.toLocaleLowerCase('es') !== 'concept by lily.' ? configuredBrand : tenantBrand;
+  renderPublicBrandName(brandName, safeConfiguredBrand || tenantBrand, config);
   if (brandName) brandName.dataset.brandColorMode = config.brand_color_mode === "separated" ? "separated" : "uniform";
   const markColor = /^#[0-9a-f]{6}$/i.test(config.brand_symbol_color || "") ? config.brand_symbol_color : palette.accent;
   if (brandMark) { brandMark.textContent = config.brand_symbol ?? "✦"; brandMark.style.color = markColor; }
@@ -187,17 +190,23 @@ function applyHomepageSettings() {
   setText("#footer-description", texts.footer_description);
   const socialConfig = config.social_links || {};
   document.querySelectorAll('.social-links [data-social]').forEach(anchor => {
-    const key = anchor.dataset.social;
-    const item = socialConfig[key];
-    if (!item) { anchor.hidden = false; return; }
-    const href = String(item.url || '').trim();
+    const item = socialConfig[anchor.dataset.social];
+    const href = String(item?.url || '').trim();
     let safeUrl = false;
-    try { const parsed = new URL(href); safeUrl = ['https:','http:'].includes(parsed.protocol); } catch {}
-    anchor.hidden = item.enabled === false || !safeUrl;
-    anchor.style.display = anchor.hidden ? 'none' : '';
-    if (safeUrl) anchor.href = href;
-    else anchor.removeAttribute('href');
+    try { const parsed = new URL(href); safeUrl = ['https:','http:'].includes(parsed.protocol) && !parsed.username && !parsed.password; } catch {}
+    const enabled = item?.enabled === true && safeUrl;
+    anchor.hidden = !enabled;
+    anchor.style.display = enabled ? '' : 'none';
+    if (enabled) {
+      anchor.href = href;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+    } else {
+      anchor.removeAttribute('href');
+    }
   });
+  const copyrightName = document.getElementById('footerCopyrightName');
+  if (copyrightName) copyrightName.textContent = publicBusinessContext?.businessName || config.brand_name || 'Tienda';
 
   const heroImage = document.querySelector(".intro-visual .visual-main img");
   if (heroImage) {
