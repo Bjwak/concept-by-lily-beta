@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-tenant-dynamic-05";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-tenant-settings-06";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
 const cfg=window.CATALOG_CONFIG || {},$=id=>document.getElementById(id);
 let publicBusinessContext = null;
@@ -23,8 +23,8 @@ window.addEventListener("load",enforceFixedBackHome,{once:true});
 const requestedProductId=new URLSearchParams(window.location.search).get("producto");
 let products=[],categories=[],activeCategory="all",cart=new Map(),selection=new Map(),quickViewProductId=null,quickViewImageIndex=0,quickViewHistoryOpen=false,cartRestoreFailed=false;
 
-let catalogSettings={brand_name:"Tienda",whatsapp_number:"+505 8798 4118",show_prices:true,show_stock:true,show_out_of_stock:true,show_descriptions:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
-const cartStorageKey=()=> "concept-by-lily:cart:global:"+(publicBusinessContext?.businessId||"unresolved");
+let catalogSettings={brand_name:"Tienda",whatsapp_number:"",show_prices:true,show_stock:true,show_out_of_stock:true,show_descriptions:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
+const cartStorageKey=()=> "omnira:cart:global:"+(publicBusinessContext?.businessId||"unresolved");
 function saveCartDraft(){
  if(cartRestoreFailed)return;
  try{
@@ -584,7 +584,10 @@ async function renderBusinessStoreSwitcher(){
  }
  links.innerHTML=items.join("");
  const nav=links.closest(".store-switcher");
- if(nav)nav.hidden=!items.length;
+ if(nav) {
+  nav.hidden=!items.length;
+  nav.setAttribute("aria-label","Tiendas de "+(publicBusinessContext.businessName||"este negocio"));
+ }
 }
 function orderCatalogCategories(list, products, settings) {
  const mode = settings?.category_order_mode || "alphabetical_asc";
