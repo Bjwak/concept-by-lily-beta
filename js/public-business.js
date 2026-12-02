@@ -14,6 +14,15 @@ export async function resolvePublicBusiness(client) {
   });
   if (error) throw new Error("No se pudo identificar el negocio de este enlace: " + error.message);
   const row = Array.isArray(data) ? data[0] : data;
+  if (row?.business_id) {
+    const { data: appSettings, error: appSettingsError } = await client
+      .from("business_app_settings").select("online_store_enabled")
+      .eq("business_id", row.business_id).maybeSingle();
+    if (appSettingsError) throw new Error("No se pudo verificar la publicación de este negocio: " + appSettingsError.message);
+    if (appSettings && appSettings.online_store_enabled === false) {
+      throw new Error("La tienda en línea de este negocio está temporalmente desactivada.");
+    }
+  }
   if (!row?.business_id || !row?.business_slug) {
     throw new Error("El enlace corresponde a un negocio inexistente, inactivo o no publicado.");
   }
