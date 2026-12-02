@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-business-routing-03";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-tenant-dynamic-04";
 
 const supabase = createClient(
   "https://lljlmyshxijzuzyzafxa.supabase.co",
@@ -32,9 +32,11 @@ function renderPublicBrandName(node, value, config = {}) {
   });
 }
 
+const GENERIC_HOME_PALETTE = {paper:'#fbf8f6',ink:'#34363b',muted:'#73777f',accent:'#b6a1c8',deep:'#5a4a68',soft:'#ece6f1',line:'#e4dde8',header:'#4c4058',footer:'#f0ecf4',cardStart:'#d8cce5',cardEnd:'#9f8ab8',heroStart:'#fbf8f6',heroEnd:'#f0ecf4',closing:'#f0ecf4'};
+
 const HOME_DEFAULTS = {
   // La paleta original se conserva porque palette_id aún no está guardado en Producción.
-  palette_id: "lily_signature",
+  palette_id: "omnira_default",
   section_background_mode: "palette",
   section_background_hero: "#fffaf5",
   section_background_content: "#fffaf5",
@@ -67,9 +69,9 @@ async function loadHomepageSettings() {
 }
 
 function applyHomepageSettings() {
-  const config = homepageSettings || HOME_DEFAULTS;
-  const palette = HOME_PALETTES[config.palette_id] || HOME_PALETTES.lily_signature;
-  document.documentElement.dataset.homePalette = config.palette_id || 'lily_signature';
+  const config = { ...HOME_DEFAULTS, ...(homepageSettings || {}) };
+  const palette = HOME_PALETTES[config.palette_id] || GENERIC_HOME_PALETTE;
+  document.documentElement.dataset.homePalette = config.palette_id || "omnira_default";
   Object.entries(palette).forEach(([key,value]) => document.documentElement.style.setProperty('--home-palette-'+key,value));
   const footerContrastSafe = (color, background, fallback, minimum = 4.5) => { const luminance = value => { if (!/^#[0-9a-f]{6}$/i.test(value || '')) return 0; const channels = value.slice(1).match(/.{2}/g).map(part => parseInt(part, 16) / 255).map(channel => channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4)); return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]; }; const foreground = luminance(color), backdrop = luminance(background); return /^#[0-9a-f]{6}$/i.test(color || '') && (Math.max(foreground, backdrop) + 0.05) / (Math.min(foreground, backdrop) + 0.05) >= minimum ? color : fallback; };
   const footerMode = config.footer_color_mode === 'custom' ? 'custom' : 'palette';
@@ -90,7 +92,23 @@ function applyHomepageSettings() {
   document.documentElement.dataset.homeBackgroundMode = backgroundMode;
   document.documentElement.style.setProperty("--home-section-hero-bg", backgroundMode === "custom" ? heroBackground : (backgroundMode === "uniform" ? palette.paper : "linear-gradient(135deg,"+palette.heroStart+","+palette.heroEnd+")"));
   document.documentElement.style.setProperty("--home-section-content-bg", backgroundMode === "custom" ? contentBackground : palette.paper);
-  const texts = config.texts || {};
+  const defaultTexts = {
+    hero_eyebrow: "BIENVENIDO",
+    hero_title: "Descubre nuestras colecciones",
+    hero_description: "Explora nuestras tiendas, productos y novedades.",
+    hero_cta: "Explorar tiendas",
+    hero_note: "Encuentra lo que buscas.",
+    collections_eyebrow: "Nuestras tiendas",
+    collections_title: "Explora nuestras colecciones",
+    collections_aside: "Descubre cada tienda",
+    new_eyebrow: "Novedades",
+    new_title: "Lo más reciente",
+    new_aside: "Productos disponibles",
+    closing_text: "Gracias por visitarnos",
+    closing_brand: publicBusinessContext?.businessName || "Tienda",
+    footer_description: "Descubre productos y novedades de nuestras tiendas."
+  };
+  const texts = Object.fromEntries(Object.entries(defaultTexts).map(([key,value]) => [key, config.texts?.[key] || value]));
   const sections = { ...HOME_DEFAULTS.sections, ...(config.sections || {}) };
   const visibleIds = new Set(Array.isArray(config.visible_store_ids) ? config.visible_store_ids : HOME_DEFAULTS.visible_store_ids);
 
@@ -119,7 +137,7 @@ function applyHomepageSettings() {
   const brandLogo = document.getElementById("brand-logo-image");
   const brandMark = document.querySelector(".site-header .brand-mark");
   const brandName = document.querySelector(".site-header .brand-name");
-  renderPublicBrandName(brandName, config.brand_name || "Concept by Lily", config);
+  renderPublicBrandName(brandName, config.brand_name || publicBusinessContext?.businessName || "Tienda", config);
   if (brandName) brandName.dataset.brandColorMode = config.brand_color_mode === "separated" ? "separated" : "uniform";
   const markColor = /^#[0-9a-f]{6}$/i.test(config.brand_symbol_color || "") ? config.brand_symbol_color : palette.accent;
   if (brandMark) { brandMark.textContent = config.brand_symbol ?? "✦"; brandMark.style.color = markColor; }
@@ -421,7 +439,7 @@ async function loadNewArrivals() {
       const href = publicBusinessUrl("acceso/index.html", { tienda: storeSlug, producto: product.id }, publicBusinessContext);
       const picture = image?.image_path
         ? `<img src="${escapeHtml(imageUrl(image.image_path))}" alt="${escapeHtml(product.name)}" loading="lazy">`
-        : `<div class="new-product-placeholder">Concept by Lily</div>`;
+        : `<div class="new-product-placeholder">${escapeHtml(publicBusinessContext?.businessName || "Tienda")}</div>`;
 
       return `<article class="new-product-card">
         <a class="new-product-link" href="${href}">
