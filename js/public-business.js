@@ -47,9 +47,22 @@ export function applyPublicBusinessIdentity(context) {
   if (!context?.businessName) return;
   document.title = context.businessName + " | Tienda";
   const brand = document.querySelector(".brand-name");
-  if (brand) brand.textContent = context.businessName;
+  if (brand) {
+    brand.textContent = context.businessName;
+    const brandLink = brand.closest("a");
+    if (brandLink) brandLink.href = publicBusinessUrl("./", {}, context);
+  }
   const footerBrand = document.querySelector(".footer-brand");
-  if (footerBrand) footerBrand.textContent = context.businessName;
+  if (footerBrand) {
+    footerBrand.textContent = context.businessName;
+    if (footerBrand.matches("a")) footerBrand.href = publicBusinessUrl("./", {}, context);
+  }
+  document.querySelectorAll('a[href="catalogo/index.html#orderTracking"]').forEach(link => {
+    link.href = publicBusinessUrl("catalogo/index.html", {}, context) + "#orderTracking";
+  });
+  document.querySelectorAll('a[href="../"]').forEach(link => {
+    if (link.classList.contains("brand")) link.href = publicBusinessUrl("./", {}, context);
+  });
   const logo = document.querySelector(".brand-logo-image");
   if (logo) logo.alt = "Logo de " + context.businessName;
 }
