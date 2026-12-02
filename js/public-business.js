@@ -21,7 +21,21 @@ export async function resolvePublicBusiness(client) {
   const validDomain = /^[a-z0-9.-]+$/.test(domain);
   // import.meta.url keeps the project-site base path on GitHub Pages as well as root deployments.
   const appBaseUrl = new URL("../", import.meta.url).href;
-  const publicBaseUrl = validDomain ? "https://" + domain + "/" : appBaseUrl;
+  let publicBaseUrl = validDomain ? "https://" + domain + "/" : appBaseUrl;
+  const configuredBase = String(row.public_base_url || "").trim();
+  if (!validDomain && configuredBase) {
+    try {
+      const parsedBase = new URL(configuredBase);
+      if (parsedBase.protocol === "https:" && !parsedBase.username && !parsedBase.password) {
+        if (!parsedBase.pathname.endsWith("/")) parsedBase.pathname += "/";
+        parsedBase.search = "";
+        parsedBase.hash = "";
+        publicBaseUrl = parsedBase.href;
+      }
+    } catch {
+      console.warn("La URL base pública configurada no es válida; se usará la ruta actual del sitio.");
+    }
+  }
   return {
     businessId: row.business_id,
     businessName: row.business_name || row.business_slug,
