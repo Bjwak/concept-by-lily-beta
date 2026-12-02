@@ -201,6 +201,11 @@ function applyHomepageSettings() {
   setText("#closing-text", texts.closing_text);
   setText("#closing-brand", texts.closing_brand);
   setText("#footer-description", texts.footer_description);
+  const footerBrand = document.querySelector(".footer-brand");
+  if (footerBrand) {
+    footerBrand.textContent = configuredBrand || tenantBrand;
+    footerBrand.href = publicBusinessUrl("./", {}, publicBusinessContext);
+  }
   const socialConfig = config.social_links || {};
   document.querySelectorAll('.social-links [data-social]').forEach(anchor => {
     const item = socialConfig[anchor.dataset.social];
@@ -219,7 +224,7 @@ function applyHomepageSettings() {
     }
   });
   const copyrightName = document.getElementById('footerCopyrightName');
-  if (copyrightName) copyrightName.textContent = publicBusinessContext?.businessName || config.brand_name || 'Tienda';
+  if (copyrightName) copyrightName.textContent = configuredBrand || tenantBrand;
 
   const heroImage = document.querySelector(".intro-visual .visual-main img");
   if (heroImage) {
