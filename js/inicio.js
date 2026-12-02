@@ -97,6 +97,7 @@ function applyHomepageSettings() {
     nav_new_arrivals_label: "Novedades",
     nav_contact_label: "Contacto",
     nav_order_tracking_label: "Mis pedidos",
+    footer_copyright_text: "Todos los derechos reservados.",
     hero_eyebrow: "BIENVENIDO",
     hero_title: "Descubre nuestras colecciones",
     hero_description: "Explora nuestras tiendas, productos y novedades.",
@@ -201,6 +202,7 @@ function applyHomepageSettings() {
   setText("#closing-text", texts.closing_text);
   setText("#closing-brand", texts.closing_brand);
   setText("#footer-description", texts.footer_description);
+  setText("#footerCopyrightText", texts.footer_copyright_text);
   const footerBrand = document.querySelector(".footer-brand");
   if (footerBrand) {
     footerBrand.textContent = configuredBrand || tenantBrand;
