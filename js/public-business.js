@@ -19,7 +19,9 @@ export async function resolvePublicBusiness(client) {
   }
   const domain = String(row.public_domain || "").trim().toLowerCase();
   const validDomain = /^[a-z0-9.-]+$/.test(domain);
-  const publicBaseUrl = validDomain ? "https://" + domain : window.location.origin;
+  // import.meta.url keeps the project-site base path on GitHub Pages as well as root deployments.
+  const appBaseUrl = new URL("../", import.meta.url).href;
+  const publicBaseUrl = validDomain ? "https://" + domain + "/" : appBaseUrl;
   return {
     businessId: row.business_id,
     businessName: row.business_name || row.business_slug,
