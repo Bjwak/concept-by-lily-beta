@@ -1488,3 +1488,66 @@ body{font-family:'DM Sans',Arial,sans-serif;background:radial-gradient(ellipse a
   .store-selector-grid { grid-template-columns: minmax(0, min(100%, 320px)); }
   .store-selector-card { width: 100%; }
 }
+
+/* Vista independiente de consulta de pedidos: aplica a cualquier negocio y tienda. */
+html.order-tracking-only,
+body.order-tracking-only{min-height:100%;background:var(--page,#fbf7f5)!important;}
+body.order-tracking-only> :not(#orderTracking){display:none!important;}
+body.order-tracking-only>#orderTracking{
+ display:block!important;
+ box-sizing:border-box;
+ width:min(760px,calc(100% - 32px));
+ max-width:760px;
+ margin:clamp(36px,9vh,96px) auto 48px;
+ padding:clamp(22px,4vw,42px);
+ border:1px solid var(--border,#eadfe0);
+ border-radius:22px;
+ background:var(--surface,#fff);
+ box-shadow:0 14px 42px rgba(70,45,58,.07);
+}
+body.order-tracking-only>#orderTracking h2{
+ margin:0 0 12px;
+ color:var(--accent-dark,#604a58);
+ font-size:clamp(25px,4vw,34px);
+ line-height:1.2;
+ text-align:center;
+}
+body.order-tracking-only>#orderTracking>p{
+ max-width:560px;
+ margin:0 auto 20px;
+ color:var(--muted,#82757c);
+ font-size:14px;
+ line-height:1.65;
+ text-align:center;
+}
+body.order-tracking-only>#orderTracking form{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ gap:10px;
+ max-width:600px;
+ margin:0 auto;
+}
+body.order-tracking-only>#orderTracking form input{
+ min-width:0;
+ box-sizing:border-box;
+ min-height:48px;
+ border-radius:12px;
+}
+body.order-tracking-only>#orderTracking form button{
+ min-height:48px;
+ padding:12px 20px;
+ border-radius:12px;
+}
+body.order-tracking-only>#orderTracking .order-lookup-note{
+ margin-top:18px;
+ font-size:12px;
+}
+body.order-tracking-only>#orderTracking #trackOrderResult{
+ max-width:600px;
+ margin:20px auto 0;
+}
+@media(max-width:560px){
+ body.order-tracking-only>#orderTracking{width:calc(100% - 24px);margin:24px auto;padding:22px 16px;border-radius:18px;}
+ body.order-tracking-only>#orderTracking form{grid-template-columns:1fr;}
+ body.order-tracking-only>#orderTracking form button{width:100%;}
+}
