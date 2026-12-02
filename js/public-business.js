@@ -85,6 +85,7 @@ export function applyPublicBusinessIdentity(context) {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let textNode;
   while ((textNode = walker.nextNode())) {
+    if (textNode.parentElement?.closest("script,style")) continue;
     brandPattern.lastIndex = 0;
     if (brandPattern.test(textNode.nodeValue)) {
       brandPattern.lastIndex = 0;
