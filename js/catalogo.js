@@ -24,6 +24,7 @@ const requestedProductId=new URLSearchParams(window.location.search).get("produc
 const orderTrackingOnly=(()=>{const params=new URLSearchParams(window.location.search);const hash=String(window.location.hash||"").replace(/^#/,"").toLowerCase();return hash==="ordertracking"||params.has("orderTracking")||["orders","pedidos","order-tracking"].includes(String(params.get("vista")||"").toLowerCase())})();
 if(orderTrackingOnly){document.body.classList.add("order-tracking-only");document.documentElement.classList.add("order-tracking-only");}
 let products=[],categories=[],activeCategory="all",cart=new Map(),selection=new Map(),quickViewProductId=null,quickViewImageIndex=0,quickViewHistoryOpen=false,cartRestoreFailed=false;
+let requestedDeliveryDate="";
 
 let catalogSettings={brand_name:"Tienda",whatsapp_number:"",show_prices:true,show_stock:true,show_out_of_stock:true,sale_mode:"stock",minimum_preparation_days:0,show_descriptions:true,show_store_switcher:true,show_product_search:true,show_category_filters:true,show_product_count:true,show_products:true,show_cart:true,show_order_tracking:true,show_footer:true,show_whatsapp_contact:true,accent_color:"",page_color:"",currency_code:"NIO",banner_path:null,banner_enabled:false,background_path:null,background_enabled:false,background_overlay:35};
 const cartStorageKey=()=> "omnira:cart:global:"+(publicBusinessContext?.businessId||"unresolved");
@@ -727,12 +728,29 @@ async function load(){
   }));
   // Mantener productos sin variantes para permitir abrir fichas desde enlaces directos.
   // Se muestran como no disponibles; esto no habilita compras sin stock.
-  await restoreCartDraft();renderCategories();renderProducts();renderCart();$("catalogMessage").textContent="";
+  // La colección se pinta antes de restaurar el carrito: un fallo del carrito
+  // nunca debe borrar productos que ya se consultaron correctamente.
+  renderCategories();
+  renderProducts();
+  $("catalogMessage").textContent="";
+  try{
+   await restoreCartDraft();
+   renderCart();
+  }catch(cartError){
+   console.error("Los productos cargaron, pero falló la restauración o el renderizado del carrito:",cartError);
+   const cartItems=$("cartItems");
+   if(cartItems)cartItems.innerHTML='<p class="empty-cart">No fue posible recuperar el carrito. Tus productos siguen disponibles.</p>';
+  }
   if(requestedProductId&&products.some(product=>product.id===requestedProductId))renderQuickView(requestedProductId);
  }catch(e){
   console.error("Catalog load error",e);
-  $("catalogMessage").textContent="No fue posible cargar el catálogo. Revisa conexión, permisos de lectura y la migración de atributos visuales en Supabase.";
-  $("productsContainer").innerHTML='<div class="empty-state"><h2>No se pudo cargar la colección</h2><p>Verifica la conexión y la configuración de Supabase.</p></div>';
+  if(products.length){
+   $("catalogMessage").textContent="Los productos se recuperaron, pero hubo un problema al completar la vista. Actualiza la página si falta algún dato.";
+   try{renderCategories();renderProducts();}catch(renderError){console.error("Catalog render error",renderError);}
+  }else{
+   $("catalogMessage").textContent="No fue posible cargar el catálogo. Revisa la conexión y los permisos de lectura de Supabase.";
+   $("productsContainer").innerHTML='<div class="empty-state"><h2>No se pudo cargar la colección</h2><p>Verifica la conexión y la configuración de Supabase.</p></div>';
+  }
  }
  if(orderTrackingOnly)document.documentElement.classList.remove("order-tracking-pending");
 }
