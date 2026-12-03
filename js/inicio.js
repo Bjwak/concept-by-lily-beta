@@ -59,8 +59,10 @@ async function loadHomepageSettings() {
     const { data: directStores, error: storeError } = await supabase.from("stores")
       .select("slug").eq("business_id", publicBusinessContext.businessId).eq("is_active", true).eq("catalog_enabled", true).order("homepage_order");
     if (!storeError) {
-      const target = directStores?.length === 1 ? "?tienda=" + encodeURIComponent(directStores[0].slug) : "";
-      window.location.replace("catalogo/index.html" + target);
+      // Mantener siempre el negocio activo al saltar la portada deshabilitada.
+      // Sin este parámetro, el catálogo cae en el negocio legado (Concept By Lily).
+      const target = directStores?.length === 1 ? { tienda: directStores[0].slug } : {};
+      window.location.replace(publicBusinessUrl("catalogo/index.html", target, publicBusinessContext));
       return;
     }
   }
