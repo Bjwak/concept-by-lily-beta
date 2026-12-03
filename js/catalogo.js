@@ -168,8 +168,12 @@ function price(p,v){return pricing(p,v).final}
 function priceMarkup(p,v){const x=pricing(p,v);return x.active?`<span class="price-before">${money(x.original,currencyOf(p))}</span><strong class="price-current">${money(x.final,currencyOf(p))}</strong><span class="discount-badge">-${x.percent}%</span>`:`<strong class="price-current">${money(x.final,currencyOf(p))}</strong>`}
 function currencyOf(p){return catalogSettings.currency_code||p.currency||"NIO"}
 function applyCatalogSettings(){
- if(/^#[0-9a-f]{6}$/i.test(catalogSettings.accent_color||""))document.documentElement.style.setProperty("--accent",catalogSettings.accent_color);
- if(/^#[0-9a-f]{6}$/i.test(catalogSettings.page_color||""))document.documentElement.style.setProperty("--page",catalogSettings.page_color);
+ const root=document.documentElement;
+ const validColor=value=>/^#[0-9a-f]{6}$/i.test(String(value||""));
+ const theme={"--accent":validColor(catalogSettings.accent_color)?catalogSettings.accent_color:"#bd8292","--accent-dark":validColor(catalogSettings.accent_dark_color)?catalogSettings.accent_dark_color:"#8f5267","--accent-soft":validColor(catalogSettings.accent_soft_color)?catalogSettings.accent_soft_color:"#f4e6ea","--page":validColor(catalogSettings.page_color)?catalogSettings.page_color:"#fbf7f4","--ink":validColor(catalogSettings.text_color)?catalogSettings.text_color:"#3f3037","--muted":validColor(catalogSettings.muted_color)?catalogSettings.muted_color:"#806d75","--surface":validColor(catalogSettings.surface_color)?catalogSettings.surface_color:"#fffdfb","--border":validColor(catalogSettings.border_color)?catalogSettings.border_color:"#eadde0","--catalog-header-color":validColor(catalogSettings.header_color)?catalogSettings.header_color:"#f4e6ea","--catalog-header-ink":validColor(catalogSettings.header_text_color)?catalogSettings.header_text_color:"#49343f","--catalog-button-ink":validColor(catalogSettings.button_text_color)?catalogSettings.button_text_color:"#ffffff"};
+ Object.entries(theme).forEach(([key,value])=>root.style.setProperty(key,value));
+ const font=catalogSettings.font_family==="classic"?["Georgia,serif","Georgia,serif"]:catalogSettings.font_family==="elegant"?["'DM Sans',Arial,sans-serif","'Playfair Display',Georgia,serif"]:["'DM Sans',Arial,sans-serif","'DM Sans',Arial,sans-serif"];
+ root.style.setProperty("--catalog-font",font[0]);root.style.setProperty("--catalog-heading-font",font[1]);
  const header=document.querySelector(".site-header");
  const bannerPath=typeof catalogSettings.banner_path==="string"?catalogSettings.banner_path.trim():"";
  const bannerUrl=bannerPath?url(bannerPath):"";
