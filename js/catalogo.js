@@ -684,6 +684,18 @@ async function load(){
   const settingsResult=await supabase.from("store_settings").select("settings").eq("store_id",cfg.storeId).maybeSingle();
   if(settingsResult.error)throw new Error("No se pudo verificar la configuración propia de esta tienda: "+settingsResult.error.message);
   if(settingsResult.data?.settings)catalogSettings={...catalogSettings,...settingsResult.data.settings};
+  // Guardar únicamente los colores públicos de la tienda para pintar el próximo skeleton
+  // antes de que termine la conexión con Supabase. El tema real siempre se vuelve a validar.
+  try{
+   const params=new URLSearchParams(window.location.search);
+   const businessSlug=params.get("negocio")||"";
+   const storeSlug=cfg.storeSlug||params.get("tienda")||"";
+   if(storeSlug&&settingsResult.data?.settings){
+    const s=settingsResult.data.settings;
+    const cachedTheme={accent_color:s.accent_color,accent_dark_color:s.accent_dark_color,accent_soft_color:s.accent_soft_color,page_color:s.page_color,text_color:s.text_color,muted_color:s.muted_color,surface_color:s.surface_color,border_color:s.border_color};
+    localStorage.setItem("omni-catalog-theme:"+businessSlug+":"+storeSlug,JSON.stringify(cachedTheme));
+   }
+  }catch(cacheError){console.warn("No se pudo guardar el tema local del catálogo:",cacheError);}
   else catalogSettings={...catalogSettings,brand_name:cfg.storeName||publicBusinessContext.businessName,whatsapp_number:"",instagram_url:"",facebook_url:"",show_footer:false,show_whatsapp_contact:false};
   applyCatalogSettings();
   enforceFixedBackHome();
