@@ -1,3 +1,6 @@
+/* Hide until the selected store's saved visual identity is applied. */
+html.catalog-theme-pending body{visibility:hidden!important}
+html.catalog-theme-pending{background:#f8fafc}
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 /* =========================================
    VARIABLES Y ESTILOS GENERALES
@@ -8,15 +11,16 @@
 }
 
 :root {
-    --accent: #c98796;
-    --accent-dark: #a96576;
-    --accent-soft: #f3dde2;
-    --page: #fff7f8;
-    --ink: #59464a;
-    --muted: #92777d;
-    --border: #ead1d7;
+    /* Neutral fallback only; the selected store theme replaces these tokens before display. */
+    --accent: #64748b;
+    --accent-dark: #475569;
+    --accent-soft: #e2e8f0;
+    --page: #f8fafc;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
     --white: #fff;
-    --danger: #c85d6b;
+    --danger: #c85d5d;
     --success: #32835f;
 }
 
