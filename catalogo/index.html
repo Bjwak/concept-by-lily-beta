@@ -4,27 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e2e8f0">
-  <meta name="description" content="Explora todos los catálogos de Tienda. Consulta productos, variantes y disponibilidad."><script>(function(){var p=new URLSearchParams(location.search),h=(location.hash||"").replace(/^#/,"").toLowerCase(),root=document.documentElement;root.classList.add("catalog-theme-pending");if(h==="ordertracking"||p.has("orderTracking")||["orders","pedidos","order-tracking"].includes((p.get("vista")||"").toLowerCase()))root.classList.add("order-tracking-pending");try{var b=p.get("negocio")||"",s=p.get("tienda")||"",cached=s&&localStorage.getItem("omni-catalog-theme:"+b+":"+s);if(cached){var t=JSON.parse(cached),valid=function(v){return /^#[0-9a-f]{6}$/i.test(String(v||""));},map={"--accent":"accent_color","--accent-dark":"accent_dark_color","--accent-soft":"accent_soft_color","--page":"page_color","--ink":"text_color","--muted":"muted_color","--surface":"surface_color","--border":"border_color"};Object.keys(map).forEach(function(k){var v=t[map[k]];if(valid(v))root.style.setProperty(k,v);});}}catch(e){}})();</script>
-  <link rel="stylesheet" href="../css/catalogo.css?v=20261203-skeleton-cache-03">
+  <meta name="description" content="Explora todos los catálogos de Tienda. Consulta productos, variantes y disponibilidad."><script>(function(){var p=new URLSearchParams(location.search),h=(location.hash||"").replace(/^#/,"").toLowerCase(),root=document.documentElement;root.classList.add("catalog-theme-pending");if(h==="ordertracking"||p.has("orderTracking")||["orders","pedidos","order-tracking"].includes((p.get("vista")||"").toLowerCase()))root.classList.add("order-tracking-pending");})();</script>
+  <link rel="stylesheet" href="../css/catalogo.css?v=20261203-theme-dynamic-04">
   <title>Catálogos | Tienda</title>
   
   <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
   <script>window.CATALOG_CONFIG={};</script>
-  <script type="module" src="../js/catalogo.js?v=20261203-skeleton-cache-03"></script>
+  <script type="module" src="../js/catalogo.js?v=20261203-theme-dynamic-04"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="catalog-banner-surface" aria-hidden="true"></div>
   </header>
   <a href="../" class="back-home"><span aria-hidden="true">←</span> Volver al inicio</a>
-  <div class="catalog-loading-skeleton" aria-hidden="true">
-    <div class="skeleton-banner"><span></span><span></span></div>
-    <div class="skeleton-tools"><span class="skeleton-search"></span><div class="skeleton-categories"><i></i><i></i><i></i><i></i></div></div>
-    <div class="skeleton-products"><article><span></span><i></i><i></i><b></b></article><article><span></span><i></i><i></i><b></b></article><article><span></span><i></i><i></i><b></b></article><article><span></span><i></i><i></i><b></b></article></div>
-    <div class="skeleton-loading-label">Preparando tu catálogo…</div>
-  </div>
-  
-
 <nav class="store-switcher" aria-label="Navegación entre tiendas"><span class="store-switcher-label">Explora</span><div class="store-switcher-links"></div></nav>
 
   <main>
