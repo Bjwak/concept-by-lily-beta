@@ -678,15 +678,17 @@ async function load(){
  $("catalogMessage").textContent="Cargando catálogo…";
  try{
   if(!await resolveCatalogStore()){if(orderTrackingOnly)document.documentElement.classList.remove("order-tracking-pending");return;}
-  // La vista de consulta no necesita cargar productos, variantes ni carrito.
-  // Revelar la interfaz solo cuando el selector de tiendas ya esté completo.
-  if(orderTrackingOnly){document.documentElement.classList.remove("order-tracking-pending");return;}
+  // Recuperar y aplicar el tema antes de revelar cualquier parte del catálogo.
+  // La vista de consulta de pedidos también respeta la identidad visual de la tienda.
   const settingsResult=await supabase.from("store_settings").select("settings").eq("store_id",cfg.storeId).maybeSingle();
   if(settingsResult.error)throw new Error("No se pudo verificar la configuración propia de esta tienda: "+settingsResult.error.message);
   if(settingsResult.data?.settings)catalogSettings={...catalogSettings,...settingsResult.data.settings};
   else catalogSettings={...catalogSettings,brand_name:cfg.storeName||publicBusinessContext.businessName,whatsapp_number:"",instagram_url:"",facebook_url:"",show_footer:false,show_whatsapp_contact:false};
   applyCatalogSettings();
   enforceFixedBackHome();
+  document.documentElement.classList.remove("catalog-theme-pending");
+  // La consulta no necesita cargar productos, variantes ni carrito.
+  if(orderTrackingOnly){document.documentElement.classList.remove("order-tracking-pending");return;}
   const [pr,cr]=await Promise.all([
    supabase.from("products").select("id,store_id,category_id,name,description,details,price,currency,is_active,is_archived,sale_mode,minimum_preparation_days,discount_type,discount_value,discount_starts_at,discount_ends_at").eq("store_id",cfg.storeId).eq("is_active",true).eq("is_archived",false).order("name"),
    supabase.from("categories").select("id,name,slug,sale_mode,minimum_preparation_days").eq("store_id",cfg.storeId).eq("is_active",true).order("name")
@@ -756,6 +758,7 @@ async function load(){
    $("productsContainer").innerHTML='<div class="empty-state"><h2>No se pudo cargar la colección</h2><p>Verifica la conexión y la configuración de Supabase.</p></div>';
   }
  }
+ document.documentElement.classList.remove("catalog-theme-pending");
  if(orderTrackingOnly)document.documentElement.classList.remove("order-tracking-pending");
 }
 $("quickViewClose").onclick=closeQuickView;$("quickViewModal").addEventListener("click",e=>{if(e.target.id==="quickViewModal")closeQuickView()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){const lightbox=document.getElementById("catalogImageLightbox");if(lightbox){lightbox.remove();document.body.classList.remove("catalog-image-lightbox-open");e.stopPropagation();}else closeQuickView();}});window.addEventListener("popstate",()=>{if(quickViewHistoryOpen)closeQuickView(true)});
