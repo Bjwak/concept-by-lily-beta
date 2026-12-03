@@ -3,22 +3,23 @@ html.catalog-theme-pending{background:#f8fafc}
 html.catalog-theme-pending body{visibility:visible!important}
 html.catalog-theme-pending body>*:not(.back-home):not(.catalog-loading-skeleton){visibility:hidden!important}
 html.catalog-theme-pending .catalog-loading-skeleton{visibility:visible!important;display:block}
-.catalog-loading-skeleton{display:none;max-width:1280px;margin:18px auto 0;padding:0 22px 42px;color:#64748b}
-.skeleton-banner{height:clamp(100px,20vw,210px);border-radius:18px;background:#eef2f6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
-.skeleton-banner span{height:12px;width:34%;border-radius:99px;background:#e1e7ed}
+.catalog-loading-skeleton{display:none;max-width:1280px;margin:18px auto 0;padding:0 22px 42px;color:var(--muted,#64748b)}
+/* El skeleton toma la identidad de la tienda después de aplicar sus ajustes. */
+.skeleton-banner{height:clamp(100px,20vw,210px);border-radius:18px;background:color-mix(in srgb,var(--accent-soft,#e2e8f0) 72%,var(--page,#f8fafc));display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+.skeleton-banner span{height:12px;width:34%;border-radius:99px;background:color-mix(in srgb,var(--accent,#64748b) 16%,var(--page,#f8fafc))}
 .skeleton-banner span+span{width:20%;height:9px}
 .skeleton-tools{max-width:560px;margin:26px auto 24px}
-.skeleton-search{display:block;height:46px;border:1px solid #e2e8f0;border-radius:14px;background:#f1f5f9}
+.skeleton-search{display:block;height:46px;border:1px solid var(--border,#e2e8f0);border-radius:14px;background:var(--surface,#fff)}
 .skeleton-categories{display:flex;justify-content:center;gap:9px;margin-top:16px}
-.skeleton-categories i{display:block;width:76px;height:30px;border-radius:99px;background:#edf1f5}
+.skeleton-categories i{display:block;width:76px;height:30px;border-radius:99px;background:color-mix(in srgb,var(--accent-soft,#e2e8f0) 65%,var(--page,#f8fafc))}
 .skeleton-categories i:first-child{width:58px}
 .skeleton-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.skeleton-products article{overflow:hidden;border:1px solid #e8edf2;border-radius:16px;background:#fff;padding-bottom:16px}
-.skeleton-products article>span{display:block;aspect-ratio:1/1;background:#eef2f6}
-.skeleton-products article>i,.skeleton-products article>b{display:block;height:10px;margin:14px 14px 0;border-radius:99px;background:#edf1f5}
+.skeleton-products article{overflow:hidden;border:1px solid var(--border,#e8edf2);border-radius:16px;background:var(--surface,#fff);padding-bottom:16px}
+.skeleton-products article>span{display:block;aspect-ratio:1/1;background:color-mix(in srgb,var(--accent-soft,#e2e8f0) 72%,var(--page,#f8fafc))}
+.skeleton-products article>i,.skeleton-products article>b{display:block;height:10px;margin:14px 14px 0;border-radius:99px;background:color-mix(in srgb,var(--accent,#64748b) 13%,var(--page,#f8fafc))}
 .skeleton-products article>i+i{width:62%;margin-top:9px}
-.skeleton-products article>b{height:28px;margin-top:18px;background:#e7edf2}
-.skeleton-loading-label{text-align:center;font-size:12px;margin-top:22px;letter-spacing:.02em}
+.skeleton-products article>b{height:28px;margin-top:18px;background:color-mix(in srgb,var(--accent,#64748b) 19%,var(--page,#f8fafc))}
+.skeleton-loading-label{text-align:center;font-size:12px;margin-top:22px;letter-spacing:.02em;color:var(--muted,#64748b)}
 @media(max-width:650px){.catalog-loading-skeleton{padding:0 12px 30px}.skeleton-banner{height:120px}.skeleton-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.skeleton-tools{margin:20px auto}.skeleton-categories{justify-content:flex-start;overflow:hidden}.skeleton-categories i{flex:0 0 68px}.skeleton-products article>span{aspect-ratio:1/1}.skeleton-products article>i,.skeleton-products article>b{margin-left:10px;margin-right:10px}}
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 /* =========================================
