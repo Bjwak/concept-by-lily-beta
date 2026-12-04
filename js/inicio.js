@@ -249,10 +249,13 @@ function applyHomepageSettings() {
     const positionX = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_image_position_x)) ? Number(config.hero_image_position_x) : 50));
     const positionY = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_image_position_y)) ? Number(config.hero_image_position_y) : 50));
     if (visual) {
-      visual.dataset.heroShape = shape;
-      visual.dataset.heroHalo = haloEnabled ? "true" : "false";
-      visual.style.setProperty("--hero-halo-color", haloColor);
-      visual.style.setProperty("--hero-halo-opacity", String(haloIntensity / 100));
+      const heroVisual = visual.closest(".intro-visual") || visual;
+      heroVisual.dataset.heroShape = shape;
+      heroVisual.dataset.heroHalo = haloEnabled ? "true" : "false";
+      // The glow is drawn by ::before on .intro-visual. Set variables on
+      // that parent so both the pseudo-element and .visual-main inherit them.
+      heroVisual.style.setProperty("--hero-halo-color", haloColor);
+      heroVisual.style.setProperty("--hero-halo-opacity", String(haloIntensity / 100));
     }
     heroImage.style.setProperty("--hero-image-position-x", positionX + "%");
     heroImage.style.setProperty("--hero-image-position-y", positionY + "%");
