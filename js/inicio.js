@@ -246,12 +246,12 @@ function applyHomepageSettings() {
     const heroBackgroundOverlay = Math.max(0, Math.min(90, Number.isFinite(Number(config.hero_background_overlay)) ? Number(config.hero_background_overlay) : 20));
     const heroSection = document.querySelector("#inicio.intro") || document.querySelector(".intro");
     if (heroSection) {
-      heroSection.style.backgroundColor = heroBackgroundColor;
-      heroSection.style.backgroundImage = heroBackgroundUrl
+      heroSection.style.setProperty("background-color", heroBackgroundColor, "important");
+      heroSection.style.setProperty("background-image", heroBackgroundUrl
         ? 'linear-gradient(color-mix(in srgb,' + heroBackgroundColor + ' ' + heroBackgroundOverlay + '%,transparent),color-mix(in srgb,' + heroBackgroundColor + ' ' + heroBackgroundOverlay + '%,transparent)),url("' + heroBackgroundUrl.replace(/"/g,"%22") + '")'
-        : "";
-      heroSection.style.backgroundSize = heroBackgroundUrl ? "cover" : "";
-      heroSection.style.backgroundPosition = heroBackgroundUrl ? "center" : "";
+        : "none", "important");
+      heroSection.style.setProperty("background-size", heroBackgroundUrl ? "cover" : "", "important");
+      heroSection.style.setProperty("background-position", heroBackgroundUrl ? "center" : "", "important");
     }
     const shape = ["circle","rounded","square","oval","arch","diamond"].includes(config.hero_visual_shape) ? config.hero_visual_shape : "circle";
     const haloEnabled = config.hero_halo_enabled !== false;
