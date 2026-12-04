@@ -240,21 +240,6 @@ function applyHomepageSettings() {
     const source = path ? imageUrl(path) : "";
     if (source) { heroImage.hidden = false; heroImage.src = source; }
     else { heroImage.removeAttribute("src"); heroImage.hidden = true; }
-    const shape = ["circle","rounded","square","oval","arch","diamond"].includes(config.hero_visual_shape) ? config.hero_visual_shape : "circle";
-    const haloEnabled = config.hero_halo_enabled !== false;
-    const haloColor = /^#[0-9a-f]{6}$/i.test(config.hero_halo_color || "") ? config.hero_halo_color : "#d78aa5";
-    const haloIntensity = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_halo_intensity)) ? Number(config.hero_halo_intensity) : 35));
-    const zoom = Math.max(100, Math.min(300, Number.isFinite(Number(config.hero_image_zoom)) ? Number(config.hero_image_zoom) : 107));
-    const positionX = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_image_position_x)) ? Number(config.hero_image_position_x) : 50));
-    const positionY = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_image_position_y)) ? Number(config.hero_image_position_y) : 50));
-    if (visual) {
-      visual.dataset.heroShape = shape;
-      visual.dataset.heroHalo = haloEnabled ? "true" : "false";
-      visual.style.setProperty("--hero-halo-color", haloColor);
-      visual.style.setProperty("--hero-halo-opacity", String(haloIntensity / 100));
-    }
-    heroImage.style.objectPosition = positionX + "% " + positionY + "%";
-    heroImage.style.setProperty("--hero-image-zoom", String(zoom / 100));
   }
 
   const cards = config.cards || {};
