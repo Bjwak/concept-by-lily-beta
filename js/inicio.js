@@ -214,12 +214,12 @@ function applyHomepageSettings() {
   document.querySelectorAll('.social-links [data-social]').forEach(anchor => {
     const item = socialConfig[anchor.dataset.social];
     const rawHref = String(item?.url || '').trim();
-    const href = anchor.dataset.social === 'whatsapp' && rawHref && !/^https?:\\/\\//i.test(rawHref)
-      ? 'https://wa.me/' + rawHref.replace(/\\D/g, '')
+    const href = anchor.dataset.social === 'whatsapp' && rawHref && !/^https?:\/\//i.test(rawHref)
+      ? 'https://wa.me/' + rawHref.replace(/\D/g, '')
       : rawHref;
     let safeUrl = false;
     try { const parsed = new URL(href); safeUrl = ['https:','http:'].includes(parsed.protocol) && !parsed.username && !parsed.password && (anchor.dataset.social !== 'whatsapp' || parsed.hostname === 'wa.me' || parsed.hostname.endsWith('.wa.me')); } catch {}
-    const enabled = item?.enabled === true && safeUrl && (anchor.dataset.social !== 'whatsapp' || /\\d{7,15}/.test(href));
+    const enabled = item?.enabled === true && safeUrl && (anchor.dataset.social !== 'whatsapp' || /\d{7,15}/.test(href));
     anchor.hidden = !enabled;
     anchor.style.display = enabled ? '' : 'none';
     if (enabled) {
