@@ -243,10 +243,7 @@ function applyHomepageSettings() {
     const shape = ["circle","rounded","square","oval","arch","diamond"].includes(config.hero_visual_shape) ? config.hero_visual_shape : "circle";
     const haloEnabled = config.hero_halo_enabled !== false;
     const pageBackgroundColor = backgroundMode === "custom" ? contentBackground : palette.paper;
-    const heroBackgroundColor = /^#[0-9a-f]{6}$/i.test(config.hero_background_color || "") ? config.hero_background_color : pageBackgroundColor;
-    const haloColor = /^#[0-9a-f]{6}$/i.test(config.hero_halo_color || "") ? config.hero_halo_color : "#d78aa5";
-    const heroSection = document.querySelector('main > section.intro[data-home-section="hero"]');
-    if (heroSection) heroSection.style.setProperty("--home-section-hero-bg", heroBackgroundColor);
+    const haloColor = /^#[0-9a-f]{6}$/i.test(config.hero_halo_color || "") ? config.hero_halo_color : pageBackgroundColor;
     const haloIntensity = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_halo_intensity)) ? Number(config.hero_halo_intensity) : 35));
     const zoom = Math.max(100, Math.min(300, Number.isFinite(Number(config.hero_image_zoom)) ? Number(config.hero_image_zoom) : 107));
     const positionX = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_image_position_x)) ? Number(config.hero_image_position_x) : 50));
