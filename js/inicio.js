@@ -240,6 +240,26 @@ function applyHomepageSettings() {
     const source = path ? imageUrl(path) : "";
     if (source) { heroImage.hidden = false; heroImage.src = source; }
     else { heroImage.removeAttribute("src"); heroImage.hidden = true; }
+    const shape = ["circle","rounded","square","oval","arch","diamond"].includes(config.hero_visual_shape) ? config.hero_visual_shape : "circle";
+    const haloEnabled = config.hero_halo_enabled !== false;
+    const pageBackgroundColor = backgroundMode === "custom" ? contentBackground : palette.paper;
+    const haloColor = /^#[0-9a-f]{6}$/i.test(config.hero_halo_color || "") ? config.hero_halo_color : pageBackgroundColor;
+    const visualBackgroundColor = /^#[0-9a-f]{6}$/i.test(config.hero_visual_background_color || "") ? config.hero_visual_background_color : pageBackgroundColor;
+    const haloIntensity = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_halo_intensity)) ? Number(config.hero_halo_intensity) : 35));
+    const zoom = Math.max(100, Math.min(300, Number.isFinite(Number(config.hero_image_zoom)) ? Number(config.hero_image_zoom) : 107));
+    const positionX = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_image_position_x)) ? Number(config.hero_image_position_x) : 50));
+    const positionY = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_image_position_y)) ? Number(config.hero_image_position_y) : 50));
+    if (visual) {
+      const heroVisual = visual.closest(".intro-visual") || visual;
+      heroVisual.dataset.heroShape = shape;
+      heroVisual.dataset.heroHalo = haloEnabled ? "true" : "false";
+      heroVisual.style.setProperty("--hero-halo-color", haloColor);
+      heroVisual.style.setProperty("--hero-visual-background-color", visualBackgroundColor);
+      heroVisual.style.setProperty("--hero-halo-opacity", String(haloIntensity / 100));
+    }
+    heroImage.style.setProperty("--hero-image-position-x", positionX + "%");
+    heroImage.style.setProperty("--hero-image-position-y", positionY + "%");
+    heroImage.style.setProperty("--hero-image-zoom", String(zoom / 100));
   }
 
   const cards = config.cards || {};
