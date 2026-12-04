@@ -356,7 +356,7 @@ function renderProducts(){
  const grouped=new Map();
  list.forEach(product=>{
   const key=product.category_id||"uncategorized";
-  if(!grouped.has(key))grouped.set(key,{name:product.category?.name||"Otros productos",products:[]});
+  if(!grouped.has(key))grouped.set(key,{name:product.category?.name||"Productos de la tienda",products:[]});
   grouped.get(key).products.push(product);
  });
  const groups=[...grouped.entries()].sort((a,b)=>(categoryOrder.get(a[0])??9999)-(categoryOrder.get(b[0])??9999)||a[1].name.localeCompare(b[1].name,"es"));
