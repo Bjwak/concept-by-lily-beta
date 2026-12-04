@@ -415,6 +415,9 @@ function applyHomepageSettings() {
       }
       const videoUrl = imageUrl(backgroundVideoPath);
       if (video.src !== videoUrl) video.src = videoUrl;
+      video.poster = backgroundPath ? imageUrl(backgroundPath) : "";
+      video.onloadeddata = () => { video.style.display = "block"; };
+      video.onerror = () => { video.style.display = "none"; };
       video.play().catch(() => {});
     } else {
       video?.remove();
