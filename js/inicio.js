@@ -111,6 +111,7 @@ function applyHomepageSettings() {
     new_eyebrow: "Novedades",
     new_title: "Lo más reciente",
     new_aside: "Productos disponibles",
+    new_products_message: "Una selección de las últimas incorporaciones a nuestras colecciones.",
     closing_text: "Gracias por visitarnos",
     closing_brand: publicBusinessContext?.businessName || "Tienda",
     footer_description: "Descubre productos y novedades de nuestras tiendas."
@@ -484,7 +485,7 @@ async function loadNewArrivals() {
     }
 
     container.innerHTML = cards.slice(0, 4).join("");
-    message.textContent = "Una selección de las últimas incorporaciones a nuestras colecciones.";
+    message.textContent = texts.new_products_message;
   } catch (error) {
     console.error("No se pudieron cargar las novedades:", error);
     message.textContent = "Estamos preparando nuevas sorpresas para ti.";
