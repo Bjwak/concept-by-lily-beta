@@ -1300,3 +1300,16 @@ body.homepage-config-loading main,body.homepage-config-loading .site-header,body
   inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;
 }
 .intro-visual[data-hero-shape="oval"]:before{width:88%!important;height:112%!important}
+
+
+/* Hero halo: remove legacy hardcoded pink from the shape fill and glow. */
+.intro-visual .visual-main{
+  background:var(--hero-halo-color,var(--home-palette-paper,#fffdf7))!important;
+}
+.intro-visual:before{
+  background:radial-gradient(circle,
+    color-mix(in srgb,var(--hero-halo-color,var(--home-palette-paper,#fffdf7)) 78%,transparent) 0%,
+    color-mix(in srgb,var(--hero-halo-color,var(--home-palette-paper,#fffdf7)) 54%,transparent) 42%,
+    color-mix(in srgb,var(--hero-halo-color,var(--home-palette-paper,#fffdf7)) 26%,transparent) 61%,
+    transparent 76%)!important;
+}
