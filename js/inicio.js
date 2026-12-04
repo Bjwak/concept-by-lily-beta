@@ -248,7 +248,7 @@ function applyHomepageSettings() {
     const haloIntensity = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_halo_intensity)) ? Number(config.hero_halo_intensity) : 35));
     const zoom = Math.max(100, Math.min(300, Number.isFinite(Number(config.hero_image_zoom)) ? Number(config.hero_image_zoom) : 107));
     const positionX = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_image_position_x)) ? Number(config.hero_image_position_x) : 50));
-    const positionY = Math.max(0, Math.min(100, Number.isFinite(Number(config.hero_image_position_y)) ? Number(config.hero_image_position_y) : 50));
+    const positionY = Math.max(-50, Math.min(150, Number.isFinite(Number(config.hero_image_position_y)) ? Number(config.hero_image_position_y) : 50));
     if (visual) {
       const heroVisual = visual.closest(".intro-visual") || visual;
       heroVisual.dataset.heroShape = shape;
@@ -259,6 +259,8 @@ function applyHomepageSettings() {
     }
     heroImage.style.setProperty("--hero-image-position-x", positionX + "%");
     heroImage.style.setProperty("--hero-image-position-y", positionY + "%");
+    heroImage.style.setProperty("--hero-image-offset-x", "calc(50% - " + positionX + "%)");
+    heroImage.style.setProperty("--hero-image-offset-y", "calc(50% - " + positionY + "%)");
     heroImage.style.setProperty("--hero-image-zoom", String(zoom / 100));
   }
 

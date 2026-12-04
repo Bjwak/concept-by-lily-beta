@@ -1273,6 +1273,6 @@ body.homepage-config-loading main,body.homepage-config-loading .site-header,body
 .intro-visual[data-hero-shape="oval"]:before{border-radius:50%!important}
 .intro-visual[data-hero-shape="arch"]:before{border-radius:50% 50% 8% 8%/42% 42% 8% 8%!important}
 .intro-visual[data-hero-shape="diamond"]:before{border-radius:0!important;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)!important}
-.intro-visual .visual-main img{object-fit:cover!important;object-position:var(--hero-image-position-x,50%) var(--hero-image-position-y,50%)!important;transform:scale(var(--hero-image-zoom,1.07))!important;transform-origin:center!important}
+.intro-visual .visual-main img{object-fit:cover!important;object-position:center!important;transform:translate(var(--hero-image-offset-x,0%),var(--hero-image-offset-y,0%)) scale(var(--hero-image-zoom,1.07))!important;transform-origin:center!important}
 .intro-visual[data-hero-shape="oval"] .visual-main{width:74%!important;height:auto!important;aspect-ratio:4/5!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important}
 .intro-visual[data-hero-shape="oval"]:before{width:88%!important;height:112%!important}
