@@ -253,7 +253,8 @@ function applyHomepageSettings() {
       visual.style.setProperty("--hero-halo-color", haloColor);
       visual.style.setProperty("--hero-halo-opacity", String(haloIntensity / 100));
     }
-    heroImage.style.objectPosition = positionX + "% " + positionY + "%";
+    heroImage.style.setProperty("--hero-image-position-x", positionX + "%");
+    heroImage.style.setProperty("--hero-image-position-y", positionY + "%");
     heroImage.style.setProperty("--hero-image-zoom", String(zoom / 100));
   }
 
