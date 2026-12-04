@@ -1257,3 +1257,40 @@ body.homepage-config-loading main,body.homepage-config-loading .site-header,body
     aspect-ratio:1.42/1!important;
   }
 }
+
+/* Hero visual: forma, halo y encuadre configurables desde el administrador Beta. */
+.intro-visual{
+  --hero-halo-color:#d78aa5;
+  --hero-halo-opacity:.35;
+  --hero-image-zoom:1.07;
+}
+.intro-visual:before{
+  width:116%!important;height:116%!important;aspect-ratio:unset!important;
+  border-radius:50%!important;
+  background:radial-gradient(ellipse at center,var(--hero-halo-color) 0%,color-mix(in srgb,var(--hero-halo-color) 55%,transparent) 42%,transparent 76%)!important;
+  opacity:var(--hero-halo-opacity)!important;
+  filter:blur(20px)!important;
+}
+.intro-visual[data-hero-halo="false"]:before{opacity:0!important}
+.intro-visual .visual-main{
+  overflow:hidden!important;
+  border-radius:50%!important;
+  clip-path:none!important;
+}
+.intro-visual[data-hero-shape="circle"] .visual-main{border-radius:50%!important;clip-path:none!important}
+.intro-visual[data-hero-shape="rounded"] .visual-main{border-radius:22%!important;clip-path:none!important}
+.intro-visual[data-hero-shape="square"] .visual-main{border-radius:0!important;clip-path:none!important}
+.intro-visual[data-hero-shape="oval"] .visual-main{border-radius:50%!important;clip-path:ellipse(50% 50% at 50% 50%)!important}
+.intro-visual[data-hero-shape="arch"] .visual-main{border-radius:50% 50% 8% 8%/42% 42% 8% 8%!important;clip-path:none!important}
+.intro-visual[data-hero-shape="diamond"] .visual-main{border-radius:0!important;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)!important}
+.intro-visual[data-hero-shape="rounded"]:before{border-radius:24%!important}
+.intro-visual[data-hero-shape="square"]:before{border-radius:0!important}
+.intro-visual[data-hero-shape="oval"]:before{border-radius:50%!important}
+.intro-visual[data-hero-shape="arch"]:before{border-radius:50% 50% 8% 8%/42% 42% 8% 8%!important}
+.intro-visual[data-hero-shape="diamond"]:before{border-radius:0!important;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)!important}
+.intro-visual .visual-main img{
+  object-fit:cover!important;
+  object-position:50% 50%!important;
+  transform:scale(var(--hero-image-zoom,1.07))!important;
+  transform-origin:center!important;
+}
