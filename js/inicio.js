@@ -485,7 +485,7 @@ async function loadNewArrivals() {
     }
 
     container.innerHTML = cards.slice(0, 4).join("");
-    message.textContent = texts.new_products_message;
+    message.textContent = String(homepageSettings?.texts?.new_products_message || "Una selección de las últimas incorporaciones a nuestras colecciones.");
   } catch (error) {
     console.error("No se pudieron cargar las novedades:", error);
     message.textContent = "Estamos preparando nuevas sorpresas para ti.";
