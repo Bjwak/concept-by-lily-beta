@@ -240,6 +240,11 @@ function applyHomepageSettings() {
     const source = path ? imageUrl(path) : "";
     if (source) { heroImage.hidden = false; heroImage.src = source; }
     else { heroImage.removeAttribute("src"); heroImage.hidden = true; }
+    const heroSection = document.querySelector("#inicio.intro") || document.querySelector(".intro");
+    if (heroSection) {
+      if (/^#[0-9a-f]{6}$/i.test(config.hero_background_color || "")) heroSection.style.setProperty("--home-section-hero-bg", config.hero_background_color);
+      else heroSection.style.removeProperty("--home-section-hero-bg");
+    }
     const shape = ["circle","rounded","square","oval","arch","diamond"].includes(config.hero_visual_shape) ? config.hero_visual_shape : "circle";
     const haloEnabled = config.hero_halo_enabled !== false;
     const haloColor = /^#[0-9a-f]{6}$/i.test(config.hero_halo_color || "") ? config.hero_halo_color : "#d78aa5";
