@@ -240,6 +240,19 @@ function applyHomepageSettings() {
     const source = path ? imageUrl(path) : "";
     if (source) { heroImage.hidden = false; heroImage.src = source; }
     else { heroImage.removeAttribute("src"); heroImage.hidden = true; }
+    const heroBackgroundPath = config.hero_background_image_path || "";
+    const heroBackgroundUrl = heroBackgroundPath ? imageUrl(heroBackgroundPath) : "";
+    const heroBackgroundColor = /^#[0-9a-f]{6}$/i.test(config.hero_background_color || "") ? config.hero_background_color : "#fffaf5";
+    const heroBackgroundOverlay = Math.max(0, Math.min(90, Number.isFinite(Number(config.hero_background_overlay)) ? Number(config.hero_background_overlay) : 20));
+    const heroSection = document.querySelector("#inicio.intro") || document.querySelector(".intro");
+    if (heroSection) {
+      heroSection.style.backgroundColor = heroBackgroundColor;
+      heroSection.style.backgroundImage = heroBackgroundUrl
+        ? 'linear-gradient(color-mix(in srgb,' + heroBackgroundColor + ' ' + heroBackgroundOverlay + '%,transparent),color-mix(in srgb,' + heroBackgroundColor + ' ' + heroBackgroundOverlay + '%,transparent)),url("' + heroBackgroundUrl.replace(/"/g,"%22") + '")'
+        : "";
+      heroSection.style.backgroundSize = heroBackgroundUrl ? "cover" : "";
+      heroSection.style.backgroundPosition = heroBackgroundUrl ? "center" : "";
+    }
     const shape = ["circle","rounded","square","oval","arch","diamond"].includes(config.hero_visual_shape) ? config.hero_visual_shape : "circle";
     const haloEnabled = config.hero_halo_enabled !== false;
     const haloColor = /^#[0-9a-f]{6}$/i.test(config.hero_halo_color || "") ? config.hero_halo_color : "#d78aa5";
