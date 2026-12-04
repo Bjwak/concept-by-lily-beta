@@ -387,8 +387,9 @@ function applyHomepageSettings() {
   }
 
   const backgroundPath = config.background_image_path || "";
+  const backgroundVideoPath = config.background_media_type === "video" ? (config.background_video_path || "") : "";
   let layer = document.getElementById("homepageBackgroundLayer");
-  if (backgroundPath) {
+  if (backgroundPath || backgroundVideoPath) {
     if (!layer) {
       layer = document.createElement("div");
       layer.id = "homepageBackgroundLayer";
@@ -396,8 +397,28 @@ function applyHomepageSettings() {
       layer.setAttribute("aria-hidden", "true");
       document.body.prepend(layer);
     }
-    const url = imageUrl(backgroundPath);
-    layer.style.backgroundImage = 'linear-gradient(rgba(255,250,252,.62),rgba(255,250,252,.62)),url("' + url.replace(/"/g, "%22") + '")';
+    layer.style.backgroundImage = backgroundPath
+      ? 'linear-gradient(rgba(255,250,252,.62),rgba(255,250,252,.62)),url("' + imageUrl(backgroundPath).replace(/"/g, "%22") + '")'
+      : "none";
+    let video = layer.querySelector("video");
+    if (backgroundVideoPath) {
+      if (!video) {
+        video = document.createElement("video");
+        video.className = "homepage-background-video";
+        video.muted = true;
+        video.loop = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.setAttribute("aria-hidden", "true");
+        video.setAttribute("preload", "metadata");
+        layer.appendChild(video);
+      }
+      const videoUrl = imageUrl(backgroundVideoPath);
+      if (video.src !== videoUrl) video.src = videoUrl;
+      video.play().catch(() => {});
+    } else {
+      video?.remove();
+    }
     document.body.classList.add("homepage-has-background");
   } else {
     layer?.remove();
