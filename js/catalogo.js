@@ -509,6 +509,7 @@ function normalizeTrackingPhone(value){
  return digits.length>=10&&digits.length<=15?"+"+digits:"";
 }
 let currentTrackedOrders=[];
+let currentTrackedPhone="";
 function formatOrderDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?"":date.toLocaleString("es-NI");}
 function trackingMode(){
  return document.querySelector('[data-track-mode].active')?.dataset.trackMode||"phone";
@@ -556,12 +557,20 @@ async function showOrderDetails(orderNumber,fromPhone=false,isGlobal=false){
  const box=$("trackOrderResult");
  const number=String(orderNumber||"").replace(/\D/g,"");
  if(!number||number.length>18){box.textContent="Ingresa un número de pedido válido.";return}
+ if(!currentTrackedPhone){box.textContent="Verifica el teléfono registrado para consultar los detalles del pedido.";return}
  box.textContent="Cargando detalle del pedido…";
  try{
-  const {data,error}=await supabase.rpc(isGlobal?"get_public_global_order_details_by_number":"get_public_order_details_by_number",isGlobal?{p_global_order_number:number}:{p_order_number:number});
+  const args={p_phone:currentTrackedPhone,p_business_id:publicBusinessContext.businessId};
+  let {data,error}=await supabase.rpc(isGlobal?"get_public_global_order_details_by_number":"get_public_order_details_by_number",
+   isGlobal?{...args,p_global_order_number:number}:{...args,p_order_number:number});
   if(error)throw error;
+  if(!data&&!isGlobal){
+   const globalResult=await supabase.rpc("get_public_global_order_details_by_number",{...args,p_global_order_number:number});
+   if(globalResult.error)throw globalResult.error;
+   data=globalResult.data;
+  }
   const order=Array.isArray(data)?data[0]:data;
-  if(!order){box.textContent="No encontramos un pedido con ese número.";return}
+  if(!order){box.textContent="No encontramos un pedido con ese número y teléfono.";return}
   renderOrderDetails(order);
  }catch(err){
   console.error("No se pudo consultar el detalle del pedido:",err);
@@ -574,12 +583,16 @@ async function trackOrder(){
  try{
   if(mode==="number"){
    const number=String($("trackOrderNumber").value||"").replace(/\D/g,"");
+   const phone=normalizeTrackingPhone($("trackOrderPhone").value);
    if(!number||number.length>18){box.textContent="Ingresa un número de pedido válido.";return}
+   if(!phone){box.textContent="Ingresa el teléfono registrado en el pedido. Para Nicaragua, puedes escribir los 8 dígitos locales.";return}
+   currentTrackedPhone=phone;
    await showOrderDetails(number,false);
    return;
   }
   const phone=normalizeTrackingPhone($("trackOrderPhone").value);
   if(!phone){box.textContent="Ingresa un número válido. Para Nicaragua, puedes escribir los 8 dígitos locales.";return}
+  currentTrackedPhone=phone;
   box.textContent="Buscando pedidos asociados al teléfono…";
   const {data,error}=await supabase.rpc("get_global_order_statuses_by_phone",{p_phone:phone,p_business_id:publicBusinessContext.businessId});
   if(error)throw error;
