@@ -1,6 +1,22 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-tenant-settings-12";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
+const PUBLIC_ORDER_GATEWAY="https://lljlmyshxijzuzyzafxa.supabase.co/functions/v1/public-order-gateway";
+const PUBLIC_ANON_KEY="sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK";
+async function callPublicOrderGateway(action,phone,args={}){
+ const response=await fetch(PUBLIC_ORDER_GATEWAY,{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":PUBLIC_ANON_KEY},
+  body:JSON.stringify({action,phone,business_id:publicBusinessContext?.businessId,args})
+ });
+ const payload=await response.json().catch(()=>({error:"Respuesta inválida del servidor."}));
+ if(!response.ok){
+  const error=new Error(payload.error||"No fue posible completar la solicitud.");
+  error.status=response.status;error.retryAfter=Number(payload.retry_after)||0;
+  throw error;
+ }
+ return payload;
+}
 const cfg=window.CATALOG_CONFIG || {},$=id=>document.getElementById(id);
 let publicBusinessContext = null;
 
@@ -488,12 +504,11 @@ async function registerOrder(e){
  if(orderItems.some(item=>!item.store_id||!item.variant_id)){message.textContent="Hay un producto sin tienda o variante de origen. Actualiza el catálogo y vuelve a intentarlo.";button.disabled=false;button.textContent="Reintentar";return;}
  try{
   activeGlobalRequestId=activeGlobalRequestId||crypto.randomUUID();saveCartDraft();
-  const {data:result,error}=await supabase.rpc("create_global_public_order",{
+  const result=await callPublicOrderGateway("create_order",customer.phone,{
    p_client_request_id:activeGlobalRequestId,p_customer_name:customer.name,p_customer_phone:customer.phone,
    p_delivery_method:customer.method,p_delivery_address:customer.address||null,p_customer_notes:customer.notes||null,
    p_payment_method:customer.payment,p_items:orderItems,p_store_request_ids:Object.fromEntries(activeOrderRequestIds)
   });
-  if(error)throw error;
   const orders=Array.isArray(result?.orders)?result.orders:[];
   if(!result?.global_order_id||!orders.length)throw new Error("El servidor no devolvió el pedido global completo.");
   registeredOrder={id:result.global_order_id,number:result.global_order_number};
@@ -561,14 +576,7 @@ async function showOrderDetails(orderNumber,fromPhone=false,isGlobal=false){
  box.textContent="Cargando detalle del pedido…";
  try{
   const args={p_phone:currentTrackedPhone,p_business_id:publicBusinessContext.businessId};
-  let {data,error}=await supabase.rpc(isGlobal?"get_public_global_order_details_by_number":"get_public_order_details_by_number",
-   isGlobal?{...args,p_global_order_number:number}:{...args,p_order_number:number});
-  if(error)throw error;
-  if(!data&&!isGlobal){
-   const globalResult=await supabase.rpc("get_public_global_order_details_by_number",{...args,p_global_order_number:number});
-   if(globalResult.error)throw globalResult.error;
-   data=globalResult.data;
-  }
+  const data=await callPublicOrderGateway("track_details",currentTrackedPhone,{order_number:number,is_global:isGlobal});
   const order=Array.isArray(data)?data[0]:data;
   if(!order){box.textContent="No encontramos un pedido con ese número y teléfono.";return}
   renderOrderDetails(order);
@@ -594,8 +602,7 @@ async function trackOrder(){
   if(!phone){box.textContent="Ingresa un número válido. Para Nicaragua, puedes escribir los 8 dígitos locales.";return}
   currentTrackedPhone=phone;
   box.textContent="Buscando pedidos asociados al teléfono…";
-  const {data,error}=await supabase.rpc("get_global_order_statuses_by_phone",{p_phone:phone,p_business_id:publicBusinessContext.businessId});
-  if(error)throw error;
+  const data=await callPublicOrderGateway("track_phone",phone);
   renderCustomerOrders(data||[]);
  }catch(err){
   console.error("No se pudieron consultar los pedidos:",err);
