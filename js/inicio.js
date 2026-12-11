@@ -46,6 +46,81 @@ const HOME_DEFAULTS = {
   cards: {}
 };
 
+const PAGE_TEMPLATE_DEFAULTS = {
+  restaurant: {
+    header_tagline: "COCINA · SABOR · MOMENTOS",
+    hero_eyebrow: "HECHO PARA DISFRUTAR",
+    hero_title: "Sabores que reúnen a todos.",
+    hero_description: "Descubre nuestro menú, encuentra tus favoritos y prepara tu próximo pedido.",
+    hero_cta: "Explorar menú",
+    hero_note: "FRESCO · DELICIOSO · HECHO CON CARIÑO",
+    hero_stamp_text: "Sabor que\nse comparte.",
+    hero_caption: "UNA MESA PARA TODOS",
+    collections_eyebrow: "NUESTRO MENÚ",
+    collections_title: "¿Qué se te antoja hoy?",
+    collections_aside: "Tu próximo favorito está aquí",
+    new_eyebrow: "RECIÉN SALIDO",
+    new_title: "Favoritos de la casa",
+    new_aside: "Una razón más para volver",
+    closing_text: "La buena comida siempre sabe mejor compartida.",
+    footer_description: "Preparamos cada pedido con atención y buenos ingredientes."
+  },
+  hardware: {
+    header_tagline: "HERRAMIENTAS · CONSTRUCCIÓN · SOLUCIONES",
+    hero_eyebrow: "EQUIPA TUS PROYECTOS",
+    hero_title: "Todo lo que necesitas para construir.",
+    hero_description: "Herramientas, materiales y soluciones confiables para cada trabajo, desde la reparación más sencilla hasta el proyecto más grande.",
+    hero_cta: "Ver productos",
+    hero_note: "CALIDAD · RESISTENCIA · CONFIANZA",
+    hero_stamp_text: "Listos para\ntu próximo proyecto.",
+    hero_caption: "SOLUCIONES PARA TRABAJAR MEJOR",
+    collections_eyebrow: "NUESTROS DEPARTAMENTOS",
+    collections_title: "Encuentra lo que buscas.",
+    collections_aside: "Todo para tu taller y construcción",
+    new_eyebrow: "PRODUCTOS DESTACADOS",
+    new_title: "Lo que necesitas para avanzar",
+    new_aside: "Disponibilidad y precios actualizados",
+    closing_text: "Los buenos proyectos comienzan con las herramientas correctas.",
+    footer_description: "Suministros, herramientas y materiales para profesionales y hogares."
+  },
+  fashion: {
+    header_tagline: "ESTILO · BELLEZA · PERSONALIDAD",
+    hero_eyebrow: "DESCUBRE TU ESTILO",
+    hero_title: "Piezas que hablan de ti.",
+    hero_description: "Encuentra prendas, accesorios y detalles que expresan tu personalidad en cada ocasión.",
+    hero_cta: "Explorar colección",
+    hero_note: "NUEVAS FORMAS DE EXPRESARTE",
+    hero_stamp_text: "Tu estilo,\ntu esencia.",
+    hero_caption: "VISTE TU PROPIA HISTORIA",
+    collections_eyebrow: "COLECCIONES",
+    collections_title: "Encuentra tu próximo favorito.",
+    collections_aside: "Selecciones pensadas para ti",
+    new_eyebrow: "LO NUEVO",
+    new_title: "Recién llegados",
+    new_aside: "Descubre las últimas piezas",
+    closing_text: "Tu estilo no sigue reglas. Cuenta tu historia.",
+    footer_description: "Moda, accesorios y belleza para expresar tu estilo."
+  },
+  home: {
+    header_tagline: "HOGAR · DISEÑO · BIENESTAR",
+    hero_eyebrow: "HAZ ESPACIO PARA LO QUE TE INSPIRA",
+    hero_title: "Un hogar que se siente como tú.",
+    hero_description: "Descubre muebles, decoración e ideas para crear espacios cómodos, cálidos y llenos de personalidad.",
+    hero_cta: "Explorar ambientes",
+    hero_note: "DETALLES QUE TRANSFORMAN ESPACIOS",
+    hero_stamp_text: "Vive bonito.\nVive a tu manera.",
+    hero_caption: "INSPIRACIÓN PARA CADA RINCÓN",
+    collections_eyebrow: "ESPACIOS Y COLECCIONES",
+    collections_title: "Dale vida a cada espacio.",
+    collections_aside: "Ideas para sentirte en casa",
+    new_eyebrow: "PIEZAS DESTACADAS",
+    new_title: "Detalles que hacen la diferencia",
+    new_aside: "Inspírate y combina",
+    closing_text: "Los mejores espacios cuentan historias. Que la tuya empiece en casa.",
+    footer_description: "Muebles, decoración y complementos para vivir cada espacio."
+  }
+};
+
 async function loadHomepageSettings() {
   const { data, error } = await supabase.from("homepage_settings")
     .select("settings").eq("business_id", publicBusinessContext.businessId).maybeSingle();
@@ -72,6 +147,10 @@ async function loadHomepageSettings() {
 
 function applyHomepageSettings() {
   const config = { ...HOME_DEFAULTS, ...(homepageSettings || {}) };
+  const requestedPageTemplate = String(config.page_template || "fashion").toLowerCase();
+  const pageTemplate = Object.hasOwn(PAGE_TEMPLATE_DEFAULTS, requestedPageTemplate) ? requestedPageTemplate : "fashion";
+  document.body.dataset.pageTemplate = pageTemplate;
+  document.documentElement.dataset.pageTemplate = pageTemplate;
   const palette = HOME_PALETTES[config.palette_id] || GENERIC_HOME_PALETTE;
   document.documentElement.dataset.homePalette = config.palette_id || "omnira_default";
   Object.entries(palette).forEach(([key,value]) => document.documentElement.style.setProperty('--home-palette-'+key,value));
@@ -116,6 +195,7 @@ function applyHomepageSettings() {
     closing_brand: publicBusinessContext?.businessName || "Tienda",
     footer_description: "Descubre productos y novedades de nuestras tiendas."
   };
+  Object.assign(defaultTexts, PAGE_TEMPLATE_DEFAULTS[pageTemplate]);
   const texts = Object.fromEntries(Object.entries(defaultTexts).map(([key,value]) => [key, config.texts?.[key] || value]));
   const sections = { ...HOME_DEFAULTS.sections, ...(config.sections || {}) };
   const visibleIds = new Set(Array.isArray(config.visible_store_ids) ? config.visible_store_ids : HOME_DEFAULTS.visible_store_ids);
@@ -205,6 +285,12 @@ function applyHomepageSettings() {
   setText("#closing-text", texts.closing_text);
   setText("#closing-brand", texts.closing_brand);
   setText("#footer-description", texts.footer_description);
+  const stampText = document.querySelector("[data-home-element='hero_stamp_text']");
+  if (stampText) stampText.textContent = texts.hero_stamp_text || "";
+  const stampSymbol = document.querySelector("[data-home-element='hero_stamp_symbol']");
+  if (stampSymbol) stampSymbol.textContent = config.hero_stamp_symbol || "✦";
+  const heroCaption = document.querySelector("[data-home-element='hero_caption']");
+  if (heroCaption) heroCaption.textContent = texts.hero_caption || "";
   setText("#footerCopyrightText", texts.footer_copyright_text);
   const footerBrand = document.querySelector(".footer-brand");
   if (footerBrand) {
