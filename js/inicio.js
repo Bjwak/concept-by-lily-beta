@@ -48,6 +48,7 @@ const HOME_DEFAULTS = {
 };
 
 const PAGE_TEMPLATE_DEFAULTS = {
+  original: {},
   restaurant: {
     header_tagline: "COCINA · SABOR · MOMENTOS",
     hero_eyebrow: "HECHO PARA DISFRUTAR",
