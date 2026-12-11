@@ -15,6 +15,13 @@
 @media(max-width:760px){.wrap{width:calc(100% - 28px)}.restaurant .topnav,.hardware .headmain,.home .header{height:auto;flex-wrap:wrap;padding:16px 0}.restaurant .navlinks,.hardware .departments,.fashion .navlinks,.home .navlinks{gap:12px;overflow:auto}.restaurant .hero,.hardware .promo,.fashion .editorial,.home .hero{grid-template-columns:1fr}.restaurant .hero-photo{min-height:250px;order:-1}.restaurant .dish-grid,.hardware .product-grid{grid-template-columns:repeat(2,1fr)}.hardware .shop-layout{grid-template-columns:1fr}.hardware .sidecats{display:none}.fashion .editorial-photo{height:390px}.fashion .editorial-copy{padding:10px 0}.fashion .looks{grid-template-columns:1fr 1fr}.fashion .look:first-child{grid-column:1/-1}.home .hero-photo{height:320px}.home .rooms{grid-template-columns:repeat(2,1fr)}}
 body.embed-mode .demo-ribbon{display:none!important}
 body.embed-mode{overflow-x:hidden}
+
+/* Identidad del negocio y productos reales: conserva las cajas y posiciones de la muestra. */
+.restaurant .brand .business-logo{display:block;max-width:190px;max-height:44px;width:auto;height:auto;object-fit:contain}
+.restaurant .dish .dish-image{width:100%;height:220px;object-fit:cover;display:block;background:#eee5da}
+.restaurant .dish .dish-image-placeholder{height:220px;display:grid;place-items:center;background:linear-gradient(135deg,#eee3d6,#d8c1aa);color:#80634e;font:28px 'DM Serif Display',serif}
+.restaurant .dish-grid .dish-empty{grid-column:1/-1;padding:36px 20px;text-align:center;color:#81766d;background:#fff;font-size:13px}
+
 </style>
 </head>
 <body><div class="demo-ribbon"><span><b>OMNIRA · DEMOSTRACIÓN</b> · Diseño de ejemplo, no modifica tu negocio</span><span id="typeLabel">Plantilla</span></div><main id="sample" class="site"></main>
@@ -27,4 +34,99 @@ fashion:{label:'Moda',html:`<header class="wrap masthead"><div class="brand">ATE
 home:{label:'Hogar',html:`<header class="wrap header"><div class="brand">Casa & Forma</div><nav class="navlinks"><a>Ambientes</a><a>Muebles</a><a>Decoración</a><a>Inspiración</a></nav><b>⌕ &nbsp; CARRITO</b></header><section class="wrap hero"><div class="hero-copy"><span class="eyebrow">DISEÑO PARA VIVIR MEJOR</span><h1>Espacios que cuentan tu historia.</h1><p>Encuentra piezas que combinan comodidad, materiales naturales y diseño atemporal. Inspírate y transforma cada rincón de tu hogar.</p><a class="btn">Explorar ambientes</a></div><div class="hero-photo"></div></section><section class="wrap"><div class="room-title"><div><span class="eyebrow">ENCUENTRA TU ESTILO</span><h2>Ideas para cada espacio</h2></div><a class="eyebrow">TODOS LOS AMBIENTES ↗</a></div><div class="rooms"><a class="room">Sala</a><a class="room">Comedor</a><a class="room">Dormitorio</a><a class="room">Decoración</a></div></section>`}
 };
 const chosen=data[type]||data.restaurant;document.getElementById('typeLabel').textContent=chosen.label;document.getElementById('sample').className='site '+(data[type]?type:'restaurant');document.getElementById('sample').innerHTML=chosen.html;
+
+async function connectBusinessContent(){
+  const params=new URLSearchParams(location.search);
+  const projectUrl='https://lljlmyshxijzuzyzafxa.supabase.co';
+  const publishableKey='sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK';
+  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const client=createClient(projectUrl,publishableKey);
+  let businessId=params.get('business_id')||'';
+  let businessName=params.get('business_name')||'';
+  if(!businessId){
+    const slug=params.get('negocio');
+    if(!slug)return;
+    const {data:resolved,error:resolveError}=await client.rpc('resolve_public_business',{p_slug:slug,p_host:location.hostname});
+    if(resolveError)throw resolveError;
+    const row=Array.isArray(resolved)?resolved[0]:resolved;
+    businessId=row?.business_id||'';
+    businessName=row?.business_name||businessName;
+  }
+  if(!businessId)return;
+  const [businessResult,homepageResult,storesResult]=await Promise.all([
+    client.from('businesses').select('name,logo_url').eq('id',businessId).maybeSingle(),
+    client.from('homepage_settings').select('settings').eq('business_id',businessId).maybeSingle(),
+    client.from('stores').select('id').eq('business_id',businessId).eq('is_active',true).eq('catalog_enabled',true)
+  ]);
+  if(homepageResult.error)throw homepageResult.error;
+  if(storesResult.error)throw storesResult.error;
+  const business=businessResult.data||{};
+  const settings=homepageResult.data?.settings||{};
+  businessName=business.name||businessName||settings.brand_name||'Mi negocio';
+
+  const profile=settings.design_profiles?.[type]||{};
+  const originalProfile=settings.design_profiles?.original||{};
+  const logoPath=profile.logo_image_path||settings.logo_image_path||originalProfile.logo_image_path||'';
+  const logoUrl=toPublicAssetUrl(logoPath,client)||business.logo_url||'';
+  const brand=document.querySelector('.restaurant .topnav .brand');
+  if(brand){
+    if(logoUrl){
+      const img=document.createElement('img');
+      img.className='business-logo';
+      img.src=logoUrl;
+      img.alt='Logo de '+businessName;
+      brand.replaceChildren(img);
+    }else{
+      brand.textContent=businessName;
+    }
+  }
+  const storeIds=(storesResult.data||[]).map(store=>store.id);
+  const grid=document.querySelector('.restaurant .dish-grid');
+  if(!grid)return;
+  if(!storeIds.length){
+    grid.innerHTML='<div class="dish-empty">Todavía no hay productos publicados para mostrar.</div>';
+    return;
+  }
+  const {data:products,error:productsError}=await client.from('products')
+    .select('id,name,description,price,currency,store_id,created_at')
+    .in('store_id',storeIds).eq('is_active',true).eq('is_archived',false)
+    .order('created_at',{ascending:false}).limit(3);
+  if(productsError)throw productsError;
+  const rows=products||[];
+  if(!rows.length){
+    grid.innerHTML='<div class="dish-empty">Los productos publicados aparecerán aquí.</div>';
+    return;
+  }
+  const ids=rows.map(product=>product.id);
+  const {data:images,error:imagesError}=await client.from('product_images')
+    .select('product_id,image_path,is_primary,sort_order')
+    .in('product_id',ids).eq('is_active',true)
+    .order('is_primary',{ascending:false}).order('sort_order',{ascending:true});
+  if(imagesError)throw imagesError;
+  const imageByProduct=new Map();
+  for(const image of images||[])if(!imageByProduct.has(image.product_id))imageByProduct.set(image.product_id,image.image_path);
+  grid.innerHTML=rows.map(product=>{
+    const imagePath=imageByProduct.get(product.id)||'';
+    const imageUrl=toPublicAssetUrl(imagePath,client);
+    const imageMarkup=imageUrl
+      ?'<img class="dish-image" loading="lazy" src="'+escapeSampleHtml(imageUrl)+'" alt="'+escapeSampleHtml(product.name)+'">'
+      :'<div class="dish-image-placeholder" aria-hidden="true">✦</div>';
+    const description=String(product.description||'').trim();
+    let price='';
+    try{price=new Intl.NumberFormat('es-NI',{style:'currency',currency:product.currency||'NIO'}).format(Number(product.price||0));}
+    catch{price='C$ '+Number(product.price||0).toFixed(2);}
+    return '<article class="dish">'+imageMarkup+'<h3>'+escapeSampleHtml(product.name)+'</h3>'+(description?'<p>'+escapeSampleHtml(description)+'</p>':'')+'<strong>'+escapeSampleHtml(price)+'</strong></article>';
+  }).join('');
+}
+function toPublicAssetUrl(path,client){
+  const value=String(path||'').trim();
+  if(!value)return '';
+  if(/^https?:\/\//i.test(value))return value;
+  return client.storage.from('product-images').getPublicUrl(value).data?.publicUrl||'';
+}
+function escapeSampleHtml(value){
+  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+connectBusinessContent().catch(error=>console.warn('No se pudo cargar la identidad o los productos de la plantilla:',error));
+
 </script></body></html>
