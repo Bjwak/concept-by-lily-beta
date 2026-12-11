@@ -1,6 +1,7 @@
 /* Omnira public page templates. Shared content + template-specific visual systems. */
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
 
+body[data-page-template] .visual-stamp strong { white-space:pre-line; }
 body[data-page-template] { --template-accent: var(--rose); --template-ink: var(--ink); --template-paper: var(--paper); --template-line: var(--line); }
 body[data-page-template="fashion"] { --template-accent:#a96576; --template-ink:#40343a; --template-paper:#fffaf9; --template-line:#eadde1; }
 body[data-page-template="fashion"] .site-header { background:rgba(247,233,237,.96); }
