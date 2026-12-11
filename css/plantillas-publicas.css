@@ -567,3 +567,15 @@ body[data-page-template="restaurant"] .site-header > .main-nav a:last-child:hove
     position:static!important; transform:none!important; margin-left:auto!important; padding-left:12px!important;
   }
 }
+
+
+/* Public preset templates reuse the exact same sample page as Admin preview. */
+body.public-template-sample-mode{
+  display:block!important; width:100%!important; min-height:100vh!important;
+  margin:0!important; padding:0!important; overflow:hidden!important;
+  background:transparent!important;
+}
+body.public-template-sample-mode #publicTemplateSampleFrame{
+  display:block!important; width:100%!important; height:100vh!important;
+  min-height:100vh!important; border:0!important; margin:0!important;
+}
