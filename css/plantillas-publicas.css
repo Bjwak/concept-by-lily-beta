@@ -519,3 +519,6 @@ body[data-page-template="restaurant"] .site-footer .social-links a:hover{backgro
  body[data-page-template="restaurant"] .restaurant-menu .dish-heading{display:block}
  body[data-page-template="restaurant"] .restaurant-menu .section-aside{text-align:left;margin-top:8px}
 }
+
+body[data-page-template="restaurant"] .site-header .main-nav{flex:1}
+body[data-page-template="restaurant"] .template-restaurant-hero .template-hero-note{display:none}
