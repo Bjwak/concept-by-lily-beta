@@ -173,7 +173,7 @@ function renderStaticPublicTemplate(template) {
   };
   main.innerHTML = layouts[template];
   const nav = document.querySelector(".site-header .main-nav");
-  if (nav) nav.innerHTML = '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#contacto">' + copy.nav[2] + '</a><a class="restaurant-reserve-link" href="#colecciones">' + copy.nav[3] + '</a>';
+  if (nav) nav.innerHTML = '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#footer-description">' + copy.nav[2] + '</a><a class="restaurant-reserve-link" href="#colecciones">' + copy.nav[3] + '</a>';
 }
 
 function applyHomepageSettings() {
