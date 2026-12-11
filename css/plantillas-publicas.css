@@ -622,3 +622,81 @@ body.public-template-sample-mode #publicTemplateSampleFrame{
     font-weight:800!important;
   }
 }
+
+/* Restaurant public header: match the admin template preview (brand left, navigation centered, reservation right). */
+body[data-page-template="restaurant"] .site-header {
+  position:relative!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:min(1320px,calc(100% - 56px))!important;
+  min-height:76px!important;
+  margin:0 auto!important;
+  padding:16px 0!important;
+  background:#fbf5ed!important;
+  border:0!important;
+  border-bottom:1px solid #e8d9c9!important;
+  color:#30231e!important;
+  text-align:left!important;
+}
+body[data-page-template="restaurant"] .site-header[data-logo-position] .brand,
+body[data-page-template="restaurant"] .site-header .brand {
+  position:relative!important;
+  inset:auto!important;
+  left:auto!important;
+  top:auto!important;
+  transform:none!important;
+  order:0!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+  z-index:4!important;
+  flex:0 0 auto!important;
+  max-width:30%!important;
+}
+body[data-page-template="restaurant"] .site-header .brand-name { color:#30231e!important; }
+body[data-page-template="restaurant"] .site-header .brand-mark { color:#a66c4e!important; }
+body[data-page-template="restaurant"] .site-header .brand-logo-image { max-width:190px; max-height:48px; object-fit:contain; }
+body[data-page-template="restaurant"] .site-header .brand-tagline { display:none!important; }
+body[data-page-template="restaurant"] .site-header .main-nav {
+  position:absolute!important;
+  inset:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:clamp(14px,2.2vw,30px)!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  transform:none!important;
+  z-index:3!important;
+  pointer-events:none;
+}
+body[data-page-template="restaurant"] .site-header .main-nav a {
+  position:relative!important;
+  left:auto!important;
+  right:auto!important;
+  margin:0!important;
+  padding:8px 0!important;
+  background:transparent!important;
+  color:#30231e!important;
+  font:700 10px 'Manrope',sans-serif!important;
+  letter-spacing:.12em!important;
+  text-transform:uppercase!important;
+  white-space:nowrap!important;
+  pointer-events:auto;
+}
+body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve-link {
+  position:absolute!important;
+  right:0!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  color:#30231e!important;
+}
+@media(max-width:760px) {
+  body[data-page-template="restaurant"] .site-header { width:calc(100% - 30px)!important; min-height:0!important; padding:14px 0!important; flex-wrap:wrap!important; gap:12px!important; }
+  body[data-page-template="restaurant"] .site-header .brand { max-width:100%!important; }
+  body[data-page-template="restaurant"] .site-header .main-nav { position:relative!important; inset:auto!important; order:2!important; width:100%!important; flex-wrap:wrap!important; gap:12px 18px!important; }
+  body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve-link { position:static!important; transform:none!important; }
+}
