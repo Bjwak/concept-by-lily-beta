@@ -192,7 +192,10 @@ function applyHomepageSettings() {
     const currentFrame = document.getElementById("publicTemplateSampleFrame");
     if (currentFrame?.dataset.template === pageTemplate) return;
     document.body.className = "public-template-sample-mode";
-    document.body.innerHTML = '<iframe id="publicTemplateSampleFrame" title="Plantilla de muestra" data-template="' + pageTemplate + '" src="/plantillas/muestras/index.html?tipo=' + encodeURIComponent(pageTemplate) + '&embed=1"></iframe>';
+    const sampleParams = new URLSearchParams({ tipo: pageTemplate, embed: "1" });
+    const businessSlug = new URLSearchParams(window.location.search).get("negocio");
+    if (businessSlug) sampleParams.set("negocio", businessSlug);
+    document.body.innerHTML = '<iframe id="publicTemplateSampleFrame" title="Plantilla de muestra" data-template="' + pageTemplate + '" src="/plantillas/muestras/index.html?' + sampleParams.toString() + '"></iframe>';
     return;
   }
   if (presetTemplate) {
