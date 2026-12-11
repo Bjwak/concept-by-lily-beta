@@ -166,14 +166,14 @@ function renderStaticPublicTemplate(template) {
   const arrivals = '<section class="new-arrivals ' + template + '-arrivals" id="novedades" aria-labelledby="new-title" data-home-section="new_arrivals"><div class="section-heading"><div><p class="eyebrow" id="new-eyebrow">' + copy.newEyebrow + '</p><h2 id="new-title">' + copy.newTitle + '</h2></div><p class="section-aside" id="new-aside">' + copy.newAside + '</p></div><p id="newProductsMessage" class="new-products-message" role="status">Estamos buscando las últimas novedades…</p><div id="newProducts" class="new-products-grid" aria-live="polite"></div></section>';
   const closing = '<section class="closing ' + template + '-closing" id="contacto" data-home-section="closing"><span class="closing-symbol" aria-hidden="true">✦</span><p id="closing-text">' + copy.closing + '</p><span class="closing-brand" id="closing-brand"></span></section>';
   const layouts = {
-    restaurant: '<section class="template-restaurant-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo restaurant-photo" role="img" aria-label="Interior de restaurante"></div></section><div class="restaurant-feature-strip"><span>HECHO PARA COMPARTIR</span><span>UNA EXPERIENCIA EN CADA VISITA</span><span>DESCUBRE ALGO NUEVO</span></div>' + collections + arrivals + closing,
+    restaurant: '<section class="template-restaurant-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo restaurant-photo" role="img" aria-label="Interior de restaurante"></div></section><section class="restaurant-menu" id="colecciones" aria-labelledby="collections-title" data-home-section="collections"><div class="dish-heading"><div><p class="eyebrow" id="collections-eyebrow">DE NUESTRA COCINA</p><h2 id="collections-title">Favoritos de la casa</h2></div><p class="section-aside" id="collectionsAside">Una selección preparada para compartir.</p></div><p id="newProductsMessage" class="restaurant-menu-message" role="status">Estamos preparando el menú…</p><div id="newProducts" class="restaurant-dish-grid" aria-live="polite"></div></section>',
     hardware: '<section class="template-hardware-hero" data-home-section="hero"><div class="template-hero-copy hardware-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' ↗</a><span class="template-hero-note" id="hero-note">' + copy.heroNote + '</span></div><div class="template-hero-photo hardware-photo" role="img" aria-label="Herramientas y materiales"></div></section>' + collections + arrivals + closing,
     fashion: '<section class="template-fashion-hero" data-home-section="hero"><div class="template-hero-photo fashion-photo" role="img" aria-label="Colección de moda"></div>' + heroCopy + '</section><div class="fashion-side-note">COLECCIONES SELECCIONADAS · ESTILO PERSONAL</div>' + collections + arrivals + closing,
     home: '<div class="home-welcome-band"><span>BIENVENIDO A TU ESPACIO</span><span>INSPIRACIÓN PARA CADA DÍA</span></div><section class="template-home-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo home-photo" role="img" aria-label="Ambiente de hogar"></div></section>' + collections + arrivals + closing
   };
   main.innerHTML = layouts[template];
   const nav = document.querySelector(".site-header .main-nav");
-  if (nav) nav.innerHTML = '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#novedades">' + copy.nav[1] + '</a><a href="#contacto">' + copy.nav[2] + '</a><a href="catalogo/index.html#orderTracking">' + copy.nav[3] + '</a>';
+  if (nav) nav.innerHTML = '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#contacto">' + copy.nav[2] + '</a><a class="restaurant-reserve-link" href="#colecciones">' + copy.nav[3] + '</a>';
 }
 
 function applyHomepageSettings() {
@@ -585,7 +585,7 @@ async function loadNewArrivals() {
     }
     const { data: products, error } = await supabase
       .from("products")
-      .select("id, store_id, category_id, name, price, currency, created_at, is_archived")
+      .select("id, store_id, category_id, name, description, price, currency, created_at, is_archived")
       .in("store_id", [...visibleHomepageIds])
       .eq("is_active", true)
       .eq("is_archived", false)
@@ -625,6 +625,12 @@ async function loadNewArrivals() {
         ? `<img src="${escapeHtml(imageUrl(image.image_path))}" alt="${escapeHtml(product.name)}" loading="lazy">`
         : `<div class="new-product-placeholder">${escapeHtml(publicBusinessContext?.businessName || "Tienda")}</div>`;
 
+      if (document.body.dataset.pageTemplate === "restaurant") {
+        const dishImage = image?.image_path
+          ? `<img src="${escapeHtml(imageUrl(image.image_path))}" alt="${escapeHtml(product.name)}" loading="lazy">`
+          : `<div class="restaurant-dish-placeholder">${escapeHtml(categoryMap.get(product.category_id) || "Especialidad")}</div>`;
+        return `<article class="restaurant-dish"><a href="${href}"><div class="restaurant-dish-media">${dishImage}</div><h3>${escapeHtml(product.name)}</h3><p>${escapeHtml(product.description || categoryMap.get(product.category_id) || "Preparado para disfrutar.")}</p><strong>${money(product.price, product.currency)}</strong></a></article>`;
+      }
       return `<article class="new-product-card">
         <a class="new-product-link" href="${href}">
           <div class="new-product-image">${picture}<span class="new-product-tag">${available ? "NUEVO" : "AGOTADO"}</span></div>
@@ -642,7 +648,7 @@ async function loadNewArrivals() {
       return;
     }
 
-    container.innerHTML = cards.slice(0, 4).join("");
+    container.innerHTML = cards.slice(0, document.body.dataset.pageTemplate === "restaurant" ? 3 : 4).join("");
     message.textContent = String(homepageSettings?.texts?.new_products_message || "Una selección de las últimas incorporaciones a nuestras colecciones.");
   } catch (error) {
     console.error("No se pudieron cargar las novedades:", error);
