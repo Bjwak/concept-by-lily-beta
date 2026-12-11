@@ -130,7 +130,8 @@ async function loadHomepageSettings() {
   } else {
     homepageSettings = data?.settings || null;
   }
-  if (homepageSettings?.homepage_enabled === false) {
+  const isTemplatePreview = new URLSearchParams(window.location.search).get("modo_vista_previa") === "1";
+  if (homepageSettings?.homepage_enabled === false && !isTemplatePreview) {
     const { data: directStores, error: storeError } = await supabase.from("stores")
       .select("slug").eq("business_id", publicBusinessContext.businessId).eq("is_active", true).eq("catalog_enabled", true).order("homepage_order");
     if (!storeError) {
