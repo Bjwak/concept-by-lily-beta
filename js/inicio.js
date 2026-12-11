@@ -131,7 +131,7 @@ async function loadHomepageSettings() {
   ]);
   const { data, error } = homepageResult;
   if (businessIdentityResult.error) console.warn("No se pudo cargar el logo del negocio:", businessIdentityResult.error.message);
-  publicBusinessContext.logoUrl = businessIdentityResult.data?.logo_url || "";
+  publicBusinessContext.logoUrl = businessIdentityResult.data?.logo_url || publicBusinessContext?.logoUrl || "";
   if (error) {
     console.warn("No se pudo cargar la configuración de la portada:", error.message);
     homepageSettings = null;
