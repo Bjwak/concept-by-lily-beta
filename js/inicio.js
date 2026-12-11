@@ -125,8 +125,13 @@ const PAGE_TEMPLATE_DEFAULTS = {
 };
 
 async function loadHomepageSettings() {
-  const { data, error } = await supabase.from("homepage_settings")
-    .select("settings").eq("business_id", publicBusinessContext.businessId).maybeSingle();
+  const [homepageResult, businessIdentityResult] = await Promise.all([
+    supabase.from("homepage_settings").select("settings").eq("business_id", publicBusinessContext.businessId).maybeSingle(),
+    supabase.from("businesses").select("logo_url").eq("id", publicBusinessContext.businessId).maybeSingle()
+  ]);
+  const { data, error } = homepageResult;
+  if (businessIdentityResult.error) console.warn("No se pudo cargar el logo del negocio:", businessIdentityResult.error.message);
+  publicBusinessContext.logoUrl = businessIdentityResult.data?.logo_url || "";
   if (error) {
     console.warn("No se pudo cargar la configuración de la portada:", error.message);
     homepageSettings = null;
@@ -146,7 +151,6 @@ async function loadHomepageSettings() {
     }
   }
   applyHomepageSettings();
-  document.body.classList.remove("homepage-config-loading");
 }
 
 const PUBLIC_TEMPLATE_COPY = {
@@ -185,22 +189,13 @@ function applyHomepageSettings() {
   const requestedPageTemplate = String(config.page_template || "fashion").toLowerCase();
   const pageTemplate = Object.hasOwn(PAGE_TEMPLATE_DEFAULTS, requestedPageTemplate) ? requestedPageTemplate : "fashion";
   const presetTemplate = pageTemplate !== "original";
-  if (presetTemplate) {
-    // Las plantillas predefinidas usan la misma página de muestra en el catálogo
-    // público y en la vista previa del administrador. No heredan identidad,
-    // textos, imágenes ni ajustes de la plantilla original del negocio.
-    const currentFrame = document.getElementById("publicTemplateSampleFrame");
-    if (currentFrame?.dataset.template === pageTemplate) return;
-    document.body.className = "public-template-sample-mode";
-    const sampleParams = new URLSearchParams({ tipo: pageTemplate, embed: "1" });
-    const businessSlug = new URLSearchParams(window.location.search).get("negocio");
-    if (businessSlug) sampleParams.set("negocio", businessSlug);
-    document.body.innerHTML = '<iframe id="publicTemplateSampleFrame" title="Plantilla de muestra" data-template="' + pageTemplate + '" src="/plantillas/muestras/index.html?' + sampleParams.toString() + '"></iframe>';
-    return;
+  const savedDesignProfile = homepageSettings?.design_profiles?.[pageTemplate];
+  if (presetTemplate && savedDesignProfile && typeof savedDesignProfile === "object") {
+    config = { ...config, ...savedDesignProfile };
   }
   if (presetTemplate) {
     const fixedPalette = { restaurant: "cocoa_blush", hardware: "sage_cream", fashion: "lily_signature", home: "sage_cream" }[pageTemplate];
-    config = { ...config, palette_id: fixedPalette, section_background_mode: "palette", section_background_hero: "", section_background_content: "", visible_store_ids: storeRows.filter(store => store.is_active && store.catalog_enabled !== false).map(store => store.id), sections: { hero: true, collections: true, new_arrivals: true, closing: true, footer: true }, section_order: ["hero", "collections", "new_arrivals", "closing"], texts: {}, cards: {}, template: "grid", layout: {}, hero_image_path: "", section_background_video_path: "", background_image_path: "", background_video_path: "", background_media_type: "image", footer_color_mode: "palette", footer_brand_color: "", footer_text_color: "", footer_link_color: "", footer_copyright_color: "", brand_color_mode: "uniform", brand_color_one: "#ffffff", brand_color_two: "#ffffff", brand_word_colors: [], brand_symbol_color: "#ffffff" };
+    config = { ...config, palette_id: fixedPalette, section_background_mode: "palette", section_background_hero: "", section_background_content: "", template: "grid", layout: {}, hero_image_path: "", section_background_video_path: "", background_image_path: "", background_video_path: "", background_media_type: "image", footer_color_mode: "palette", footer_brand_color: "", footer_text_color: "", footer_link_color: "", footer_copyright_color: "", brand_color_mode: "uniform", brand_color_one: "#ffffff", brand_color_two: "#ffffff", brand_word_colors: [], brand_symbol_color: "#ffffff" };
   }
   document.body.dataset.pageTemplate = pageTemplate;
   document.documentElement.dataset.pageTemplate = pageTemplate;
@@ -258,7 +253,9 @@ function applyHomepageSettings() {
     closing_text: PUBLIC_TEMPLATE_COPY[pageTemplate].closing, closing_brand: publicBusinessContext?.businessName || "Tienda",
     footer_description: defaultTexts.footer_description
   } : null;
-  const texts = presetTemplate ? presetTexts : Object.fromEntries(Object.entries(defaultTexts).map(([key,value]) => [key, config.texts?.[key] || value]));
+  const texts = presetTemplate
+    ? Object.fromEntries(Object.entries(presetTexts).map(([key,value]) => [key, config.texts?.[key] || value]))
+    : Object.fromEntries(Object.entries(defaultTexts).map(([key,value]) => [key, config.texts?.[key] || value]));
   const sections = { ...HOME_DEFAULTS.sections, ...(config.sections || {}) };
   const visibleIds = new Set(Array.isArray(config.visible_store_ids) ? config.visible_store_ids : HOME_DEFAULTS.visible_store_ids);
   configuredHomepageStoreIds = visibleIds;
@@ -305,7 +302,7 @@ function applyHomepageSettings() {
   const markColor = /^#[0-9a-f]{6}$/i.test(config.brand_symbol_color || "") ? config.brand_symbol_color : palette.accent;
   if (brandMark) { brandMark.textContent = config.brand_symbol ?? "✦"; brandMark.style.color = markColor; }
   const logoPath = config.logo_image_path || "";
-  const logoUrl = logoPath ? imageUrl(logoPath) : "";
+  const logoUrl = (logoPath ? imageUrl(logoPath) : "") || publicBusinessContext?.logoUrl || "";
   const logoPosition = ["left", "center", "right"].includes(config.logo_position) ? config.logo_position : "center";
   const logoSize = ["small", "medium", "large"].includes(config.logo_size) ? config.logo_size : "medium";
   if (siteHeader) { siteHeader.dataset.logoPosition = logoPosition; siteHeader.dataset.logoSize = logoSize; siteHeader.dataset.logoShowTagline = config.logo_show_tagline === false ? "false" : "true"; }
@@ -313,7 +310,7 @@ function applyHomepageSettings() {
     if (logoUrl) { brandLogo.src = logoUrl; brandLogo.hidden = false; }
     else { brandLogo.removeAttribute("src"); brandLogo.hidden = true; }
   }
-  const imageOnly = Boolean(logoUrl && config.logo_mode === "image_only");
+  const imageOnly = Boolean(logoUrl && (config.logo_mode === "image_only" || presetTemplate));
   if (brandMark) brandMark.hidden = imageOnly || !String(config.brand_symbol ?? "✦").trim();
   if (brandName) brandName.hidden = imageOnly;
   if (brand) brand.classList.toggle("has-custom-logo", Boolean(logoUrl));
@@ -680,9 +677,17 @@ resolvePublicBusiness(supabase).then(context => {
     withHomepageTimeout(loadHomepageSettings(), "la configuración de portada"),
     withHomepageTimeout(loadStoreVisibility(), "las tiendas")
   ]);
-}).then(() => {
+}).then(async () => {
   applyHomepageSettings();
-  return loadNewArrivals();
+  try {
+    await withHomepageTimeout(loadNewArrivals(), "los productos de portada");
+  } catch (error) {
+    console.error("No se pudieron cargar todos los productos de portada:", error);
+    const message = document.getElementById("newProductsMessage");
+    if (message) message.textContent = "No pudimos cargar los productos en este momento.";
+  } finally {
+    document.body.classList.remove("homepage-config-loading");
+  }
 }).catch(error => {
   console.error("No se pudo iniciar la portada:", error);
   document.body.classList.remove("homepage-config-loading");
