@@ -161,23 +161,20 @@ function renderStaticPublicTemplate(template) {
   const copy = PUBLIC_TEMPLATE_COPY[template];
   const main = document.querySelector("main");
   if (!main) return;
-  const heroCopy = '<div class="intro-copy-block"><p class="eyebrow" id="hero-eyebrow"><span aria-hidden="true"></span>' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p class="intro-copy" id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' <span aria-hidden="true">↗</span></a><div class="intro-note" id="hero-note"><span class="note-line" aria-hidden="true"></span>' + copy.heroNote + '</div></div>';
-  const visualClass = ({ restaurant: "restaurant-visual", fashion: "fashion-editorial-visual", home: "home-hero-visual" })[template] || "template-visual";
-  const visual = '<div class="intro-visual template-visual ' + visualClass + '"><div class="visual-frame visual-main"><span class="template-visual-mark">✦</span></div><div class="visual-stamp"><span>✦</span><strong>' + copy.heroNote + '</strong></div><span class="visual-caption">' + copy.heroNote + '</span></div>';
+  const heroCopy = '<div class="template-hero-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p class="intro-copy" id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' <span aria-hidden="true">↗</span></a><span class="template-hero-note" id="hero-note">' + copy.heroNote + '</span></div>';
   const collections = '<section class="collections ' + template + '-collections" id="colecciones" aria-labelledby="collections-title" data-home-section="collections"><div class="section-heading"><div><p class="eyebrow" id="collections-eyebrow">' + copy.collectionsEyebrow + '</p><h2 id="collections-title">' + copy.collectionsTitle + '</h2></div><p class="section-aside" id="collectionsAside">' + copy.collectionsAside + '</p></div><div class="collection-grid"></div></section>';
   const arrivals = '<section class="new-arrivals ' + template + '-arrivals" id="novedades" aria-labelledby="new-title" data-home-section="new_arrivals"><div class="section-heading"><div><p class="eyebrow" id="new-eyebrow">' + copy.newEyebrow + '</p><h2 id="new-title">' + copy.newTitle + '</h2></div><p class="section-aside" id="new-aside">' + copy.newAside + '</p></div><p id="newProductsMessage" class="new-products-message" role="status">Estamos buscando las últimas novedades…</p><div id="newProducts" class="new-products-grid" aria-live="polite"></div></section>';
   const closing = '<section class="closing ' + template + '-closing" id="contacto" data-home-section="closing"><span class="closing-symbol" aria-hidden="true">✦</span><p id="closing-text">' + copy.closing + '</p><span class="closing-brand" id="closing-brand"></span></section>';
   const layouts = {
-    restaurant: '<section class="intro restaurant-hero" aria-labelledby="intro-title" data-home-section="hero">' + heroCopy + visual + '</section><div class="restaurant-feature-strip"><span>HECHO PARA COMPARTIR</span><span>UNA EXPERIENCIA EN CADA VISITA</span><span>DESCUBRE ALGO NUEVO</span></div>' + collections + arrivals + closing,
-    hardware: '<section class="hardware-masthead" data-home-section="hero"><div class="hardware-masthead-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' ↗</a><span id="hero-note">' + copy.heroNote + '</span></div><div class="hardware-masthead-visual" aria-hidden="true"><span class="hardware-cross">＋</span><span class="hardware-square"></span><span class="hardware-caption">LISTO PARA TU PRÓXIMO PROYECTO</span></div></section>' + collections + arrivals + closing,
-    fashion: '<section class="intro fashion-editorial-hero" aria-labelledby="intro-title" data-home-section="hero">' + visual + heroCopy + '</section><div class="fashion-side-note">COLECCIONES SELECCIONADAS · ESTILO PERSONAL</div>' + collections + arrivals + closing,
-    home: '<div class="home-welcome-band"><span>BIENVENIDO A TU ESPACIO</span><span>INSPIRACIÓN PARA CADA DÍA</span></div><section class="intro home-hero" aria-labelledby="intro-title" data-home-section="hero">' + heroCopy + visual + '</section>' + collections + arrivals + closing
+    restaurant: '<section class="template-restaurant-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo restaurant-photo" role="img" aria-label="Interior de restaurante"></div></section><div class="restaurant-feature-strip"><span>HECHO PARA COMPARTIR</span><span>UNA EXPERIENCIA EN CADA VISITA</span><span>DESCUBRE ALGO NUEVO</span></div>' + collections + arrivals + closing,
+    hardware: '<section class="template-hardware-hero" data-home-section="hero"><div class="template-hero-copy hardware-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' ↗</a><span class="template-hero-note" id="hero-note">' + copy.heroNote + '</span></div><div class="template-hero-photo hardware-photo" role="img" aria-label="Herramientas y materiales"></div></section>' + collections + arrivals + closing,
+    fashion: '<section class="template-fashion-hero" data-home-section="hero"><div class="template-hero-photo fashion-photo" role="img" aria-label="Colección de moda"></div>' + heroCopy + '</section><div class="fashion-side-note">COLECCIONES SELECCIONADAS · ESTILO PERSONAL</div>' + collections + arrivals + closing,
+    home: '<div class="home-welcome-band"><span>BIENVENIDO A TU ESPACIO</span><span>INSPIRACIÓN PARA CADA DÍA</span></div><section class="template-home-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo home-photo" role="img" aria-label="Ambiente de hogar"></div></section>' + collections + arrivals + closing
   };
   main.innerHTML = layouts[template];
   const nav = document.querySelector(".site-header .main-nav");
   if (nav) nav.innerHTML = '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#novedades">' + copy.nav[1] + '</a><a href="#contacto">' + copy.nav[2] + '</a><a href="catalogo/index.html#orderTracking">' + copy.nav[3] + '</a>';
 }
-
 
 function applyHomepageSettings() {
   let config = { ...HOME_DEFAULTS, ...(homepageSettings || {}) };
@@ -191,10 +188,10 @@ function applyHomepageSettings() {
   if (presetTemplate) {
     const fixedPalette = { restaurant: "cocoa_blush", hardware: "sage_cream", fashion: "lily_signature", home: "sage_cream" }[pageTemplate];
     config = { ...config, palette_id: fixedPalette, section_background_mode: "palette", section_background_hero: "", section_background_content: "", visible_store_ids: storeRows.filter(store => store.is_active && store.catalog_enabled !== false).map(store => store.id), sections: { hero: true, collections: true, new_arrivals: true, closing: true, footer: true }, section_order: ["hero", "collections", "new_arrivals", "closing"], texts: {}, cards: {}, template: "grid", layout: {}, hero_image_path: "", section_background_video_path: "", background_image_path: "", background_video_path: "", background_media_type: "image", footer_color_mode: "palette", footer_brand_color: "", footer_text_color: "", footer_link_color: "", footer_copyright_color: "", brand_color_mode: "uniform", brand_color_one: "#ffffff", brand_color_two: "#ffffff", brand_word_colors: [], brand_symbol_color: "#ffffff" };
-    renderStaticPublicTemplate(pageTemplate);
   }
   document.body.dataset.pageTemplate = pageTemplate;
   document.documentElement.dataset.pageTemplate = pageTemplate;
+  if (presetTemplate) renderStaticPublicTemplate(pageTemplate);
   const palette = HOME_PALETTES[config.palette_id] || GENERIC_HOME_PALETTE;
   document.documentElement.dataset.homePalette = config.palette_id || "omnira_default";
   Object.entries(palette).forEach(([key,value]) => document.documentElement.style.setProperty('--home-palette-'+key,value));
@@ -264,12 +261,12 @@ function applyHomepageSettings() {
     section.hidden = sections[key] === false;
   });
   const main = document.querySelector("main");
-  if (main) {
+  if (main && !presetTemplate) {
     const mainSections = [...main.querySelectorAll("[data-home-section]")].filter(section =>
       ["hero", "collections", "new_arrivals", "closing"].includes(section.dataset.homeSection)
     );
     const sectionMap = new Map(mainSections.map(section => [section.dataset.homeSection, section]));
-    const order = presetTemplate ? ["hero", "collections", "new_arrivals", "closing"] : (Array.isArray(config.section_order) ? config.section_order : ["hero", "collections", "new_arrivals", "closing"]);
+    const order = Array.isArray(config.section_order) ? config.section_order : ["hero", "collections", "new_arrivals", "closing"];
     order.forEach(key => { if (sectionMap.has(key)) main.appendChild(sectionMap.get(key)); });
     mainSections.forEach(section => { if (!order.includes(section.dataset.homeSection)) main.appendChild(section); });
   }
