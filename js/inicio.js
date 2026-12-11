@@ -37,6 +37,7 @@ const GENERIC_HOME_PALETTE = {paper:'#fbf8f6',ink:'#34363b',muted:'#73777f',acce
 const HOME_DEFAULTS = {
   // La paleta original se conserva porque palette_id aún no está guardado en Producción.
   palette_id: "omnira_default",
+  page_template: "fashion",
   section_background_mode: "palette",
   section_background_hero: "#fffaf5",
   section_background_content: "#fffaf5",
