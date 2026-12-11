@@ -195,7 +195,7 @@ function applyHomepageSettings() {
   }
   if (presetTemplate) {
     const fixedPalette = { restaurant: "cocoa_blush", hardware: "sage_cream", fashion: "lily_signature", home: "sage_cream" }[pageTemplate];
-    config = { ...config, palette_id: fixedPalette, section_background_mode: "palette", section_background_hero: "", section_background_content: "", visible_store_ids: storeRows.filter(store => store.is_active && store.catalog_enabled !== false).map(store => store.id), sections: { hero: true, collections: true, new_arrivals: true, closing: true, footer: true }, section_order: ["hero", "collections", "new_arrivals", "closing"], texts: {}, cards: {}, template: "grid", layout: {}, hero_image_path: "", section_background_video_path: "", background_image_path: "", background_video_path: "", background_media_type: "image", footer_color_mode: "palette", footer_brand_color: "", footer_text_color: "", footer_link_color: "", footer_copyright_color: "", brand_color_mode: "uniform", brand_color_one: "#ffffff", brand_color_two: "#ffffff", brand_word_colors: [], brand_symbol_color: "#ffffff" };
+    config = { ...config, palette_id: fixedPalette, section_background_mode: "palette", section_background_hero: "", section_background_content: "", template: "grid", layout: {}, hero_image_path: "", section_background_video_path: "", background_image_path: "", background_video_path: "", background_media_type: "image", footer_color_mode: "palette", footer_brand_color: "", footer_text_color: "", footer_link_color: "", footer_copyright_color: "", brand_color_mode: "uniform", brand_color_one: "#ffffff", brand_color_two: "#ffffff", brand_word_colors: [], brand_symbol_color: "#ffffff" };
   }
   document.body.dataset.pageTemplate = pageTemplate;
   document.documentElement.dataset.pageTemplate = pageTemplate;
@@ -677,9 +677,17 @@ resolvePublicBusiness(supabase).then(context => {
     withHomepageTimeout(loadHomepageSettings(), "la configuración de portada"),
     withHomepageTimeout(loadStoreVisibility(), "las tiendas")
   ]);
-}).then(() => {
+}).then(async () => {
   applyHomepageSettings();
-  return loadNewArrivals();
+  try {
+    await withHomepageTimeout(loadNewArrivals(), "los productos de portada");
+  } catch (error) {
+    console.error("No se pudieron cargar todos los productos de portada:", error);
+    const message = document.getElementById("newProductsMessage");
+    if (message) message.textContent = "No pudimos cargar los productos en este momento.";
+  } finally {
+    document.body.classList.remove("homepage-config-loading");
+  }
 }).catch(error => {
   console.error("No se pudo iniciar la portada:", error);
   document.body.classList.remove("homepage-config-loading");
