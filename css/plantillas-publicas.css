@@ -579,3 +579,43 @@ body.public-template-sample-mode #publicTemplateSampleFrame{
   display:block!important; width:100%!important; height:100vh!important;
   min-height:100vh!important; border:0!important; margin:0!important;
 }
+
+
+/* Restaurant header: preserve the sample template's three-part alignment on the live public page. */
+@media (min-width:761px) {
+  body[data-page-template="restaurant"] .site-header {
+    display:grid!important;
+    grid-template-columns:minmax(160px,1fr) minmax(0,auto) minmax(160px,1fr)!important;
+    align-items:center!important;
+    justify-content:initial!important;
+    gap:0 24px!important;
+    height:76px!important;
+    min-height:76px!important;
+    padding:0 max(24px,calc((100% - 1240px)/2))!important;
+    text-align:left!important;
+  }
+  body[data-page-template="restaurant"] .site-header .brand {
+    grid-column:1!important;
+    grid-row:1!important;
+    justify-self:start!important;
+    min-width:0;
+  }
+  body[data-page-template="restaurant"] .site-header .main-nav {
+    grid-column:2!important;
+    grid-row:1!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:clamp(12px,2vw,28px)!important;
+    margin:0!important;
+    white-space:nowrap;
+  }
+  body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve-link,
+  body[data-page-template="restaurant"] .site-header .main-nav a:last-child {
+    grid-column:3;
+    justify-self:end;
+    margin-left:0;
+    color:#28231f!important;
+    font-weight:800!important;
+  }
+}
