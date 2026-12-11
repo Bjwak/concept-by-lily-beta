@@ -147,6 +147,13 @@ async function loadHomepageSettings() {
 
 function applyHomepageSettings() {
   const config = { ...HOME_DEFAULTS, ...(homepageSettings || {}) };
+  const previewParams = new URLSearchParams(window.location.search);
+  const requestedPreview = previewParams.get("plantilla_preview");
+  const previewEnabled = previewParams.get("modo_vista_previa") === "1" && Object.hasOwn(PAGE_TEMPLATE_DEFAULTS, String(requestedPreview || "").toLowerCase());
+  if (previewEnabled) {
+    config.page_template = String(requestedPreview).toLowerCase();
+    config.texts = { ...(config.texts || {}), ...PAGE_TEMPLATE_DEFAULTS[config.page_template] };
+  }
   const requestedPageTemplate = String(config.page_template || "fashion").toLowerCase();
   const pageTemplate = Object.hasOwn(PAGE_TEMPLATE_DEFAULTS, requestedPageTemplate) ? requestedPageTemplate : "fashion";
   document.body.dataset.pageTemplate = pageTemplate;
