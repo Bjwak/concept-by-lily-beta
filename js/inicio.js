@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-tenant-settings-12";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261211-business-logo-binding-01";
 
 const supabase = createClient(
   "https://lljlmyshxijzuzyzafxa.supabase.co",
@@ -302,7 +302,9 @@ function applyHomepageSettings() {
   const markColor = /^#[0-9a-f]{6}$/i.test(config.brand_symbol_color || "") ? config.brand_symbol_color : palette.accent;
   if (brandMark) { brandMark.textContent = config.brand_symbol ?? "✦"; brandMark.style.color = markColor; }
   const logoPath = config.logo_image_path || "";
-  const logoUrl = (logoPath ? imageUrl(logoPath) : "") || publicBusinessContext?.logoUrl || "";
+  const businessLogoPath = publicBusinessContext?.logoUrl || "";
+  const businessLogoUrl = /^https?:\/\//i.test(businessLogoPath) ? businessLogoPath : imageUrl(businessLogoPath);
+  const logoUrl = (logoPath ? imageUrl(logoPath) : "") || businessLogoUrl || "";
   const logoPosition = ["left", "center", "right"].includes(config.logo_position) ? config.logo_position : "center";
   const logoSize = ["small", "medium", "large"].includes(config.logo_size) ? config.logo_size : "medium";
   if (siteHeader) { siteHeader.dataset.logoPosition = logoPosition; siteHeader.dataset.logoSize = logoSize; siteHeader.dataset.logoShowTagline = config.logo_show_tagline === false ? "false" : "true"; }
