@@ -26,6 +26,11 @@ export async function resolvePublicBusiness(client) {
   if (!row?.business_id || !row?.business_slug) {
     throw new Error("El enlace corresponde a un negocio inexistente, inactivo o no publicado.");
   }
+  // La identidad pública debe obtener el logo del propio negocio, no inventar
+  // una marca textual cuando existe un archivo cargado en su perfil.
+  const { data: identity, error: identityError } = await client
+    .from("businesses").select("logo_url").eq("id", row.business_id).maybeSingle();
+  if (identityError) console.warn("No se pudo cargar el logo del negocio:", identityError.message);
   const domain = String(row.public_domain || "").trim().toLowerCase();
   const validDomain = /^[a-z0-9.-]+$/.test(domain);
   // import.meta.url keeps the project-site base path on GitHub Pages as well as root deployments.
@@ -49,6 +54,7 @@ export async function resolvePublicBusiness(client) {
     businessId: row.business_id,
     businessName: row.business_name || row.business_slug,
     businessSlug: row.business_slug,
+    logoUrl: identity?.logo_url || "",
     publicDomain: validDomain ? domain : null,
     publicBaseUrl
   };
