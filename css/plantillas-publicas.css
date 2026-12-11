@@ -451,3 +451,71 @@ body[data-page-template="restaurant"] .collection-card .card-title,body[data-pag
  body[data-page-template="hardware"] .hardware-collections .collection-grid{grid-template-columns:1fr 1fr}
  body[data-page-template="restaurant"] .restaurant-collections .collection-grid,body[data-page-template="fashion"] .fashion-collections .collection-grid,body[data-page-template="home"] .home-collections .collection-grid{grid-template-columns:1fr 1fr}
 }
+
+
+/* Restaurant public catalog: reproduce the complete sample layout, not the generic store mosaic. */
+body[data-page-template="restaurant"]{background:#f8f3eb;color:#28231f;font-family:'Manrope',sans-serif}
+body[data-page-template="restaurant"] .site-header{width:min(1240px,calc(100% - 48px));min-height:76px;height:76px;margin:0 auto;padding:0;display:flex;align-items:center;justify-content:space-between;gap:24px;background:transparent;border-bottom:1px solid #e8ded1;color:#28231f;text-align:left}
+body[data-page-template="restaurant"] .site-header .brand{display:flex;align-items:center;gap:10px;min-width:max-content}
+body[data-page-template="restaurant"] .site-header .brand-name{font:26px 'DM Serif Display',Georgia,serif;letter-spacing:-.04em;color:#28231f}
+body[data-page-template="restaurant"] .site-header .brand-mark{color:#b87945}
+body[data-page-template="restaurant"] .site-header .brand-logo-image{max-height:44px;max-width:150px;object-fit:contain}
+body[data-page-template="restaurant"] .site-header .brand-tagline{display:none}
+body[data-page-template="restaurant"] .site-header .main-nav{display:flex;align-items:center;justify-content:center;gap:28px;margin:0 auto 0 0}
+body[data-page-template="restaurant"] .site-header .main-nav a{padding:0;background:transparent;color:#28231f;font:800 10px 'Manrope',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+body[data-page-template="restaurant"] .site-header .main-nav a:hover{color:#b87945}
+body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve-link{margin-left:auto;font-size:12px;letter-spacing:0}
+body[data-page-template="restaurant"] main{width:min(1240px,calc(100% - 48px));max-width:none;margin:0 auto;padding:0}
+body[data-page-template="restaurant"] main .template-restaurant-hero{margin:26px auto 0;min-height:470px;display:grid;grid-template-columns:1.02fr .98fr;background:#402d24;color:#fff;overflow:hidden}
+body[data-page-template="restaurant"] .template-restaurant-hero .template-hero-copy{padding:clamp(30px,6vw,78px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+body[data-page-template="restaurant"] .template-restaurant-hero .eyebrow{color:#e6bd92;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+body[data-page-template="restaurant"] .template-restaurant-hero h1{font:clamp(44px,6vw,76px)/.98 'DM Serif Display',Georgia,serif;letter-spacing:-.02em;max-width:560px;margin:18px 0;color:#fff}
+body[data-page-template="restaurant"] .template-restaurant-hero .intro-copy{color:#e8d9ca;line-height:1.8;max-width:430px;font-size:13px}
+body[data-page-template="restaurant"] .template-restaurant-hero .primary-link{display:inline-flex;align-items:center;background:#d59b62;color:#251b15;border-radius:0;padding:13px 19px;margin-top:16px;box-shadow:none;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+body[data-page-template="restaurant"] .template-restaurant-hero .primary-link:hover{background:#e8b47e}
+body[data-page-template="restaurant"] .template-restaurant-hero .template-hero-note{margin-top:22px;color:#e6bd92;font-size:9px;font-weight:800;letter-spacing:.16em}
+body[data-page-template="restaurant"] .template-restaurant-hero .template-hero-photo{min-height:360px;background-position:center;background-size:cover}
+body[data-page-template="restaurant"] .template-restaurant-hero .restaurant-photo{background-image:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=85')}
+body[data-page-template="restaurant"] .restaurant-menu{padding:0 0 74px;margin:0 auto;background:#f8f3eb}
+body[data-page-template="restaurant"] .restaurant-menu .dish-heading{display:flex;justify-content:space-between;align-items:end;margin:70px 0 22px;padding:0}
+body[data-page-template="restaurant"] .restaurant-menu .dish-heading .eyebrow{margin:0;color:#a87959;font-size:10px;font-weight:800;letter-spacing:.2em}
+body[data-page-template="restaurant"] .restaurant-menu .dish-heading h2{font:38px 'DM Serif Display',Georgia,serif;margin:8px 0 0;color:#28231f}
+body[data-page-template="restaurant"] .restaurant-menu .section-aside{max-width:210px;margin:0;color:#81766d;font-size:11px;line-height:1.7;text-align:right}
+body[data-page-template="restaurant"] .restaurant-menu-message{margin:0 0 18px;color:#81766d;font-size:12px}
+body[data-page-template="restaurant"] .restaurant-dish-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+body[data-page-template="restaurant"] .restaurant-dish{min-width:0;padding:0 0 18px;background:#fff}
+body[data-page-template="restaurant"] .restaurant-dish>a{display:block;height:100%;color:inherit;text-decoration:none}
+body[data-page-template="restaurant"] .restaurant-dish-media{width:100%;height:220px;overflow:hidden;background:#eadfd3}
+body[data-page-template="restaurant"] .restaurant-dish-media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+body[data-page-template="restaurant"] .restaurant-dish:hover .restaurant-dish-media img{transform:scale(1.04)}
+body[data-page-template="restaurant"] .restaurant-dish-placeholder{display:grid;width:100%;height:100%;place-items:center;color:#9b806e;font:22px 'DM Serif Display',Georgia,serif}
+body[data-page-template="restaurant"] .restaurant-dish h3{font:23px 'DM Serif Display',Georgia,serif;margin:15px 16px 5px;color:#28231f}
+body[data-page-template="restaurant"] .restaurant-dish p{font-size:11px;line-height:1.6;color:#81766d;margin:0 16px}
+body[data-page-template="restaurant"] .restaurant-dish strong{display:block;margin:12px 16px 0;color:#9b5d34;font-size:14px}
+body[data-page-template="restaurant"] .site-footer{margin-top:0;padding:30px 20px;background:#402d24;color:#e8d9ca;border-top:0}
+body[data-page-template="restaurant"] .site-footer .footer-brand{color:#fff8ef;font:22px 'DM Serif Display',Georgia,serif}
+body[data-page-template="restaurant"] .site-footer p{color:#e4c7ae}
+body[data-page-template="restaurant"] .site-footer small{color:#e5bd91}
+body[data-page-template="restaurant"] .site-footer .social-links a{border-color:#725444;background:#49372c;color:#fff0df}
+body[data-page-template="restaurant"] .site-footer .social-links a:hover{background:#c75b35}
+@media(max-width:760px){
+ body[data-page-template="restaurant"] .site-header{width:calc(100% - 28px);height:auto;min-height:0;padding:18px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+ body[data-page-template="restaurant"] .site-header .brand{justify-content:center}
+ body[data-page-template="restaurant"] .site-header .main-nav{width:100%;margin:0;flex-wrap:wrap;justify-content:center;gap:12px 18px}
+ body[data-page-template="restaurant"] main{width:calc(100% - 28px)}
+ body[data-page-template="restaurant"] main .template-restaurant-hero{grid-template-columns:1fr;min-height:0}
+ body[data-page-template="restaurant"] .template-restaurant-hero .template-hero-copy{padding:34px 26px}
+ body[data-page-template="restaurant"] .template-restaurant-hero .template-hero-photo{min-height:260px}
+ body[data-page-template="restaurant"] .restaurant-menu .dish-heading{margin:42px 0 18px;gap:16px;align-items:start}
+ body[data-page-template="restaurant"] .restaurant-menu .dish-heading h2{font-size:32px}
+ body[data-page-template="restaurant"] .restaurant-dish-grid{grid-template-columns:1fr 1fr;gap:12px}
+ body[data-page-template="restaurant"] .restaurant-dish-media{height:170px}
+ body[data-page-template="restaurant"] .restaurant-dish h3{font-size:19px;margin:12px 12px 5px}
+ body[data-page-template="restaurant"] .restaurant-dish p,body[data-page-template="restaurant"] .restaurant-dish strong{margin-left:12px;margin-right:12px}
+}
+@media(max-width:430px){
+ body[data-page-template="restaurant"] .restaurant-dish-grid{grid-template-columns:1fr}
+ body[data-page-template="restaurant"] .restaurant-dish-media{height:220px}
+ body[data-page-template="restaurant"] .restaurant-menu .dish-heading{display:block}
+ body[data-page-template="restaurant"] .restaurant-menu .section-aside{text-align:left;margin-top:8px}
+}
