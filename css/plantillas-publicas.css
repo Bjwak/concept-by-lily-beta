@@ -522,3 +522,48 @@ body[data-page-template="restaurant"] .site-footer .social-links a:hover{backgro
 
 body[data-page-template="restaurant"] .site-header .main-nav{flex:1}
 body[data-page-template="restaurant"] .template-restaurant-hero .template-hero-note{display:none}
+
+
+/* Restaurant template: align the live storefront header with its preview. */
+body[data-page-template="restaurant"] .site-header {
+  position:relative!important; display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  align-items:center!important; column-gap:28px!important; min-height:82px!important;
+  padding:18px clamp(24px,4vw,64px)!important;
+}
+body[data-page-template="restaurant"] .site-header > .brand {
+  grid-column:1!important; justify-self:start!important; display:flex!important;
+  align-items:center!important; gap:10px!important; min-width:0!important; margin:0!important;
+}
+body[data-page-template="restaurant"] .site-header > .brand .brand-name {
+  font-size:clamp(25px,2vw,32px)!important; white-space:nowrap!important;
+}
+body[data-page-template="restaurant"] .site-header > .brand .brand-mark { font-size:20px!important; }
+body[data-page-template="restaurant"] .site-header > .brand-tagline { display:none!important; }
+body[data-page-template="restaurant"] .site-header > .main-nav {
+  grid-column:2!important; justify-self:center!important; display:flex!important;
+  align-items:center!important; justify-content:center!important; flex-wrap:nowrap!important;
+  gap:clamp(14px,2vw,30px)!important; margin:0!important; padding:0!important; white-space:nowrap!important;
+}
+body[data-page-template="restaurant"] .site-header > .main-nav a {
+  font-size:10px!important; line-height:1.2!important; white-space:nowrap!important;
+}
+body[data-page-template="restaurant"] .site-header > .main-nav a:last-child {
+  position:absolute!important; right:clamp(24px,4vw,64px)!important; top:50%!important;
+  transform:translateY(-50%)!important; margin:0!important; color:#fff8ef!important;
+  font-size:12px!important; font-weight:800!important; letter-spacing:.08em!important;
+}
+body[data-page-template="restaurant"] .site-header > .main-nav a:last-child:hover { color:#e5a15e!important; }
+@media(max-width:760px) {
+  body[data-page-template="restaurant"] .site-header {
+    grid-template-columns:1fr auto!important; row-gap:12px!important; padding:15px 18px!important;
+  }
+  body[data-page-template="restaurant"] .site-header > .brand { grid-column:1!important; }
+  body[data-page-template="restaurant"] .site-header > .main-nav {
+    grid-column:1/-1!important; grid-row:2!important; justify-self:start!important;
+    width:100%!important; overflow-x:auto!important; justify-content:flex-start!important; padding:2px 0 4px!important;
+  }
+  body[data-page-template="restaurant"] .site-header > .main-nav a:last-child {
+    position:static!important; transform:none!important; margin-left:auto!important; padding-left:12px!important;
+  }
+}
