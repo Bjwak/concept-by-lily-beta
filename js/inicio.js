@@ -9,6 +9,7 @@ const supabase = createClient(
 let STORE_LINKS = {};
 let storeRows = [];
 let activeStoreIds = null;
+let configuredHomepageStoreIds = new Set();
 let homepageSettings = null;
 let publicBusinessContext = null;
 
@@ -209,6 +210,7 @@ function applyHomepageSettings() {
   const texts = Object.fromEntries(Object.entries(defaultTexts).map(([key,value]) => [key, config.texts?.[key] || value]));
   const sections = { ...HOME_DEFAULTS.sections, ...(config.sections || {}) };
   const visibleIds = new Set(Array.isArray(config.visible_store_ids) ? config.visible_store_ids : HOME_DEFAULTS.visible_store_ids);
+  configuredHomepageStoreIds = visibleIds;
 
   // Element-level visibility is configured per business in homepage_settings.sections.
   document.querySelectorAll("[data-home-element]").forEach(element => {
@@ -363,7 +365,7 @@ function applyHomepageSettings() {
 
   const cards = config.cards || {};
   const grid = document.querySelector(".collection-grid");
-  const visibleStoreRows = storeRows.filter(store => store.is_active && store.catalog_enabled !== false && store.show_in_homepage === true);
+  const visibleStoreRows = storeRows.filter(store => store.is_active && store.catalog_enabled !== false && visibleIds.has(store.id));
   if (grid) {
     grid.innerHTML = visibleStoreRows.map((store, index) =>
       '<a class="collection-card collection-card-dynamic" data-store-id="' + escapeHtml(store.id) + '" href="' + escapeHtml(publicBusinessUrl("acceso/index.html", { tienda: store.slug }, publicBusinessContext)) + '">' +
@@ -376,19 +378,19 @@ function applyHomepageSettings() {
     const store = storeRows.find(item => item.id === storeId);
     const slug = store?.slug || STORE_LINKS[storeId];
     const cardConfig = cards[slug] || {};
-    card.hidden = !(store && store.is_active && store.catalog_enabled !== false && store.show_in_homepage === true);
+    card.hidden = !(store && store.is_active && store.catalog_enabled !== false && visibleIds.has(store.id));
     const title = card.querySelector(".card-title");
     const action = card.querySelector(".card-action");
     const number = card.querySelector(".card-number");
-    if (title) title.textContent = store?.homepage_card_title || cardConfig.title || store?.name || "";
+    if (title) title.textContent = cardConfig.title || store?.name || "";
     if (action) {
       const arrow = action.querySelector("span");
-      action.textContent = (store?.homepage_card_action || cardConfig.action || "Explorar colección") + " ";
+      action.textContent = (cardConfig.action || "Explorar colección") + " ";
       if (arrow) action.append(arrow);
     }
-    if (number) number.textContent = (number.dataset.cardNumber ? number.dataset.cardNumber + " " : "") + (store?.homepage_card_eyebrow || cardConfig.eyebrow || store?.name || "");
+    if (number) number.textContent = (number.dataset.cardNumber ? number.dataset.cardNumber + " " : "") + (cardConfig.eyebrow || store?.name || "");
     let cardImage = card.querySelector(".collection-card-image");
-    const imagePath = store?.homepage_image_path || cardConfig.image_path || "";
+    const imagePath = cardConfig.image_path || "";
     if (imagePath) {
       const url = imageUrl(imagePath);
       if (url) {
@@ -538,7 +540,7 @@ async function loadNewArrivals() {
 
   try {
     // La carga de tiendas se inicia en el bootstrap; si se demora, no bloqueamos las novedades.
-    const visibleHomepageIds = new Set(storeRows.filter(store => store.is_active && store.catalog_enabled !== false && store.show_in_homepage === true).map(store => store.id));
+    const visibleHomepageIds = new Set(storeRows.filter(store => store.is_active && store.catalog_enabled !== false && configuredHomepageStoreIds.has(store.id)).map(store => store.id));
     if (!visibleHomepageIds.size) {
       message.textContent = "Muy pronto encontrarás aquí nuestros productos disponibles.";
       return;
