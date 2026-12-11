@@ -186,6 +186,16 @@ function applyHomepageSettings() {
   const pageTemplate = Object.hasOwn(PAGE_TEMPLATE_DEFAULTS, requestedPageTemplate) ? requestedPageTemplate : "fashion";
   const presetTemplate = pageTemplate !== "original";
   if (presetTemplate) {
+    // Las plantillas predefinidas usan la misma página de muestra en el catálogo
+    // público y en la vista previa del administrador. No heredan identidad,
+    // textos, imágenes ni ajustes de la plantilla original del negocio.
+    const currentFrame = document.getElementById("publicTemplateSampleFrame");
+    if (currentFrame?.dataset.template === pageTemplate) return;
+    document.body.className = "public-template-sample-mode";
+    document.body.innerHTML = '<iframe id="publicTemplateSampleFrame" title="Plantilla de muestra" data-template="' + pageTemplate + '" src="/plantillas/muestras/index.html?tipo=' + encodeURIComponent(pageTemplate) + '&embed=1"></iframe>';
+    return;
+  }
+  if (presetTemplate) {
     const fixedPalette = { restaurant: "cocoa_blush", hardware: "sage_cream", fashion: "lily_signature", home: "sage_cream" }[pageTemplate];
     config = { ...config, palette_id: fixedPalette, section_background_mode: "palette", section_background_hero: "", section_background_content: "", visible_store_ids: storeRows.filter(store => store.is_active && store.catalog_enabled !== false).map(store => store.id), sections: { hero: true, collections: true, new_arrivals: true, closing: true, footer: true }, section_order: ["hero", "collections", "new_arrivals", "closing"], texts: {}, cards: {}, template: "grid", layout: {}, hero_image_path: "", section_background_video_path: "", background_image_path: "", background_video_path: "", background_media_type: "image", footer_color_mode: "palette", footer_brand_color: "", footer_text_color: "", footer_link_color: "", footer_copyright_color: "", brand_color_mode: "uniform", brand_color_one: "#ffffff", brand_color_two: "#ffffff", brand_word_colors: [], brand_symbol_color: "#ffffff" };
   }
