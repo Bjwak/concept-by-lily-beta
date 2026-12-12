@@ -188,12 +188,12 @@ function renderStaticPublicTemplate(template, config = {}) {
   const publicLinkKeys = template === "restaurant" ? ["template_restaurant_nav_link_1","template_restaurant_nav_link_2","template_restaurant_nav_link_3","template_restaurant_nav_link_4","template_restaurant_reserve_link"] : template === "hardware" ? ["template_hardware_nav_link_1","template_hardware_nav_link_2","template_hardware_nav_link_3","template_hardware_nav_link_4","template_hardware_nav_link_5"] : template === "fashion" ? ["template_fashion_nav_link_1","template_fashion_nav_link_2","template_fashion_nav_link_3","template_fashion_nav_link_4"] : ["template_home_nav_link_1","template_home_nav_link_2","template_home_nav_link_3","template_home_nav_link_4"];
   nav?.querySelectorAll("a").forEach((link,index) => {
     const value = String(publicTemplateLinks[publicLinkKeys[index]] || "").trim();
-    if (/^(https?:\\/\\/|mailto:|tel:|#|\\/|\\.\\/)/i.test(value)) link.href = value;
+    if (/^(https?:|mailto:|tel:|#|\\/|\\.\\/)/i.test(value)) link.href = value;
   });
   const heroLink = main.querySelector(".primary-link");
   const heroLinkKey = "template_" + template + "_hero_link";
   const heroLinkValue = String(publicTemplateLinks[heroLinkKey] || "").trim();
-  if (heroLink && /^(https?:\\/\\/|mailto:|tel:|#|\\/|\\.\\/)/i.test(heroLinkValue)) heroLink.href = heroLinkValue;
+  if (heroLink && /^(https?:|mailto:|tel:|#|\\/|\\.\\/)/i.test(heroLinkValue)) heroLink.href = heroLinkValue;
 }
 
 function applyHomepageSettings() {
