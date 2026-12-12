@@ -24,8 +24,9 @@ main{width:min(920px,calc(100% - 48px));margin:auto}
 .menu-category.active,.menu-category:hover{border-color:var(--menu-accent);background:var(--menu-accent);color:white}
 .menu-dishes{padding:20px 0 86px}
 .menu-category-section{margin:0 0 48px}
-.menu-section-heading{display:flex;align-items:end;justify-content:space-between;padding:0 0 17px;border-bottom:1px solid var(--menu-line)}
-.menu-section-heading h2{margin:8px 0 0;font:500 clamp(29px,4vw,38px)/1.1 var(--menu-heading-font)}
+.menu-section-heading{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;padding:0 0 17px;border-bottom:1px solid var(--menu-line);text-align:left}
+.menu-section-heading small{display:block;line-height:1.4}
+.menu-section-heading h2{margin:0;font:500 clamp(29px,4vw,38px)/1.1 var(--menu-heading-font);text-align:left}
 .menu-dish-list{display:grid;grid-template-columns:1fr}
 .menu-dish{width:100%;min-height:108px;display:grid;grid-template-columns:88px minmax(0,1fr) auto;align-items:center;gap:18px;padding:16px 5px;border:0;border-bottom:1px solid var(--menu-line);background:transparent;color:inherit;text-align:left;cursor:pointer;transition:background .2s,padding .2s}
 .menu-dish:hover{padding-left:13px;padding-right:13px;background:var(--menu-surface)}
