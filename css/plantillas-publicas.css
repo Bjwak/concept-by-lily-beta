@@ -724,3 +724,6 @@ body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve
 @media(max-width:760px) {
   .template-hero-photo .template-hero-business-logo { width:min(78%, 310px); height:min(78%, 310px); }
 }
+
+.template-hardware-utility{display:flex;justify-content:space-between;gap:24px;padding:10px 5vw;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--home-palette-header,#29283b);color:#fff}
+.template-hardware-utility span:last-child{text-align:right}
