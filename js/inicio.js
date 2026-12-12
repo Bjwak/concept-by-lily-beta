@@ -38,7 +38,7 @@ const GENERIC_HOME_PALETTE = {paper:'#fbf8f6',ink:'#34363b',muted:'#73777f',acce
 const HOME_DEFAULTS = {
   // La paleta original se conserva porque palette_id aún no está guardado en Producción.
   palette_id: "omnira_default",
-  page_template: "fashion",
+  page_template: "original",
   section_background_mode: "palette",
   section_background_hero: "#fffaf5",
   section_background_content: "#fffaf5",
@@ -186,8 +186,8 @@ function applyHomepageSettings() {
   const requestedPreview = previewParams.get("plantilla_preview");
   const previewEnabled = previewParams.get("modo_vista_previa") === "1" && Object.hasOwn(PAGE_TEMPLATE_DEFAULTS, String(requestedPreview || "").toLowerCase());
   if (previewEnabled) config.page_template = String(requestedPreview).toLowerCase();
-  const requestedPageTemplate = String(config.page_template || "fashion").toLowerCase();
-  const pageTemplate = Object.hasOwn(PAGE_TEMPLATE_DEFAULTS, requestedPageTemplate) ? requestedPageTemplate : "fashion";
+  const requestedPageTemplate = String(config.page_template || "original").toLowerCase();
+  const pageTemplate = Object.hasOwn(PAGE_TEMPLATE_DEFAULTS, requestedPageTemplate) ? requestedPageTemplate : "original";
   const presetTemplate = pageTemplate !== "original";
   const savedDesignProfile = homepageSettings?.design_profiles?.[pageTemplate];
   if (presetTemplate && savedDesignProfile && typeof savedDesignProfile === "object") {
@@ -716,6 +716,9 @@ async function loadNewArrivals() {
     message.textContent = "Estamos preparando nuevas sorpresas para ti.";
   }
 }
+
+const currentYear = document.getElementById("current-year");
+if (currentYear) currentYear.textContent = String(new Date().getFullYear());
 
 const withHomepageTimeout = (promise, label) => Promise.race([
   promise,
