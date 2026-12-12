@@ -408,12 +408,36 @@ function applyHomepageSettings() {
   if (heroImage) {
     const visual = heroImage.closest(".visual-main");
     if (visual) visual.classList.remove("image-load-failed");
-    heroImage.onerror = () => { heroImage.hidden = true; visual?.classList.add("image-load-failed"); };
-    heroImage.onload = () => { heroImage.hidden = false; visual?.classList.remove("image-load-failed"); };
-    const path = presetTemplate ? "" : (config.hero_image_path || "");
-    const source = path ? imageUrl(path) : "";
-    if (source) { heroImage.hidden = false; heroImage.src = source; }
-    else { heroImage.removeAttribute("src"); heroImage.hidden = true; }
+    const configuredHeroPath = presetTemplate ? "" : (config.hero_image_path || "");
+    const configuredHeroUrl = configuredHeroPath ? imageUrl(configuredHeroPath) : "";
+    let heroFallbackAttempted = false;
+    heroImage.onerror = () => {
+      // La vista previa del editor reutiliza la identidad visual del negocio cuando
+      // la imagen principal del hero no está disponible en el navegador público.
+      // Mantener el mismo fallback evita publicar una portada con la columna visual vacía.
+      if (!heroFallbackAttempted && logoUrl && heroImage.src !== logoUrl) {
+        heroFallbackAttempted = true;
+        heroImage.dataset.publicHeroFallback = "business-logo";
+        heroImage.style.objectFit = "contain";
+        heroImage.style.padding = "7%";
+        heroImage.src = logoUrl;
+        return;
+      }
+      heroImage.hidden = true;
+      visual?.classList.add("image-load-failed");
+    };
+    heroImage.onload = () => {
+      heroImage.hidden = false;
+      visual?.classList.remove("image-load-failed");
+    };
+    const source = configuredHeroUrl || logoUrl;
+    if (source) {
+      heroImage.hidden = false;
+      heroImage.src = source;
+    } else {
+      heroImage.removeAttribute("src");
+      heroImage.hidden = true;
+    }
     const shape = ["circle","rounded","square","oval","arch","diamond"].includes(config.hero_visual_shape) ? config.hero_visual_shape : "circle";
     const haloEnabled = config.hero_halo_enabled !== false;
     const pageBackgroundColor = backgroundMode === "custom" ? contentBackground : palette.paper;
