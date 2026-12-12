@@ -262,8 +262,20 @@ function applyHomepageSettings() {
     footer_description: defaultTexts.footer_description
   } : null;
   const texts = presetTemplate
-    ? Object.fromEntries(Object.entries(presetTexts).map(([key,value]) => [key, config.texts?.[key] || value]))
+    ? Object.fromEntries(Object.entries(presetTexts).map(([key,value]) => [key, value]))
     : Object.fromEntries(Object.entries(defaultTexts).map(([key,value]) => [key, config.texts?.[key] || value]));
+  const templateTextBindings = {
+    restaurant: { template_restaurant_nav_1:'nav_collections_label',template_restaurant_nav_2:'nav_new_arrivals_label',template_restaurant_nav_3:'nav_contact_label',template_restaurant_nav_4:'nav_order_tracking_label',template_restaurant_hero_eyebrow:'hero_eyebrow',template_restaurant_hero_title:'hero_title',template_restaurant_hero_description:'hero_description',template_restaurant_hero_cta:'hero_cta',template_restaurant_menu_eyebrow:'collections_eyebrow',template_restaurant_menu_title:'collections_title' },
+    hardware: { template_hardware_nav_1:'nav_collections_label',template_hardware_nav_2:'nav_new_arrivals_label',template_hardware_nav_3:'nav_contact_label',template_hardware_nav_4:'nav_order_tracking_label',template_hardware_hero_eyebrow:'hero_eyebrow',template_hardware_hero_title:'hero_title',template_hardware_hero_description:'hero_description',template_hardware_hero_cta:'hero_cta' },
+    fashion: { template_fashion_nav_1:'nav_collections_label',template_fashion_nav_2:'nav_new_arrivals_label',template_fashion_nav_3:'nav_contact_label',template_fashion_nav_4:'nav_order_tracking_label',template_fashion_hero_eyebrow:'hero_eyebrow',template_fashion_hero_title:'hero_title',template_fashion_hero_description:'hero_description',template_fashion_hero_cta:'hero_cta',template_fashion_collection_eyebrow:'collections_eyebrow',template_fashion_collection_title:'collections_title' },
+    home: { template_home_nav_1:'nav_collections_label',template_home_nav_2:'nav_new_arrivals_label',template_home_nav_3:'nav_contact_label',template_home_nav_4:'nav_order_tracking_label',template_home_hero_eyebrow:'hero_eyebrow',template_home_hero_title:'hero_title',template_home_hero_description:'hero_description',template_home_hero_cta:'hero_cta',template_home_room_eyebrow:'collections_eyebrow',template_home_room_title:'collections_title' }
+  };
+  if (presetTemplate) {
+    const templateContent = config.template_content || {};
+    for (const [field,target] of Object.entries(templateTextBindings[pageTemplate] || {})) {
+      if (typeof templateContent[field] === 'string') texts[target] = templateContent[field];
+    }
+  }
   const sections = { ...HOME_DEFAULTS.sections, ...(config.sections || {}) };
   const visibleIds = new Set(Array.isArray(config.visible_store_ids) ? config.visible_store_ids : HOME_DEFAULTS.visible_store_ids);
   configuredHomepageStoreIds = visibleIds;
@@ -306,7 +318,8 @@ function applyHomepageSettings() {
   const configuredBrand = String(config.brand_name || '').trim();
   const tenantBrand = String(publicBusinessContext?.businessName || 'Tienda').trim();
   const templateBrand = presetTemplate ? PAGE_TEMPLATE_BRAND_DEFAULTS[pageTemplate] : '';
-  const effectiveBrand = templateBrand && (!configuredBrand || configuredBrand === tenantBrand) ? templateBrand : (configuredBrand || tenantBrand);
+  const templateBrandOverride = presetTemplate ? config.template_content?.['template_' + pageTemplate + '_brand'] : '';
+  const effectiveBrand = String(templateBrandOverride || '').trim() || (templateBrand && (!configuredBrand || configuredBrand === tenantBrand) ? templateBrand : (configuredBrand || tenantBrand));
   renderPublicBrandName(brandName, effectiveBrand, config);
   if (brandName) brandName.dataset.brandColorMode = config.brand_color_mode === "separated" ? "separated" : "uniform";
   const markColor = /^#[0-9a-f]{6}$/i.test(config.brand_symbol_color || "") ? config.brand_symbol_color : palette.accent;
