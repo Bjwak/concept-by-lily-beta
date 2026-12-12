@@ -191,7 +191,13 @@ function applyHomepageSettings() {
   const presetTemplate = pageTemplate !== "original";
   const savedDesignProfile = homepageSettings?.design_profiles?.[pageTemplate];
   if (presetTemplate && savedDesignProfile && typeof savedDesignProfile === "object") {
+    // Los perfiles por plantilla pueden no tener un logo propio. En ese caso,
+    // conservar el logo general de la portada en vez de ocultar el que ya cargó el negocio.
+    const globalLogoPath = config.logo_image_path;
     config = { ...config, ...savedDesignProfile };
+    if (!String(config.logo_image_path || "").trim() && String(globalLogoPath || "").trim()) {
+      config.logo_image_path = globalLogoPath;
+    }
   }
   if (presetTemplate) {
     const fixedPalette = { restaurant: "cocoa_blush", hardware: "sage_cream", fashion: "lily_signature", home: "sage_cream" }[pageTemplate];
