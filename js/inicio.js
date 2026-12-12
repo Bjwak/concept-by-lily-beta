@@ -183,11 +183,11 @@ function renderStaticPublicTemplate(template, config = {}) {
     const publicLinkKeys = ["template_restaurant_nav_link_1","template_restaurant_nav_link_2","template_restaurant_nav_link_3","template_restaurant_nav_link_4","template_restaurant_reserve_link"];
     nav?.querySelectorAll("a").forEach((link,index) => {
       const value = String(publicTemplateLinks[publicLinkKeys[index]] || "").trim();
-      if (/^(https?:|mailto:|tel:|#|\\/|\\.\\/)/i.test(value)) link.href = value;
+      if (/^(https?:|mailto:|tel:|#|\/|\.\/)/i.test(value)) link.href = value;
     });
     const heroLinkValue = String(publicTemplateLinks.template_restaurant_hero_link || "").trim();
     const heroLink = main.querySelector(".primary-link");
-    if (heroLink && /^(https?:|mailto:|tel:|#|\\/|\\.\\/)/i.test(heroLinkValue)) heroLink.href = heroLinkValue;
+    if (heroLink && /^(https?:|mailto:|tel:|#|\/|\.\/)/i.test(heroLinkValue)) heroLink.href = heroLinkValue;
     return;
   }
 
