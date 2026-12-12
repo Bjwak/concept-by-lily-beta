@@ -320,6 +320,23 @@ function applyHomepageSettings() {
     if (logoUrl) { brandLogo.src = logoUrl; brandLogo.hidden = false; }
     else { brandLogo.removeAttribute("src"); brandLogo.hidden = true; }
   }
+  // Las plantillas visuales deben conservar el mismo recurso de marca que muestra el editor.
+  // Si no hay fotografía de portada específica, usar el logo del negocio en el bloque visual del hero.
+  const templateHeroVisual = presetTemplate ? document.querySelector(".template-hero-photo") : null;
+  if (templateHeroVisual && logoUrl) {
+    let templateHeroLogo = templateHeroVisual.querySelector(".template-hero-business-logo");
+    if (!templateHeroLogo) {
+      templateHeroLogo = document.createElement("img");
+      templateHeroLogo.className = "template-hero-business-logo";
+      templateHeroLogo.alt = "Logo de " + tenantBrand;
+      templateHeroLogo.loading = "eager";
+      templateHeroLogo.decoding = "async";
+      templateHeroVisual.replaceChildren(templateHeroLogo);
+    }
+    templateHeroLogo.src = logoUrl;
+    templateHeroVisual.classList.add("has-business-logo");
+    templateHeroVisual.setAttribute("aria-label", "Identidad visual de " + tenantBrand);
+  }
   const imageOnly = Boolean(logoUrl && (config.logo_mode === "image_only" || presetTemplate));
   if (brandMark) brandMark.hidden = imageOnly || !String(config.brand_symbol ?? "✦").trim();
   if (brandName) brandName.hidden = imageOnly;
