@@ -1,4 +1,5 @@
-import { supabase } from "./supabase.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
 import { resolvePublicBusiness, publicBusinessUrl } from "./public-business.js";
 
 const $=id=>document.getElementById(id);
