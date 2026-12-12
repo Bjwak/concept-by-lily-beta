@@ -27,3 +27,24 @@ Las propiedades antiguas `accent_color` y `page_color` se mantienen compatibles.
 - `category_order_mode`, `category_order`: orden de categorías.
 
 Los catálogos consultan `public.store_settings` por el `store_id` resuelto dentro del negocio activo. Los ajustes de una tienda no deben aplicarse a otra tienda ni a otro negocio.
+
+
+## Experiencia independiente de menú
+
+La experiencia pública de cada tienda se selecciona en `store_settings.settings.presentation_mode`:
+
+- `catalog`: conserva el catálogo tradicional y sus ajustes históricos en las propiedades raíz de `settings`.
+- `menu`: publica la experiencia de menú independiente en `menu/index.html`.
+
+La configuración de menú se guarda en `store_settings.settings.menu`. Sus propiedades no reemplazan ni modifican las propiedades raíz del catálogo. Cambiar `presentation_mode` solo selecciona cuál experiencia se publica; no copia ajustes de una a otra.
+
+Opciones iniciales de `menu`:
+
+- `title`, `subtitle`, `eyebrow`, `note`: textos de presentación.
+- `show_prices`, `show_descriptions`, `show_photos`, `show_unavailable`: información visible de los platillos.
+- `show_search`, `show_categories`, `show_contact`, `show_footer`: componentes propios del menú.
+- `theme`: paleta y tipografía independientes.
+
+La experiencia de menú no muestra navegación entre tiendas, carrito, checkout, proformas ni consulta de pedidos. Cada platillo abre una galería de sus fotografías activas, cuando existen.
+
+La plantilla de página de inicio del negocio (`homepage_settings.settings.page_template`) no determina el modo del catálogo. La decisión se toma por tienda mediante `presentation_mode`.
