@@ -652,12 +652,9 @@ const orderStatusLabels={pending_confirmation:"Pendiente de confirmación",confi
 async function share(){try{if(!registeredOrder?.id||!$("invoiceArea").querySelector(".invoice-saved"))throw new Error("Primero registra el pedido para poder compartir su comprobante.");if(!window.html2canvas)throw Error("No se cargó html2canvas");const canvas=await html2canvas($("invoiceArea"),{backgroundColor:"#fff",scale:2}),blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob)throw Error("No se generó la imagen");const safeBusinessName=String(publicBusinessContext?.businessName||"Tienda").replace(/[^a-z0-9_-]+/gi,"-");const file=new File([blob],"Pedido-"+safeBusinessName+".png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"Pedido "+(publicBusinessContext?.businessName||"Tienda"),text:"Hola, me gustaría realizar este pedido."});else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;a.click();URL.revokeObjectURL(u);alert("La proforma se descargó. Puedes adjuntarla en WhatsApp.")}}catch(e){if(!String(e.message).toLowerCase().includes("cancel")){console.error(e);alert("No fue posible compartir la proforma.")}}}
 async function resolveCatalogStore(){
  publicBusinessContext=await resolvePublicBusiness(supabase);
- const homepageConfigResult=await supabase.from("homepage_settings").select("settings").eq("business_id",publicBusinessContext.businessId).maybeSingle();
- if(homepageConfigResult.error)throw new Error("No se pudo identificar la plantilla pública del negocio: "+homepageConfigResult.error.message);
- const requestedTemplate=String(homepageConfigResult.data?.settings?.page_template||"original").trim().toLowerCase();
- catalogPageTemplate=["original","restaurant","hardware","fashion","home"].includes(requestedTemplate)?requestedTemplate:"original";
- document.documentElement.dataset.catalogTemplate=catalogPageTemplate;
- document.body.dataset.catalogTemplate=catalogPageTemplate;
+ catalogPageTemplate="original";
+ document.documentElement.dataset.catalogTemplate="original";
+ document.body.dataset.catalogTemplate="original";
  applyPublicBusinessIdentity(publicBusinessContext);
  catalogSettings.brand_name=publicBusinessContext.businessName;
  const backHome=document.querySelector(".back-home");
@@ -746,10 +743,15 @@ async function load(){
   // La vista de consulta de pedidos también respeta la identidad visual de la tienda.
   const settingsResult=await supabase.from("store_settings").select("settings").eq("store_id",cfg.storeId).maybeSingle();
   if(settingsResult.error)throw new Error("No se pudo verificar la configuración propia de esta tienda: "+settingsResult.error.message);
-  if(settingsResult.data?.settings)catalogSettings={...catalogSettings,...settingsResult.data.settings};
+  const savedSettings=settingsResult.data?.settings||{};
+  if(savedSettings.presentation_mode==="menu"){
+   const menuUrl=publicBusinessUrl("menu/index.html",{tienda:cfg.storeSlug},publicBusinessContext);
+   window.location.replace(menuUrl);
+   return;
+  }
+  if(settingsResult.data?.settings)catalogSettings={...catalogSettings,...savedSettings};
   else catalogSettings={...catalogSettings,brand_name:cfg.storeName||publicBusinessContext.businessName,whatsapp_number:"",instagram_url:"",facebook_url:"",show_footer:false,show_whatsapp_contact:false};
   applyCatalogSettings();
-  renderRestaurantMenuHeader();
   enforceFixedBackHome();
   document.documentElement.classList.remove("catalog-theme-pending");
   // La consulta no necesita cargar productos, variantes ni carrito.
