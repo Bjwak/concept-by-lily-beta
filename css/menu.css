@@ -54,3 +54,19 @@ main{width:min(920px,calc(100% - 48px));margin:auto}
 .gallery-arrow[hidden]{display:none}
 body.gallery-open{overflow:hidden}
 @media(max-width:640px){.menu-topline{padding:0 17px;font-size:8px}.menu-header{width:calc(100% - 34px);height:76px}.menu-brand{font-size:21px}.menu-brand img{max-width:92px;max-height:38px}.menu-contact{padding:10px 11px;font-size:8px}main{width:calc(100% - 34px)}.menu-intro{padding:58px 0 34px}.menu-intro h1{font-size:45px}.menu-intro>p:not(.menu-eyebrow){font-size:12px}.menu-controls{padding-top:12px}.menu-categories{justify-content:flex-start}.menu-dish{grid-template-columns:68px minmax(0,1fr) auto;gap:12px;min-height:90px;padding:12px 0}.menu-dish-photo{width:68px;height:64px}.menu-dish-copy strong{font-size:15px}.menu-dish-description{font-size:10px}.menu-dish-price{font-size:11px}.menu-dish.no-photo{grid-template-columns:minmax(0,1fr) auto}.dish-gallery{padding:54px 12px}.dish-gallery figure{max-width:100%;max-height:82vh}.dish-gallery figure img{max-height:70vh}.gallery-arrow{width:36px;height:48px;font-size:27px}.gallery-previous{left:8px}.gallery-next{right:8px}}
+/* Alternate fixed menu layout: two-column printed-card style */
+.menu-dishes.layout-columns{width:min(1120px,calc(100% - 48px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 58px;padding-top:34px}
+.menu-dishes.layout-columns .menu-category-section{margin:0}
+.menu-dishes.layout-columns .menu-section-heading{padding:0 0 13px;border-bottom:2px solid var(--menu-accent);gap:0}
+.menu-dishes.layout-columns .menu-section-heading small{font-family:var(--menu-body-font);font-size:9px;letter-spacing:.2em}
+.menu-dishes.layout-columns .menu-section-heading h2{margin:7px 0 0;font:700 clamp(19px,2vw,25px)/1.15 var(--menu-body-font);letter-spacing:.025em;text-transform:uppercase}
+.menu-dishes.layout-columns .menu-dish-list{grid-template-columns:1fr}
+.menu-dishes.layout-columns .menu-dish{min-height:72px;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 2px;border-bottom:0}
+.menu-dishes.layout-columns .menu-dish-photo{display:none}
+.menu-dishes.layout-columns .menu-dish-copy{gap:3px}
+.menu-dishes.layout-columns .menu-dish-copy strong{font:700 13px/1.35 var(--menu-body-font)}
+.menu-dishes.layout-columns .menu-dish-description{font-size:11px;line-height:1.4}
+.menu-dishes.layout-columns .menu-dish-price{font-size:11px;align-self:start;padding-top:2px}
+.menu-dishes.layout-columns .menu-dish.no-photo{grid-template-columns:minmax(0,1fr) auto}
+.menu-dishes.layout-columns .menu-dish:hover{padding-left:7px;padding-right:7px}
+@media(max-width:760px){.menu-dishes.layout-columns{width:calc(100% - 34px);grid-template-columns:1fr;gap:30px;padding-top:24px}.menu-dishes.layout-columns .menu-section-heading h2{font-size:20px}}
