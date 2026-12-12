@@ -48,6 +48,8 @@ const HOME_DEFAULTS = {
   cards: {}
 };
 
+const PAGE_TEMPLATE_BRAND_DEFAULTS = { restaurant: 'Casa Sabor.', hardware: 'FERREMAX.', fashion: 'ATELIER', home: 'Casa & Forma' };
+
 const PAGE_TEMPLATE_DEFAULTS = {
   original: {},
   restaurant: {
@@ -201,10 +203,8 @@ function applyHomepageSettings() {
       config.logo_image_path = globalLogoPath;
     }
   }
-  if (presetTemplate) {
-    const fixedPalette = { restaurant: "cocoa_blush", hardware: "sage_cream", fashion: "lily_signature", home: "sage_cream" }[pageTemplate];
-    config = { ...config, palette_id: fixedPalette, section_background_mode: "palette", section_background_hero: "", section_background_content: "", template: "grid", layout: {}, hero_image_path: "", section_background_video_path: "", background_image_path: "", background_video_path: "", background_media_type: "image", footer_color_mode: "palette", footer_brand_color: "", footer_text_color: "", footer_link_color: "", footer_copyright_color: "", brand_color_mode: "uniform", brand_color_one: "#ffffff", brand_color_two: "#ffffff", brand_word_colors: [], brand_symbol_color: "#ffffff" };
-  }
+  // Cada perfil conserva su propia paleta, imágenes y ajustes editables.
+
   document.body.dataset.pageTemplate = pageTemplate;
   document.documentElement.dataset.pageTemplate = pageTemplate;
   if (presetTemplate) renderStaticPublicTemplate(pageTemplate);
@@ -305,14 +305,16 @@ function applyHomepageSettings() {
   const brandName = document.querySelector(".site-header .brand-name");
   const configuredBrand = String(config.brand_name || '').trim();
   const tenantBrand = String(publicBusinessContext?.businessName || 'Tienda').trim();
-  renderPublicBrandName(brandName, configuredBrand || tenantBrand, config);
+  const templateBrand = presetTemplate ? PAGE_TEMPLATE_BRAND_DEFAULTS[pageTemplate] : '';
+  const effectiveBrand = templateBrand && (!configuredBrand || configuredBrand === tenantBrand) ? templateBrand : (configuredBrand || tenantBrand);
+  renderPublicBrandName(brandName, effectiveBrand, config);
   if (brandName) brandName.dataset.brandColorMode = config.brand_color_mode === "separated" ? "separated" : "uniform";
   const markColor = /^#[0-9a-f]{6}$/i.test(config.brand_symbol_color || "") ? config.brand_symbol_color : palette.accent;
   if (brandMark) { brandMark.textContent = config.brand_symbol ?? "✦"; brandMark.style.color = markColor; }
   const logoPath = config.logo_image_path || "";
   const businessLogoPath = publicBusinessContext?.logoUrl || "";
   const businessLogoUrl = /^https?:\/\//i.test(businessLogoPath) ? businessLogoPath : imageUrl(businessLogoPath);
-  const logoUrl = (logoPath ? imageUrl(logoPath) : "") || businessLogoUrl || "";
+  const logoUrl = (logoPath ? imageUrl(logoPath) : "") || (presetTemplate ? "" : businessLogoUrl) || "";
   const logoPosition = ["left", "center", "right"].includes(config.logo_position) ? config.logo_position : "center";
   const logoSize = ["small", "medium", "large"].includes(config.logo_size) ? config.logo_size : "medium";
   if (siteHeader) { siteHeader.dataset.logoPosition = logoPosition; siteHeader.dataset.logoSize = logoSize; siteHeader.dataset.logoShowTagline = config.logo_show_tagline === false ? "false" : "true"; }
@@ -320,24 +322,7 @@ function applyHomepageSettings() {
     if (logoUrl) { brandLogo.src = logoUrl; brandLogo.hidden = false; }
     else { brandLogo.removeAttribute("src"); brandLogo.hidden = true; }
   }
-  // Las plantillas visuales deben conservar el mismo recurso de marca que muestra el editor.
-  // Si no hay fotografía de portada específica, usar el logo del negocio en el bloque visual del hero.
-  const templateHeroVisual = presetTemplate ? document.querySelector(".template-hero-photo") : null;
-  if (templateHeroVisual && logoUrl) {
-    let templateHeroLogo = templateHeroVisual.querySelector(".template-hero-business-logo");
-    if (!templateHeroLogo) {
-      templateHeroLogo = document.createElement("img");
-      templateHeroLogo.className = "template-hero-business-logo";
-      templateHeroLogo.alt = "Logo de " + tenantBrand;
-      templateHeroLogo.loading = "eager";
-      templateHeroLogo.decoding = "async";
-      templateHeroVisual.replaceChildren(templateHeroLogo);
-    }
-    templateHeroLogo.src = logoUrl;
-    templateHeroVisual.classList.add("has-business-logo");
-    templateHeroVisual.setAttribute("aria-label", "Identidad visual de " + tenantBrand);
-  }
-  const imageOnly = Boolean(logoUrl && (config.logo_mode === "image_only" || presetTemplate));
+  const imageOnly = Boolean(logoUrl && config.logo_mode === "image_only");
   if (brandMark) brandMark.hidden = imageOnly || !String(config.brand_symbol ?? "✦").trim();
   if (brandName) brandName.hidden = imageOnly;
   if (brand) brand.classList.toggle("has-custom-logo", Boolean(logoUrl));
@@ -381,7 +366,7 @@ function applyHomepageSettings() {
   setText("#footerCopyrightText", texts.footer_copyright_text);
   const footerBrand = document.querySelector(".footer-brand");
   if (footerBrand) {
-    footerBrand.textContent = configuredBrand || tenantBrand;
+    footerBrand.textContent = effectiveBrand;
     footerBrand.href = publicBusinessUrl("./", {}, publicBusinessContext);
   }
   const socialConfig = config.social_links || {};
@@ -402,13 +387,13 @@ function applyHomepageSettings() {
     }
   });
   const copyrightName = document.getElementById('footerCopyrightName');
-  if (copyrightName) copyrightName.textContent = configuredBrand || tenantBrand;
+  if (copyrightName) copyrightName.textContent = effectiveBrand;
 
   const heroImage = document.querySelector(".intro-visual .visual-main img");
   if (heroImage) {
     const visual = heroImage.closest(".visual-main");
     if (visual) visual.classList.remove("image-load-failed");
-    const configuredHeroPath = presetTemplate ? "" : (config.hero_image_path || "");
+    const configuredHeroPath = config.hero_image_path || "";
     const configuredHeroUrl = configuredHeroPath ? imageUrl(configuredHeroPath) : "";
     let heroFallbackAttempted = false;
     heroImage.onerror = () => {
