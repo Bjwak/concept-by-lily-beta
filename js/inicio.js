@@ -1,5 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261211-business-logo-binding-01";
+import { APPROVED_STATIC_TEMPLATES } from "./homepage-static-templates.js?v=20261212-preview-public-parity-01";
 
 const supabase = createClient(
   "https://lljlmyshxijzuzyzafxa.supabase.co",
@@ -164,39 +165,123 @@ const PUBLIC_TEMPLATE_COPY = {
 
 function renderStaticPublicTemplate(template, config = {}) {
   if (template === "original" || !PUBLIC_TEMPLATE_COPY[template]) return;
-  const copy = { ...PUBLIC_TEMPLATE_COPY[template], nav: [...PUBLIC_TEMPLATE_COPY[template].nav] };
-  const templateContent = config.template_content || {};
-  const navFieldPrefix = 'template_' + template + '_nav_';
-  copy.nav = copy.nav.map((value,index) => templateContent[navFieldPrefix + (index + 1)] ?? value);
-  if (template === "restaurant" && typeof templateContent.template_restaurant_reserve === "string") copy.nav[4] = templateContent.template_restaurant_reserve;
   const main = document.querySelector("main");
   if (!main) return;
-  const heroCopy = '<div class="template-hero-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p class="intro-copy" id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' <span aria-hidden="true">↗</span></a><span class="template-hero-note" id="hero-note">' + copy.heroNote + '</span></div>';
-  const collections = '<section class="collections ' + template + '-collections" id="colecciones" aria-labelledby="collections-title" data-home-section="collections"><div class="section-heading"><div><p class="eyebrow" id="collections-eyebrow">' + copy.collectionsEyebrow + '</p><h2 id="collections-title">' + copy.collectionsTitle + '</h2></div><p class="section-aside" id="collectionsAside">' + copy.collectionsAside + '</p></div><div class="collection-grid"></div></section>';
-  const arrivals = '<section class="new-arrivals ' + template + '-arrivals" id="novedades" aria-labelledby="new-title" data-home-section="new_arrivals"><div class="section-heading"><div><p class="eyebrow" id="new-eyebrow">' + copy.newEyebrow + '</p><h2 id="new-title">' + copy.newTitle + '</h2></div><p class="section-aside" id="new-aside">' + copy.newAside + '</p></div><p id="newProductsMessage" class="new-products-message" role="status">Estamos buscando las últimas novedades…</p><div id="newProducts" class="new-products-grid" aria-live="polite"></div></section>';
-  const closing = '<section class="closing ' + template + '-closing" id="contacto" data-home-section="closing"><span class="closing-symbol" aria-hidden="true">✦</span><p id="closing-text">' + copy.closing + '</p><span class="closing-brand" id="closing-brand"></span></section>';
-  const hardwareUtility = '<div class="template-hardware-utility"><span>' + escapeHtml(templateContent.template_hardware_utility_1 || 'ASESORÍA PARA TUS PROYECTOS') + '</span><span>' + escapeHtml(templateContent.template_hardware_utility_2 || 'Atención y soporte · Managua') + '</span></div>';
-  const layouts = {
-    restaurant: '<section class="template-restaurant-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo restaurant-photo" role="img" aria-label="Interior de restaurante"></div></section><section class="restaurant-menu" id="colecciones" aria-labelledby="collections-title" data-home-section="collections"><div class="dish-heading"><div><p class="eyebrow" id="collections-eyebrow">DE NUESTRA COCINA</p><h2 id="collections-title">Favoritos de la casa</h2></div><p class="section-aside" id="collectionsAside">Una selección preparada para compartir.</p></div><p id="newProductsMessage" class="restaurant-menu-message" role="status">Estamos preparando el menú…</p><div id="newProducts" class="restaurant-dish-grid" aria-live="polite"></div></section>',
-    hardware: hardwareUtility + '<section class="template-hardware-hero" data-home-section="hero"><div class="template-hero-copy hardware-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' ↗</a><span class="template-hero-note" id="hero-note">' + copy.heroNote + '</span></div><div class="template-hero-photo hardware-photo" role="img" aria-label="Herramientas y materiales"></div></section>' + collections + arrivals + closing,
-    fashion: '<section class="template-fashion-hero" data-home-section="hero"><div class="template-hero-photo fashion-photo" role="img" aria-label="Colección de moda"></div>' + heroCopy + '</section><div class="fashion-side-note">COLECCIONES SELECCIONADAS · ESTILO PERSONAL</div>' + collections + arrivals + closing,
-    home: '<div class="home-welcome-band"><span>BIENVENIDO A TU ESPACIO</span><span>INSPIRACIÓN PARA CADA DÍA</span></div><section class="template-home-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo home-photo" role="img" aria-label="Ambiente de hogar"></div></section>' + collections + arrivals + closing
-  };
-  main.innerHTML = layouts[template];
-  const nav = document.querySelector(".site-header .main-nav");
-  if (nav) nav.innerHTML = template === "restaurant" ? '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#contacto">' + copy.nav[2] + '</a><a href="#contacto">' + copy.nav[3] + '</a><a class="restaurant-reserve-link" href="#colecciones">' + copy.nav[4] + '</a>' : template === "hardware" ? copy.nav.map((label,index)=>'<a href="#colecciones">' + label + '</a>').join("") : '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#footer-description">' + copy.nav[2] + '</a><a href="catalogo/index.html#orderTracking">' + copy.nav[3] + '</a>';
-  const publicTemplateLinks = config.template_links || {};
-  const publicLinkKeys = template === "restaurant" ? ["template_restaurant_nav_link_1","template_restaurant_nav_link_2","template_restaurant_nav_link_3","template_restaurant_nav_link_4","template_restaurant_reserve_link"] : template === "hardware" ? ["template_hardware_nav_link_1","template_hardware_nav_link_2","template_hardware_nav_link_3","template_hardware_nav_link_4","template_hardware_nav_link_5"] : template === "fashion" ? ["template_fashion_nav_link_1","template_fashion_nav_link_2","template_fashion_nav_link_3","template_fashion_nav_link_4"] : ["template_home_nav_link_1","template_home_nav_link_2","template_home_nav_link_3","template_home_nav_link_4"];
-  nav?.querySelectorAll("a").forEach((link,index) => {
-    const value = String(publicTemplateLinks[publicLinkKeys[index]] || "").trim();
-    if (/^(https?:|mailto:|tel:|#|\/|\.\/)/i.test(value)) link.href = value;
-  });
-  const heroLink = main.querySelector(".primary-link");
-  const heroLinkKey = "template_" + template + "_hero_link";
-  const heroLinkValue = String(publicTemplateLinks[heroLinkKey] || "").trim();
-  if (heroLink && /^(https?:|mailto:|tel:|#|\/|\.\/)/i.test(heroLinkValue)) heroLink.href = heroLinkValue;
-}
 
+  // Restaurante conserva exactamente su renderizador público actual.
+  if (template === "restaurant") {
+    const copy = { ...PUBLIC_TEMPLATE_COPY[template], nav: [...PUBLIC_TEMPLATE_COPY[template].nav] };
+    const templateContent = config.template_content || {};
+    const navFieldPrefix = "template_" + template + "_nav_";
+    copy.nav = copy.nav.map((value,index) => templateContent[navFieldPrefix + (index + 1)] ?? value);
+    if (typeof templateContent.template_restaurant_reserve === "string") copy.nav[4] = templateContent.template_restaurant_reserve;
+    const heroCopy = '<div class="template-hero-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p class="intro-copy" id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' <span aria-hidden="true">↗</span></a><span class="template-hero-note" id="hero-note">' + copy.heroNote + '</span></div>';
+    main.innerHTML = '<section class="template-restaurant-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo restaurant-photo" role="img" aria-label="Interior de restaurante"></div></section><section class="restaurant-menu" id="colecciones" aria-labelledby="collections-title" data-home-section="collections"><div class="dish-heading"><div><p class="eyebrow" id="collections-eyebrow">DE NUESTRA COCINA</p><h2 id="collections-title">Favoritos de la casa</h2></div><p class="section-aside" id="collectionsAside">Una selección preparada para compartir.</p></div><p id="newProductsMessage" class="restaurant-menu-message" role="status">Estamos preparando el menú…</p><div id="newProducts" class="restaurant-dish-grid" aria-live="polite"></div></section>';
+    const nav = document.querySelector(".site-header .main-nav");
+    if (nav) nav.innerHTML = '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#contacto">' + copy.nav[2] + '</a><a href="#contacto">' + copy.nav[3] + '</a><a class="restaurant-reserve-link" href="#colecciones">' + copy.nav[4] + '</a>';
+    const publicTemplateLinks = config.template_links || {};
+    const publicLinkKeys = ["template_restaurant_nav_link_1","template_restaurant_nav_link_2","template_restaurant_nav_link_3","template_restaurant_nav_link_4","template_restaurant_reserve_link"];
+    nav?.querySelectorAll("a").forEach((link,index) => {
+      const value = String(publicTemplateLinks[publicLinkKeys[index]] || "").trim();
+      if (/^(https?:|mailto:|tel:|#|\/|\.\/)/i.test(value)) link.href = value;
+    });
+    const heroLinkValue = String(publicTemplateLinks.template_restaurant_hero_link || "").trim();
+    const heroLink = main.querySelector(".primary-link");
+    if (heroLink && /^(https?:|mailto:|tel:|#|\/|\.\/)/i.test(heroLinkValue)) heroLink.href = heroLinkValue;
+    return;
+  }
+
+  const markup = APPROVED_STATIC_TEMPLATES[template];
+  if (!markup) return;
+  const oldHeader = document.querySelector(".site-header");
+  const oldFooter = document.querySelector(".site-footer");
+  if (oldHeader) oldHeader.hidden = true;
+  if (oldFooter) oldFooter.hidden = true;
+  main.classList.add("approved-template-host");
+  main.innerHTML = '<div class="approved-homepage-template site ' + template + '">' + markup + '</div>';
+
+  const root = main.querySelector(".approved-homepage-template");
+  const content = config.template_content || {};
+  const brandSelectors = {
+    hardware: ".headmain .brand",
+    fashion: ".masthead .brand",
+    home: ".header .brand"
+  };
+  const brand = root.querySelector(brandSelectors[template]);
+  if (brand) {
+    const defaultBrand = brand.textContent.trim();
+    brand.textContent = "";
+    const image = document.createElement("img");
+    image.dataset.publicTemplateLogo = "true";
+    image.alt = "Logo de marca";
+    image.hidden = true;
+    const label = document.createElement("span");
+    label.dataset.publicTemplateBrandText = "true";
+    label.textContent = String(content["template_" + template + "_brand"] || defaultBrand);
+    brand.append(image, label);
+    brand.dataset.logoPosition = ["left","center","right"].includes(config.logo_position) ? config.logo_position : "center";
+    brand.dataset.logoSize = ["small","medium","large"].includes(config.logo_size) ? config.logo_size : "medium";
+    const logoPath = String(config.logo_image_path || "").trim();
+    const logoUrl = logoPath ? imageUrl(logoPath) : "";
+    if (logoUrl) { image.src = logoUrl; image.hidden = false; }
+    label.hidden = Boolean(logoUrl && config.logo_mode === "image_only");
+    brand.classList.toggle("has-custom-logo", Boolean(logoUrl));
+  }
+
+  const textFields = {
+    hardware: [
+      [".utility .wrap span:nth-child(1)","template_hardware_utility_1"],[".utility .wrap span:nth-child(2)","template_hardware_utility_2"],
+      [".headmain .search","template_hardware_search"],[".headmain .account","template_hardware_account"],
+      ...Array.from({length:5},(_,i)=>[".departments a:nth-child("+(i+1)+")","template_hardware_nav_"+(i+1)]),
+      [".promo-copy .eyebrow","template_hardware_hero_eyebrow"],[".promo-copy h1","template_hardware_hero_title"],[".promo-copy p","template_hardware_hero_description"],[".promo-copy .btn","template_hardware_hero_cta"],
+      [".sidecats strong","template_hardware_categories_title"],...Array.from({length:7},(_,i)=>[".sidecats a:nth-of-type("+(i+1)+")","template_hardware_category_"+(i+1)]),
+      [".products-head h2","template_hardware_products_title"],[".products-head .eyebrow","template_hardware_products_link"],
+      ...Array.from({length:3},(_,i)=>[[".product:nth-child("+(i+1)+") small","template_hardware_product_"+(i+1)+"_category"],[".product:nth-child("+(i+1)+") b","template_hardware_product_"+(i+1)+"_title"],[".product:nth-child("+(i+1)+") strong","template_hardware_product_"+(i+1)+"_price"]]).flat()
+    ],
+    fashion: [
+      ...Array.from({length:4},(_,i)=>[".masthead .navlinks a:nth-child("+(i+1)+")","template_fashion_nav_"+(i+1)]),
+      [".editorial-copy .eyebrow","template_fashion_hero_eyebrow"],[".editorial-copy h1","template_fashion_hero_title"],[".editorial-copy p","template_fashion_hero_description"],[".editorial-copy .btn","template_fashion_hero_cta"],
+      [".collection-intro .eyebrow","template_fashion_collection_eyebrow"],[".collection-intro h2","template_fashion_collection_title"],
+      ...Array.from({length:3},(_,i)=>[".look:nth-child("+(i+1)+") span","template_fashion_look_"+(i+1)])
+    ],
+    home: [
+      ...Array.from({length:4},(_,i)=>[".header .navlinks a:nth-child("+(i+1)+")","template_home_nav_"+(i+1)]),
+      [".header > b","template_home_header_action"],[".hero-copy .eyebrow","template_home_hero_eyebrow"],[".hero-copy h1","template_home_hero_title"],[".hero-copy p","template_home_hero_description"],[".hero-copy .btn","template_home_hero_cta"],
+      [".room-title .eyebrow","template_home_room_eyebrow"],[".room-title h2","template_home_room_title"],
+      ...Array.from({length:4},(_,i)=>[".room:nth-child("+(i+1)+")","template_home_room_"+(i+1)])
+    ]
+  };
+  for (const [selector,key] of textFields[template] || []) {
+    const node = root.querySelector(selector);
+    if (node && typeof content[key] === "string") node.textContent = content[key];
+  }
+
+  const linkFields = {
+    hardware: [...Array.from({length:5},(_,i)=>[".departments a:nth-child("+(i+1)+")","template_hardware_nav_link_"+(i+1)]),[".promo-copy .btn","template_hardware_hero_link"],...Array.from({length:7},(_,i)=>[".sidecats a:nth-of-type("+(i+1)+")","template_hardware_category_link_"+(i+1)]),[".products-head .eyebrow","template_hardware_catalog_link"]],
+    fashion: [...Array.from({length:4},(_,i)=>[".masthead .navlinks a:nth-child("+(i+1)+")","template_fashion_nav_link_"+(i+1)]),[".editorial-copy .btn","template_fashion_hero_link"],...Array.from({length:3},(_,i)=>[".look:nth-child("+(i+1)+")","template_fashion_look_link_"+(i+1)])],
+    home: [...Array.from({length:4},(_,i)=>[".header .navlinks a:nth-child("+(i+1)+")","template_home_nav_link_"+(i+1)]),[".hero-copy .btn","template_home_hero_link"],...Array.from({length:4},(_,i)=>[".room:nth-child("+(i+1)+")","template_home_room_link_"+(i+1)])]
+  };
+  for (const [selector,key] of linkFields[template] || []) {
+    const node = root.querySelector(selector);
+    const href = String(config.template_links?.[key] || "").trim();
+    if (node && /^(https?:|mailto:|tel:|#|\/|\.\/)/i.test(href)) node.setAttribute("href", href);
+  }
+
+  const imageFields = {
+    hardware: [[".promo-photo","template_hardware_hero_image"],...Array.from({length:3},(_,i)=>[".product:nth-child("+(i+1)+") img","template_hardware_product_"+(i+1)+"_image"])],
+    fashion: [[".editorial-photo","template_fashion_hero_image"],...Array.from({length:3},(_,i)=>[".look:nth-child("+(i+1)+")","template_fashion_look_"+(i+1)+"_image"])],
+    home: [[".hero-photo","template_home_hero_image"],...Array.from({length:4},(_,i)=>[".room:nth-child("+(i+1)+")","template_home_room_"+(i+1)+"_image"])]
+  };
+  for (const [selector,key] of imageFields[template] || []) {
+    const node = root.querySelector(selector);
+    const path = String(config.template_images?.[key] || "").trim();
+    const url = path ? imageUrl(path) : "";
+    if (node && url) {
+      if (node.tagName === "IMG") node.src = url;
+      else node.style.backgroundImage = 'url("' + url.replace(/"/g,"%22") + '")';
+    }
+  }
+}
 function applyHomepageSettings() {
   let config = { ...HOME_DEFAULTS, ...(homepageSettings || {}) };
   const previewParams = new URLSearchParams(window.location.search);
