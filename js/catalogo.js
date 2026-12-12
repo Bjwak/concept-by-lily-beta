@@ -376,7 +376,7 @@ function renderRestaurantMenu(list){
   <div class="restaurant-menu-list">${group.products.map(product=>{
    const selectedVariant=variant(product),stock=Number(selectedVariant?.stock||0),made=product.saleMode==="made_to_order",off=!selectedVariant||(!made&&stock<=0),cover=catalogCover(product),coverUrl=cover?url(cover.image_path):"";
    const description=String(product.description||"").trim();
-   return `<button type="button" class="restaurant-menu-item ${off?"is-unavailable":""}" data-open="${esc(product.id)}" aria-label="Ver detalles y fotografías de ${esc(product.name)}">
+   return `<button type="button" class="restaurant-menu-item ${off?"is-unavailable":""} ${coverUrl?"":"has-no-image"}" data-open="${esc(product.id)}" aria-label="Ver detalles y fotografías de ${esc(product.name)}">
     ${coverUrl?`<span class="restaurant-menu-item-image"><img src="${esc(coverUrl)}" alt="" loading="lazy"></span>`:""}
     <span class="restaurant-menu-item-copy"><span class="restaurant-menu-item-name">${esc(product.name)}</span>${description&&catalogSettings.show_descriptions?`<span class="restaurant-menu-item-description">${esc(description)}</span>`:""}${catalogSettings.show_stock?(made?`<span class="restaurant-menu-item-note">Por encargo · ${product.minimumPreparationDays} día(s) de preparación</span>`:off?'<span class="restaurant-menu-item-note is-sold-out">AGOTADO</span>':""):""}</span>
     ${catalogSettings.show_prices?`<span class="restaurant-menu-item-price">${priceMarkup(product,selectedVariant)}</span>`:""}
