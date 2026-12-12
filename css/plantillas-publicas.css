@@ -700,3 +700,27 @@ body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve
   body[data-page-template="restaurant"] .site-header .main-nav { position:relative!important; inset:auto!important; order:2!important; width:100%!important; flex-wrap:wrap!important; gap:12px 18px!important; }
   body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve-link { position:static!important; transform:none!important; }
 }
+
+
+/* Paridad con la vista previa: la identidad cargada del negocio ocupa el visual principal del hero. */
+.template-hero-photo.has-business-logo {
+  display:grid!important;
+  place-items:center!important;
+  background-image:none!important;
+  background-color:transparent!important;
+  background-size:contain!important;
+  overflow:hidden;
+}
+.template-hero-photo .template-hero-business-logo {
+  display:block;
+  width:min(82%, 440px);
+  height:min(82%, 440px);
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  object-position:center;
+  filter:drop-shadow(0 18px 28px rgba(25,35,28,.14));
+}
+@media(max-width:760px) {
+  .template-hero-photo .template-hero-business-logo { width:min(78%, 310px); height:min(78%, 310px); }
+}
