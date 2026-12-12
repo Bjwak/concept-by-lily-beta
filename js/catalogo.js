@@ -19,6 +19,7 @@ async function callPublicOrderGateway(action,phone,args={}){
 }
 const cfg=window.CATALOG_CONFIG || {},$=id=>document.getElementById(id);
 let publicBusinessContext = null;
+let catalogPageTemplate = "original";
 
 // Mantiene el acceso al inicio fuera de cualquier contenedor/estilo de tienda.
 // Se fuerza inline para evitar que personalizaciones de cada catálogo lo sobrescriban.
@@ -261,7 +262,7 @@ function renderContactElements(){
   contact.href=`https://wa.me/${digits}`;
  }else if(contact){contact.remove();}
 }
-function renderCategories(){ $("categoryNav").innerHTML=[`<button class="category-btn ${activeCategory==="all"?"active":""}" data-category="all">Todos</button>`,...categories.map(c=>`<button class="category-btn ${activeCategory===c.id?"active":""}" data-category="${esc(c.id)}">${esc(c.name)}</button>`)].join("");$("categoryNav").querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.category;renderCategories();renderProducts()})}
+function renderCategories(){ const allLabel=catalogPageTemplate==="restaurant"?"Toda la carta":"Todos";$("categoryNav").innerHTML=[`<button class="category-btn ${activeCategory==="all"?"active":""}" data-category="all">${allLabel}</button>`,...categories.map(c=>`<button class="category-btn ${activeCategory===c.id?"active":""}" data-category="${esc(c.id)}">${esc(c.name)}</button>`)].join("");$("categoryNav").querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.category;renderCategories();renderProducts()})}
 function options(p,k,s){const vals=[...new Set(p.variants.map(v=>attrs(v)[k]).filter(x=>x!=null).map(String))],color=isColorAttribute(k),colors=new Map(p.colors.map(c=>[norm(c.name),c]));return `<div class="variant-group"><span class="variant-label">${esc(k)}</span><div class="${color?"color-options":"value-options"}">${vals.map(val=>{const ok=p.variants.some(v=>Number(v.stock)>0&&matches(v,s,k,val)),sel=String(s[k]??"")===val,c=colors.get(norm(val));return `<button type="button" class="${color?"color-option":"value-option"} ${sel?"selected":""} ${ok?"":"sold-out"}" data-attr="${esc(k)}" data-val="${esc(val)}" ${color?`style="--swatch:${esc(c?.hex_code||"#b9a5aa")}" title="${esc(val+(ok?"":" · AGOTADO"))}"`:""}>${color?'<span class="swatch"></span><span class="sr-only">'+esc(val)+(ok?'':' · AGOTADO')+'</span>':esc(val)+(ok?"":' <small class="variant-stock-soldout">AGOTADO</small>')}</button>`}).join("")}</div></div>`}
 function catalogCover(p){
  // Portada independiente de las galerías por color y variante.
@@ -360,14 +361,50 @@ function renderQuickView(id){
  body.querySelector("[data-modal-add]")?.addEventListener("click",e=>add(id,e.currentTarget));
 }
 function closeQuickView(fromPopState=false){const modal=$("quickViewModal");if(!modal.classList.contains("open"))return;modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");quickViewProductId=null;if(quickViewHistoryOpen){quickViewHistoryOpen=false;if(!fromPopState)history.back();}}
+function renderRestaurantMenu(list){
+ const categoryOrder=new Map(categories.map((category,index)=>[category.id,index]));
+ const grouped=new Map();
+ list.forEach(product=>{
+  const key=product.category_id||"uncategorized";
+  if(!grouped.has(key))grouped.set(key,{name:product.category?.name||"Nuestra carta",products:[]});
+  grouped.get(key).products.push(product);
+ });
+ const groups=[...grouped.entries()].sort((a,b)=>(categoryOrder.get(a[0])??9999)-(categoryOrder.get(b[0])??9999)||a[1].name.localeCompare(b[1].name,"es"));
+ $("productsContainer").classList.add("restaurant-menu-products");
+ $("productsContainer").innerHTML=groups.map(([id,group])=>`<section class="restaurant-menu-category" data-category-group="${esc(id)}">
+  <header class="restaurant-menu-category-heading"><span>DE NUESTRA COCINA</span><h2>${esc(group.name)}</h2><i aria-hidden="true"></i></header>
+  <div class="restaurant-menu-list">${group.products.map(product=>{
+   const selectedVariant=variant(product),stock=Number(selectedVariant?.stock||0),made=product.saleMode==="made_to_order",off=!selectedVariant||(!made&&stock<=0),cover=catalogCover(product),coverUrl=cover?url(cover.image_path):"";
+   const description=String(product.description||"").trim();
+   return `<button type="button" class="restaurant-menu-item ${off?"is-unavailable":""} ${coverUrl?"":"has-no-image"}" data-open="${esc(product.id)}" aria-label="Ver detalles y fotografías de ${esc(product.name)}">
+    ${coverUrl?`<span class="restaurant-menu-item-image"><img src="${esc(coverUrl)}" alt="" loading="lazy"></span>`:""}
+    <span class="restaurant-menu-item-copy"><span class="restaurant-menu-item-name">${esc(product.name)}</span>${description&&catalogSettings.show_descriptions?`<span class="restaurant-menu-item-description">${esc(description)}</span>`:""}${catalogSettings.show_stock?(made?`<span class="restaurant-menu-item-note">Por encargo · ${product.minimumPreparationDays} día(s) de preparación</span>`:off?'<span class="restaurant-menu-item-note is-sold-out">AGOTADO</span>':""):""}</span>
+    ${catalogSettings.show_prices?`<span class="restaurant-menu-item-price">${priceMarkup(product,selectedVariant)}</span>`:""}
+   </button>`;
+  }).join("")}</div></section>`).join("");
+ $("productsContainer").querySelectorAll("[data-open]").forEach(button=>button.onclick=()=>{quickViewImageIndex=0;renderQuickView(button.dataset.open)});
+}
+function renderRestaurantMenuHeader(){
+ const header=document.querySelector(".site-header");
+ if(!header||catalogPageTemplate!=="restaurant")return;
+ const brand=cfg.storeName||publicBusinessContext?.businessName||catalogSettings.brand_name||"Restaurante";
+ const logo=publicBusinessContext?.logoUrl||"";
+ header.classList.add("restaurant-menu-header");
+ header.innerHTML=`<div class="restaurant-menu-masthead"><a class="restaurant-menu-brand" href="${esc(publicBusinessUrl("./",{},publicBusinessContext))}">${logo?`<img src="${esc(logo)}" alt="Logo de ${esc(brand)}">`:""}<span>${esc(brand)}</span></a><span class="restaurant-menu-label">CARTA DIGITAL</span></div>`;
+ const search=$("productSearch");if(search)search.placeholder="Buscar platillos...";
+ const modal=$("quickViewModal");if(modal)modal.setAttribute("aria-label","Detalle del platillo");
+ document.title=brand+" | Menú";
+}
 function renderProducts(){
  const q=norm($("productSearch").value);
  const list=products.filter(p=>(p.saleMode==='made_to_order'||catalogSettings.show_out_of_stock||p.variants.some(v=>Number(v.stock)>0))&&(activeCategory==="all"||p.category_id===activeCategory)&&norm([p.name,p.description,p.category?.name].join(" ")).includes(q));
- $("productCount").textContent=`${list.length} ${list.length===1?"producto":"productos"}`;
+ $("productCount").textContent=catalogPageTemplate==="restaurant"?`${list.length} ${list.length===1?"platillo":"platillos"}`:`${list.length} ${list.length===1?"producto":"productos"}`;
  if(!list.length){
   $("productsContainer").innerHTML=`<div class="empty-state"><h2>${products.length?"No encontramos productos":"Estamos preparando esta colección"}</h2><p>${products.length?"Prueba con otra búsqueda o categoría.":"Pronto encontrarás aquí los productos disponibles."}</p></div>`;
   return;
  }
+ if(catalogPageTemplate==="restaurant"){renderRestaurantMenu(list);return;}
+ $("productsContainer").classList.remove("restaurant-menu-products");
  const categoryOrder=new Map(categories.map((category,index)=>[category.id,index]));
  const grouped=new Map();
  list.forEach(product=>{
@@ -615,6 +652,12 @@ const orderStatusLabels={pending_confirmation:"Pendiente de confirmación",confi
 async function share(){try{if(!registeredOrder?.id||!$("invoiceArea").querySelector(".invoice-saved"))throw new Error("Primero registra el pedido para poder compartir su comprobante.");if(!window.html2canvas)throw Error("No se cargó html2canvas");const canvas=await html2canvas($("invoiceArea"),{backgroundColor:"#fff",scale:2}),blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob)throw Error("No se generó la imagen");const safeBusinessName=String(publicBusinessContext?.businessName||"Tienda").replace(/[^a-z0-9_-]+/gi,"-");const file=new File([blob],"Pedido-"+safeBusinessName+".png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"Pedido "+(publicBusinessContext?.businessName||"Tienda"),text:"Hola, me gustaría realizar este pedido."});else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;a.click();URL.revokeObjectURL(u);alert("La proforma se descargó. Puedes adjuntarla en WhatsApp.")}}catch(e){if(!String(e.message).toLowerCase().includes("cancel")){console.error(e);alert("No fue posible compartir la proforma.")}}}
 async function resolveCatalogStore(){
  publicBusinessContext=await resolvePublicBusiness(supabase);
+ const homepageConfigResult=await supabase.from("homepage_settings").select("settings").eq("business_id",publicBusinessContext.businessId).maybeSingle();
+ if(homepageConfigResult.error)throw new Error("No se pudo identificar la plantilla pública del negocio: "+homepageConfigResult.error.message);
+ const requestedTemplate=String(homepageConfigResult.data?.settings?.page_template||"original").trim().toLowerCase();
+ catalogPageTemplate=["original","restaurant","hardware","fashion","home"].includes(requestedTemplate)?requestedTemplate:"original";
+ document.documentElement.dataset.catalogTemplate=catalogPageTemplate;
+ document.body.dataset.catalogTemplate=catalogPageTemplate;
  applyPublicBusinessIdentity(publicBusinessContext);
  catalogSettings.brand_name=publicBusinessContext.businessName;
  const backHome=document.querySelector(".back-home");
@@ -706,6 +749,7 @@ async function load(){
   if(settingsResult.data?.settings)catalogSettings={...catalogSettings,...settingsResult.data.settings};
   else catalogSettings={...catalogSettings,brand_name:cfg.storeName||publicBusinessContext.businessName,whatsapp_number:"",instagram_url:"",facebook_url:"",show_footer:false,show_whatsapp_contact:false};
   applyCatalogSettings();
+  renderRestaurantMenuHeader();
   enforceFixedBackHome();
   document.documentElement.classList.remove("catalog-theme-pending");
   // La consulta no necesita cargar productos, variantes ni carrito.
