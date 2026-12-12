@@ -179,7 +179,7 @@ function renderStaticPublicTemplate(template) {
   };
   main.innerHTML = layouts[template];
   const nav = document.querySelector(".site-header .main-nav");
-  if (nav) nav.innerHTML = template === "restaurant" ? '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#contacto">' + copy.nav[2] + '</a><a href="#contacto">' + copy.nav[3] + '</a><a class="restaurant-reserve-link" href="#colecciones">' + copy.nav[4] + '</a>' : '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#footer-description">' + copy.nav[2] + '</a><a href="catalogo/index.html#orderTracking">' + copy.nav[3] + '</a>';
+  if (nav) nav.innerHTML = template === "restaurant" ? '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#contacto">' + copy.nav[2] + '</a><a href="#contacto">' + copy.nav[3] + '</a><a class="restaurant-reserve-link" href="#colecciones">' + copy.nav[4] + '</a>' : template === "hardware" ? copy.nav.map((label,index)=>'<a href="#colecciones">' + label + '</a>').join("") : '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#footer-description">' + copy.nav[2] + '</a><a href="catalogo/index.html#orderTracking">' + copy.nav[3] + '</a>';
 }
 
 function applyHomepageSettings() {
