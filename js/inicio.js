@@ -162,9 +162,13 @@ const PUBLIC_TEMPLATE_COPY = {
   home: { nav:["Ambientes","Muebles","Decoración","Inspiración"], heroEyebrow:"DISEÑO PARA VIVIR MEJOR", heroTitle:"Espacios que cuentan tu historia.", heroDescription:"Encuentra piezas que combinan comodidad, materiales naturales y diseño atemporal. Inspírate y transforma cada rincón de tu hogar.", heroCta:"Explorar ambientes", heroNote:"ENCUENTRA TU ESTILO", collectionsEyebrow:"ENCUENTRA TU ESTILO", collectionsTitle:"Ideas para cada espacio", collectionsAside:"TODOS LOS AMBIENTES ↗", newEyebrow:"NUEVOS DETALLES", newTitle:"Piezas para descubrir", newAside:"Novedades para renovar tus espacios.", closing:"Los pequeños detalles hacen que un espacio se sienta como hogar." },
 };
 
-function renderStaticPublicTemplate(template) {
+function renderStaticPublicTemplate(template, config = {}) {
   if (template === "original" || !PUBLIC_TEMPLATE_COPY[template]) return;
-  const copy = PUBLIC_TEMPLATE_COPY[template];
+  const copy = { ...PUBLIC_TEMPLATE_COPY[template], nav: [...PUBLIC_TEMPLATE_COPY[template].nav] };
+  const templateContent = config.template_content || {};
+  const navFieldPrefix = 'template_' + template + '_nav_';
+  copy.nav = copy.nav.map((value,index) => templateContent[navFieldPrefix + (index + 1)] ?? value);
+  if (template === "restaurant" && typeof templateContent.template_restaurant_reserve === "string") copy.nav[4] = templateContent.template_restaurant_reserve;
   const main = document.querySelector("main");
   if (!main) return;
   const heroCopy = '<div class="template-hero-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p class="intro-copy" id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' <span aria-hidden="true">↗</span></a><span class="template-hero-note" id="hero-note">' + copy.heroNote + '</span></div>';
@@ -207,7 +211,7 @@ function applyHomepageSettings() {
 
   document.body.dataset.pageTemplate = pageTemplate;
   document.documentElement.dataset.pageTemplate = pageTemplate;
-  if (presetTemplate) renderStaticPublicTemplate(pageTemplate);
+  if (presetTemplate) renderStaticPublicTemplate(pageTemplate, config);
   const palette = HOME_PALETTES[config.palette_id] || GENERIC_HOME_PALETTE;
   document.documentElement.dataset.homePalette = config.palette_id || "omnira_default";
   Object.entries(palette).forEach(([key,value]) => document.documentElement.style.setProperty('--home-palette-'+key,value));
