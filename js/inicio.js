@@ -212,6 +212,19 @@ function applyHomepageSettings() {
   document.body.dataset.pageTemplate = pageTemplate;
   document.documentElement.dataset.pageTemplate = pageTemplate;
   if (presetTemplate) renderStaticPublicTemplate(pageTemplate, config);
+  if (presetTemplate) {
+    const templateHeroKey = 'template_' + pageTemplate + '_hero_image';
+    const templateHeroPath = config.template_images?.[templateHeroKey] || '';
+    const templateHero = document.querySelector('.template-hero-photo');
+    if (templateHero && templateHeroPath) {
+      const url = imageUrl(templateHeroPath);
+      if (url) {
+        templateHero.style.backgroundImage = 'linear-gradient(0deg,rgba(0,0,0,.08),rgba(0,0,0,.08)),url("' + url.replace(/"/g,'%22') + '")';
+        templateHero.style.backgroundSize = 'cover';
+        templateHero.style.backgroundPosition = 'center';
+      }
+    }
+  }
   const palette = HOME_PALETTES[config.palette_id] || GENERIC_HOME_PALETTE;
   document.documentElement.dataset.homePalette = config.palette_id || "omnira_default";
   Object.entries(palette).forEach(([key,value]) => document.documentElement.style.setProperty('--home-palette-'+key,value));
