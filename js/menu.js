@@ -43,8 +43,10 @@ function renderDishes(){
  const filtered=dishes.filter(dish=>(activeCategory==="all"||(dish.category_id||"uncategorized")===activeCategory)&&(!query||(dish.name+" "+(dish.description||"")+" "+(dish.category?.name||"")).toLocaleLowerCase("es").includes(query)));
  const groups=new Map();
  filtered.forEach(dish=>{const id=dish.category_id||"uncategorized";if(!groups.has(id))groups.set(id,{name:dish.category?.name||"Nuestra carta",items:[]});groups.get(id).items.push(dish);});
- if(!filtered.length){$("menuDishes").innerHTML='<div class="menu-empty"><h2>No encontramos platillos</h2><p>Prueba con otra búsqueda o categoría.</p></div>';return;}
- $("menuDishes").innerHTML=[...groups.entries()].map(([id,group])=>'<section class="menu-category-section"><header class="menu-section-heading"><small>DE NUESTRA COCINA</small><h2>'+esc(group.name)+'</h2></header><div class="menu-dish-list">'+group.items.map(dish=>{
+ if(!filtered.length){$("menuDishes").classList.toggle("layout-columns",menu.layout==="columns");$("menuDishes").innerHTML='<div class="menu-empty"><h2>No encontramos platillos</h2><p>Prueba con otra búsqueda o categoría.</p></div>';return;}
+ const columns=menu.layout==="columns";
+ $("menuDishes").classList.toggle("layout-columns",columns);
+ $("menuDishes").innerHTML=[...groups.entries()].map(([id,group])=>'<section class="menu-category-section"><header class="menu-section-heading"><small>'+(columns?'CATEGORÍA':'DE NUESTRA COCINA')+'</small><h2>'+esc(group.name)+'</h2></header><div class="menu-dish-list">'+group.items.map(dish=>{
   const images=dish.images||[],cover=images.find(image=>image.is_catalog_cover)||images.find(image=>image.is_primary)||images[0],available=dish.sale_mode==="made_to_order"||dish.stock>0;
   const photo=menu.show_photos!==false&&cover?'<span class="menu-dish-photo"><img src="'+esc(imageUrl(cover.image_path))+'" alt="" loading="lazy"></span>':'';
   const description=menu.show_descriptions!==false&&dish.description?'<span class="menu-dish-description">'+esc(dish.description)+'</span>':'';
