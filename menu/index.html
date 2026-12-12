@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f3ed">
+<title>Menú</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/menu.css?v=20261212-01">
+<script type="module" src="../js/menu.js?v=20261212-01"></script>
+</head>
+<body class="menu-page">
+<div class="menu-topline"><span id="menuBusinessLabel">MENÚ DIGITAL</span><span id="menuHoursLabel"></span></div>
+<header class="menu-header">
+ <a class="menu-brand" id="menuBrand" href="../"><img id="menuLogo" alt="" hidden><span id="menuBusinessName">Restaurante</span></a>
+ <a class="menu-contact" id="menuContact" href="#" hidden>Contactar <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+ <section class="menu-intro">
+  <p class="menu-eyebrow" id="menuEyebrow">COCINA HECHA PARA DISFRUTAR</p>
+  <h1 id="menuTitle">Nuestra carta</h1>
+  <p id="menuSubtitle">Una selección de sabores preparados para compartir.</p>
+  <div class="menu-intro-rule"><span></span><small id="menuIntroNote">FRESCO · DELICIOSO · HECHO CON CARIÑO</small><span></span></div>
+ </section>
+ <section class="menu-controls" id="menuControls">
+  <label class="menu-search" id="menuSearchWrap"><span aria-hidden="true">⌕</span><input id="menuSearch" type="search" placeholder="Buscar en el menú..." aria-label="Buscar platillos"></label>
+  <nav class="menu-categories" id="menuCategories" aria-label="Categorías del menú"></nav>
+ </section>
+ <section class="menu-dishes" id="menuDishes" aria-live="polite"><p class="menu-loading">Preparando nuestra carta…</p></section>
+</main>
+<footer class="menu-footer" id="menuFooter"><span id="menuFooterName"></span><small>MENÚ DIGITAL</small></footer>
+<div class="dish-gallery" id="dishGallery" hidden role="dialog" aria-modal="true" aria-label="Fotografías del platillo">
+ <button class="gallery-close" id="galleryClose" type="button" aria-label="Cerrar">×</button>
+ <button class="gallery-arrow gallery-previous" id="galleryPrevious" type="button" aria-label="Imagen anterior">‹</button>
+ <figure><img id="galleryImage" alt=""><figcaption><strong id="galleryDishName"></strong><span id="galleryCounter"></span></figcaption></figure>
+ <button class="gallery-arrow gallery-next" id="galleryNext" type="button" aria-label="Imagen siguiente">›</button>
+</div>
+</body>
+</html>
