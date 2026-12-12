@@ -175,9 +175,10 @@ function renderStaticPublicTemplate(template, config = {}) {
   const collections = '<section class="collections ' + template + '-collections" id="colecciones" aria-labelledby="collections-title" data-home-section="collections"><div class="section-heading"><div><p class="eyebrow" id="collections-eyebrow">' + copy.collectionsEyebrow + '</p><h2 id="collections-title">' + copy.collectionsTitle + '</h2></div><p class="section-aside" id="collectionsAside">' + copy.collectionsAside + '</p></div><div class="collection-grid"></div></section>';
   const arrivals = '<section class="new-arrivals ' + template + '-arrivals" id="novedades" aria-labelledby="new-title" data-home-section="new_arrivals"><div class="section-heading"><div><p class="eyebrow" id="new-eyebrow">' + copy.newEyebrow + '</p><h2 id="new-title">' + copy.newTitle + '</h2></div><p class="section-aside" id="new-aside">' + copy.newAside + '</p></div><p id="newProductsMessage" class="new-products-message" role="status">Estamos buscando las últimas novedades…</p><div id="newProducts" class="new-products-grid" aria-live="polite"></div></section>';
   const closing = '<section class="closing ' + template + '-closing" id="contacto" data-home-section="closing"><span class="closing-symbol" aria-hidden="true">✦</span><p id="closing-text">' + copy.closing + '</p><span class="closing-brand" id="closing-brand"></span></section>';
+  const hardwareUtility = '<div class="template-hardware-utility"><span>' + escapeHtml(templateContent.template_hardware_utility_1 || 'ASESORÍA PARA TUS PROYECTOS') + '</span><span>' + escapeHtml(templateContent.template_hardware_utility_2 || 'Atención y soporte · Managua') + '</span></div>';
   const layouts = {
     restaurant: '<section class="template-restaurant-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo restaurant-photo" role="img" aria-label="Interior de restaurante"></div></section><section class="restaurant-menu" id="colecciones" aria-labelledby="collections-title" data-home-section="collections"><div class="dish-heading"><div><p class="eyebrow" id="collections-eyebrow">DE NUESTRA COCINA</p><h2 id="collections-title">Favoritos de la casa</h2></div><p class="section-aside" id="collectionsAside">Una selección preparada para compartir.</p></div><p id="newProductsMessage" class="restaurant-menu-message" role="status">Estamos preparando el menú…</p><div id="newProducts" class="restaurant-dish-grid" aria-live="polite"></div></section>',
-    hardware: '<section class="template-hardware-hero" data-home-section="hero"><div class="template-hero-copy hardware-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' ↗</a><span class="template-hero-note" id="hero-note">' + copy.heroNote + '</span></div><div class="template-hero-photo hardware-photo" role="img" aria-label="Herramientas y materiales"></div></section>' + collections + arrivals + closing,
+    hardware: hardwareUtility + '<section class="template-hardware-hero" data-home-section="hero"><div class="template-hero-copy hardware-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' ↗</a><span class="template-hero-note" id="hero-note">' + copy.heroNote + '</span></div><div class="template-hero-photo hardware-photo" role="img" aria-label="Herramientas y materiales"></div></section>' + collections + arrivals + closing,
     fashion: '<section class="template-fashion-hero" data-home-section="hero"><div class="template-hero-photo fashion-photo" role="img" aria-label="Colección de moda"></div>' + heroCopy + '</section><div class="fashion-side-note">COLECCIONES SELECCIONADAS · ESTILO PERSONAL</div>' + collections + arrivals + closing,
     home: '<div class="home-welcome-band"><span>BIENVENIDO A TU ESPACIO</span><span>INSPIRACIÓN PARA CADA DÍA</span></div><section class="template-home-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo home-photo" role="img" aria-label="Ambiente de hogar"></div></section>' + collections + arrivals + closing
   };
@@ -207,15 +208,8 @@ function applyHomepageSettings() {
   const presetTemplate = pageTemplate !== "original";
   const savedDesignProfile = homepageSettings?.design_profiles?.[pageTemplate];
   if (presetTemplate && savedDesignProfile && typeof savedDesignProfile === "object") {
-    // Los perfiles por plantilla pueden no tener un logo propio. En ese caso,
-    // conservar el logo general de la portada en vez de ocultar el que ya cargó el negocio.
-    const globalLogoPath = config.logo_image_path
-      || homepageSettings?.design_profiles?.original?.logo_image_path
-      || "";
+    // Cada plantilla conserva su propio logo. No heredar el logo del negocio ni el de Omnira Original.
     config = { ...config, ...savedDesignProfile };
-    if (!String(config.logo_image_path || "").trim() && String(globalLogoPath || "").trim()) {
-      config.logo_image_path = globalLogoPath;
-    }
   }
   // Cada perfil conserva su propia paleta, imágenes y ajustes editables.
 
