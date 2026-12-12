@@ -168,20 +168,26 @@ function renderStaticPublicTemplate(template, config = {}) {
   const main = document.querySelector("main");
   if (!main) return;
 
-  // Restaurante ya comparte la composición pública aprobada. Los otros tres
-  // diseños usan la misma composición literal del editor para evitar que
-  // preview y publicación mantengan dos estructuras distintas.
-  if (!["hardware", "fashion", "home"].includes(template)) {
+  // Restaurante conserva exactamente su renderizador público actual.
+  if (template === "restaurant") {
     const copy = { ...PUBLIC_TEMPLATE_COPY[template], nav: [...PUBLIC_TEMPLATE_COPY[template].nav] };
     const templateContent = config.template_content || {};
     const navFieldPrefix = "template_" + template + "_nav_";
     copy.nav = copy.nav.map((value,index) => templateContent[navFieldPrefix + (index + 1)] ?? value);
-    if (template === "restaurant" && typeof templateContent.template_restaurant_reserve === "string") copy.nav[4] = templateContent.template_restaurant_reserve;
+    if (typeof templateContent.template_restaurant_reserve === "string") copy.nav[4] = templateContent.template_restaurant_reserve;
     const heroCopy = '<div class="template-hero-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p class="intro-copy" id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' <span aria-hidden="true">↗</span></a><span class="template-hero-note" id="hero-note">' + copy.heroNote + '</span></div>';
-    const collections = '<section class="collections ' + template + '-collections" id="colecciones" aria-labelledby="collections-title" data-home-section="collections"><div class="section-heading"><div><p class="eyebrow" id="collections-eyebrow">' + copy.collectionsEyebrow + '</p><h2 id="collections-title">' + copy.collectionsTitle + '</h2></div><p class="section-aside" id="collectionsAside">' + copy.collectionsAside + '</p></div><div class="collection-grid"></div></section>';
-    const arrivals = '<section class="new-arrivals ' + template + '-arrivals" id="novedades" aria-labelledby="new-title" data-home-section="new_arrivals"><div class="section-heading"><div><p class="eyebrow" id="new-eyebrow">' + copy.newEyebrow + '</p><h2 id="new-title">' + copy.newTitle + '</h2></div><p class="section-aside" id="new-aside">' + copy.newAside + '</p></div><p id="newProductsMessage" class="new-products-message" role="status">Estamos buscando las últimas novedades…</p><div id="newProducts" class="new-products-grid" aria-live="polite"></div></section>';
-    const closing = '<section class="closing ' + template + '-closing" id="contacto" data-home-section="closing"><span class="closing-symbol" aria-hidden="true">✦</span><p id="closing-text">' + copy.closing + '</p><span class="closing-brand" id="closing-brand"></span></section>';
-    main.innerHTML = '<div class="approved-homepage-template site ' + template + '">' + (template === "restaurant" ? '<section class="template-restaurant-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo restaurant-photo" role="img" aria-label="Interior de restaurante"></div></section><section class="restaurant-menu" id="colecciones" aria-labelledby="collections-title" data-home-section="collections"><div class="dish-heading"><div><p class="eyebrow" id="collections-eyebrow">DE NUESTRA COCINA</p><h2 id="collections-title">Favoritos de la casa</h2></div><p class="section-aside" id="collectionsAside">Una selección preparada para compartir.</p></div><p id="newProductsMessage" class="restaurant-menu-message" role="status">Estamos preparando el menú…</p><div id="newProducts" class="restaurant-dish-grid" aria-live="polite"></div></section>' : '') + '</div>';
+    main.innerHTML = '<section class="template-restaurant-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo restaurant-photo" role="img" aria-label="Interior de restaurante"></div></section><section class="restaurant-menu" id="colecciones" aria-labelledby="collections-title" data-home-section="collections"><div class="dish-heading"><div><p class="eyebrow" id="collections-eyebrow">DE NUESTRA COCINA</p><h2 id="collections-title">Favoritos de la casa</h2></div><p class="section-aside" id="collectionsAside">Una selección preparada para compartir.</p></div><p id="newProductsMessage" class="restaurant-menu-message" role="status">Estamos preparando el menú…</p><div id="newProducts" class="restaurant-dish-grid" aria-live="polite"></div></section>';
+    const nav = document.querySelector(".site-header .main-nav");
+    if (nav) nav.innerHTML = '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#contacto">' + copy.nav[2] + '</a><a href="#contacto">' + copy.nav[3] + '</a><a class="restaurant-reserve-link" href="#colecciones">' + copy.nav[4] + '</a>';
+    const publicTemplateLinks = config.template_links || {};
+    const publicLinkKeys = ["template_restaurant_nav_link_1","template_restaurant_nav_link_2","template_restaurant_nav_link_3","template_restaurant_nav_link_4","template_restaurant_reserve_link"];
+    nav?.querySelectorAll("a").forEach((link,index) => {
+      const value = String(publicTemplateLinks[publicLinkKeys[index]] || "").trim();
+      if (/^(https?:|mailto:|tel:|#|\\/|\\.\\/)/i.test(value)) link.href = value;
+    });
+    const heroLinkValue = String(publicTemplateLinks.template_restaurant_hero_link || "").trim();
+    const heroLink = main.querySelector(".primary-link");
+    if (heroLink && /^(https?:|mailto:|tel:|#|\\/|\\.\\/)/i.test(heroLinkValue)) heroLink.href = heroLinkValue;
     return;
   }
 
