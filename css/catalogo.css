@@ -1847,3 +1847,7 @@ body,button,input,select,textarea{font-family:var(--catalog-font)!important}
   .restaurant-menu-item-description { font-size: 11px; }
   .restaurant-menu-item-price { font-size: 12px; }
 }
+
+.restaurant-menu-item:not(:has(.restaurant-menu-item-image)) {
+  grid-template-columns: minmax(0,1fr) auto;
+}
