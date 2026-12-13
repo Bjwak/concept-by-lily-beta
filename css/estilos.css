@@ -1276,3 +1276,13 @@ body.homepage-config-loading main,body.homepage-config-loading .site-header,body
 .intro-visual .visual-main img{object-fit:cover!important;object-position:center!important;transform:translate(var(--hero-image-offset-x,0%),var(--hero-image-offset-y,0%)) scale(var(--hero-image-zoom,1.07))!important;transform-origin:center!important}
 .intro-visual[data-hero-shape="oval"] .visual-main{width:74%!important;height:auto!important;aspect-ratio:4/5!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important}
 .intro-visual[data-hero-shape="oval"]:before{width:88%!important;height:112%!important}
+
+
+/* Public hero: keep the business-logo fallback framed exactly like the editor preview. */
+.intro-visual .visual-main img[data-public-hero-fallback="business-logo"]{
+  object-fit:contain!important;
+  object-position:center!important;
+  padding:7%!important;
+  transform:none!important;
+  filter:none!important;
+}
