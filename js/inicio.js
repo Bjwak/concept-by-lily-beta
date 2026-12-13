@@ -195,8 +195,19 @@ function renderStaticPublicTemplate(template, config = {}) {
   if (!markup) return;
   const oldHeader = document.querySelector(".site-header");
   const oldFooter = document.querySelector(".site-footer");
-  if (oldHeader) oldHeader.hidden = true;
-  if (oldFooter) oldFooter.hidden = true;
+  // Las plantillas editoriales ya incluyen su propio encabezado y pie.
+  // El CSS de cada diseño puede redefinir display en .site-header/.site-footer,
+  // por lo que el atributo hidden por sí solo no basta para ocultar el shell genérico.
+  if (oldHeader) {
+    oldHeader.hidden = true;
+    oldHeader.style.setProperty("display", "none", "important");
+    oldHeader.setAttribute("aria-hidden", "true");
+  }
+  if (oldFooter) {
+    oldFooter.hidden = true;
+    oldFooter.style.setProperty("display", "none", "important");
+    oldFooter.setAttribute("aria-hidden", "true");
+  }
   main.classList.add("approved-template-host");
   main.innerHTML = '<div class="approved-homepage-template site ' + template + '">' + markup + '</div>';
 
@@ -211,21 +222,37 @@ function renderStaticPublicTemplate(template, config = {}) {
   if (brand) {
     const defaultBrand = brand.textContent.trim();
     brand.textContent = "";
-    const image = document.createElement("img");
-    image.dataset.publicTemplateLogo = "true";
-    image.alt = "Logo de marca";
-    image.hidden = true;
     const label = document.createElement("span");
     label.dataset.publicTemplateBrandText = "true";
     label.textContent = String(content["template_" + template + "_brand"] || defaultBrand);
-    brand.append(image, label);
+    brand.appendChild(label);
     brand.dataset.logoPosition = ["left","center","right"].includes(config.logo_position) ? config.logo_position : "center";
     brand.dataset.logoSize = ["small","medium","large"].includes(config.logo_size) ? config.logo_size : "medium";
+
+    // No crear un <img> vacío ni mostrar un alt-text si esta plantilla no tiene logo.
     const logoPath = String(config.logo_image_path || "").trim();
     const logoUrl = logoPath ? imageUrl(logoPath) : "";
-    if (logoUrl) { image.src = logoUrl; image.hidden = false; }
-    label.hidden = Boolean(logoUrl && config.logo_mode === "image_only");
-    brand.classList.toggle("has-custom-logo", Boolean(logoUrl));
+    if (logoUrl) {
+      const image = document.createElement("img");
+      image.dataset.publicTemplateLogo = "true";
+      image.alt = "";
+      image.hidden = true;
+      image.addEventListener("error", () => {
+        image.remove();
+        brand.classList.remove("has-custom-logo");
+        label.hidden = false;
+      }, { once: true });
+      image.addEventListener("load", () => {
+        image.hidden = false;
+        label.hidden = config.logo_mode === "image_only";
+      }, { once: true });
+      brand.prepend(image);
+      image.src = logoUrl;
+      brand.classList.add("has-custom-logo");
+    } else {
+      brand.classList.remove("has-custom-logo");
+      label.hidden = false;
+    }
   }
 
   const textFields = {
@@ -293,8 +320,14 @@ function applyHomepageSettings() {
   const presetTemplate = pageTemplate !== "original";
   const savedDesignProfile = homepageSettings?.design_profiles?.[pageTemplate];
   if (presetTemplate && savedDesignProfile && typeof savedDesignProfile === "object") {
-    // Cada plantilla conserva su propio logo. No heredar el logo del negocio ni el de Omnira Original.
-    config = { ...config, ...savedDesignProfile };
+    // Cada plantilla conserva su propio logo. Si el perfil no tiene logo propio,
+    // no heredar el logo general del negocio ni el de Omnira Original.
+    const profileDefinesLogo = Object.prototype.hasOwnProperty.call(savedDesignProfile, "logo_image_path");
+    config = {
+      ...config,
+      ...savedDesignProfile,
+      logo_image_path: profileDefinesLogo ? savedDesignProfile.logo_image_path : null
+    };
   }
   // Cada perfil conserva su propia paleta, imágenes y ajustes editables.
 
