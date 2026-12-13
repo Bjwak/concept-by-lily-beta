@@ -1286,3 +1286,19 @@ body.homepage-config-loading main,body.homepage-config-loading .site-header,body
   transform:none!important;
   filter:none!important;
 }
+
+
+/* Original homepage Hero parity: match the editor's 140% contain image plane and centered pan/zoom. */
+.intro-visual .visual-main{position:absolute!important;overflow:hidden!important}
+.intro-visual .visual-main img{
+  position:absolute!important;
+  left:50%;
+  top:50%;
+  width:140%!important;
+  height:140%!important;
+  max-width:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  padding:0!important;
+  transform-origin:center center!important;
+}
