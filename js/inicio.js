@@ -51,80 +51,15 @@ const HOME_DEFAULTS = {
 
 const PAGE_TEMPLATE_BRAND_DEFAULTS = { restaurant: 'Casa Sabor.', hardware: 'FERREMAX.', fashion: 'ATELIER', home: 'Casa & Forma' };
 
-const PAGE_TEMPLATE_DEFAULTS = {
-  original: {},
-  restaurant: {
-    header_tagline: "COCINA · SABOR · MOMENTOS",
-    hero_eyebrow: "HECHO PARA DISFRUTAR",
-    hero_title: "Sabores que reúnen a todos.",
-    hero_description: "Descubre nuestro menú, encuentra tus favoritos y prepara tu próximo pedido.",
-    hero_cta: "Explorar menú",
-    hero_note: "FRESCO · DELICIOSO · HECHO CON CARIÑO",
-    hero_stamp_text: "Sabor que\nse comparte.",
-    hero_caption: "UNA MESA PARA TODOS",
-    collections_eyebrow: "NUESTRO MENÚ",
-    collections_title: "¿Qué se te antoja hoy?",
-    collections_aside: "Tu próximo favorito está aquí",
-    new_eyebrow: "RECIÉN SALIDO",
-    new_title: "Favoritos de la casa",
-    new_aside: "Una razón más para volver",
-    closing_text: "La buena comida siempre sabe mejor compartida.",
-    footer_description: "Preparamos cada pedido con atención y buenos ingredientes."
-  },
-  hardware: {
-    header_tagline: "HERRAMIENTAS · CONSTRUCCIÓN · SOLUCIONES",
-    hero_eyebrow: "EQUIPA TUS PROYECTOS",
-    hero_title: "Todo lo que necesitas para construir.",
-    hero_description: "Herramientas, materiales y soluciones confiables para cada trabajo, desde la reparación más sencilla hasta el proyecto más grande.",
-    hero_cta: "Ver productos",
-    hero_note: "CALIDAD · RESISTENCIA · CONFIANZA",
-    hero_stamp_text: "Listos para\ntu próximo proyecto.",
-    hero_caption: "SOLUCIONES PARA TRABAJAR MEJOR",
-    collections_eyebrow: "NUESTROS DEPARTAMENTOS",
-    collections_title: "Encuentra lo que buscas.",
-    collections_aside: "Todo para tu taller y construcción",
-    new_eyebrow: "PRODUCTOS DESTACADOS",
-    new_title: "Lo que necesitas para avanzar",
-    new_aside: "Disponibilidad y precios actualizados",
-    closing_text: "Los buenos proyectos comienzan con las herramientas correctas.",
-    footer_description: "Suministros, herramientas y materiales para profesionales y hogares."
-  },
-  fashion: {
-    header_tagline: "ESTILO · BELLEZA · PERSONALIDAD",
-    hero_eyebrow: "DESCUBRE TU ESTILO",
-    hero_title: "Piezas que hablan de ti.",
-    hero_description: "Encuentra prendas, accesorios y detalles que expresan tu personalidad en cada ocasión.",
-    hero_cta: "Explorar colección",
-    hero_note: "NUEVAS FORMAS DE EXPRESARTE",
-    hero_stamp_text: "Tu estilo,\ntu esencia.",
-    hero_caption: "VISTE TU PROPIA HISTORIA",
-    collections_eyebrow: "COLECCIONES",
-    collections_title: "Encuentra tu próximo favorito.",
-    collections_aside: "Selecciones pensadas para ti",
-    new_eyebrow: "LO NUEVO",
-    new_title: "Recién llegados",
-    new_aside: "Descubre las últimas piezas",
-    closing_text: "Tu estilo no sigue reglas. Cuenta tu historia.",
-    footer_description: "Moda, accesorios y belleza para expresar tu estilo."
-  },
-  home: {
-    header_tagline: "HOGAR · DISEÑO · BIENESTAR",
-    hero_eyebrow: "HAZ ESPACIO PARA LO QUE TE INSPIRA",
-    hero_title: "Un hogar que se siente como tú.",
-    hero_description: "Descubre muebles, decoración e ideas para crear espacios cómodos, cálidos y llenos de personalidad.",
-    hero_cta: "Explorar ambientes",
-    hero_note: "DETALLES QUE TRANSFORMAN ESPACIOS",
-    hero_stamp_text: "Vive bonito.\nVive a tu manera.",
-    hero_caption: "INSPIRACIÓN PARA CADA RINCÓN",
-    collections_eyebrow: "ESPACIOS Y COLECCIONES",
-    collections_title: "Dale vida a cada espacio.",
-    collections_aside: "Ideas para sentirte en casa",
-    new_eyebrow: "PIEZAS DESTACADAS",
-    new_title: "Detalles que hacen la diferencia",
-    new_aside: "Inspírate y combina",
-    closing_text: "Los mejores espacios cuentan historias. Que la tuya empiece en casa.",
-    footer_description: "Muebles, decoración y complementos para vivir cada espacio."
-  }
+// Only these approved compositions may be selected or previewed.
+// Their actual layouts live in homepage-static-templates.js (Restaurant keeps
+// its approved dedicated renderer below); no generic color-swapped shell presets.
+const APPROVED_PUBLIC_TEMPLATE_IDS = new Set(["original", "restaurant", "hardware", "fashion", "home"]);
+const APPROVED_TEMPLATE_FOOTER_DEFAULTS = {
+  restaurant: "Preparamos cada pedido con atención y buenos ingredientes.",
+  hardware: "Suministros, herramientas y materiales para profesionales y hogares.",
+  fashion: "Moda, accesorios y belleza para expresar tu estilo.",
+  home: "Muebles, decoración y complementos para vivir cada espacio."
 };
 
 async function loadHomepageSettings() {
@@ -313,10 +248,10 @@ function applyHomepageSettings() {
   let config = { ...HOME_DEFAULTS, ...(homepageSettings || {}) };
   const previewParams = new URLSearchParams(window.location.search);
   const requestedPreview = previewParams.get("plantilla_preview");
-  const previewEnabled = previewParams.get("modo_vista_previa") === "1" && Object.hasOwn(PAGE_TEMPLATE_DEFAULTS, String(requestedPreview || "").toLowerCase());
+  const previewEnabled = previewParams.get("modo_vista_previa") === "1" && APPROVED_PUBLIC_TEMPLATE_IDS.has(String(requestedPreview || "").toLowerCase());
   if (previewEnabled) config.page_template = String(requestedPreview).toLowerCase();
   const requestedPageTemplate = String(config.page_template || "original").toLowerCase();
-  const pageTemplate = Object.hasOwn(PAGE_TEMPLATE_DEFAULTS, requestedPageTemplate) ? requestedPageTemplate : "original";
+  const pageTemplate = APPROVED_PUBLIC_TEMPLATE_IDS.has(requestedPageTemplate) ? requestedPageTemplate : "original";
   const presetTemplate = pageTemplate !== "original";
   const savedDesignProfile = homepageSettings?.design_profiles?.[pageTemplate];
   if (presetTemplate && savedDesignProfile && typeof savedDesignProfile === "object") {
@@ -391,7 +326,7 @@ function applyHomepageSettings() {
     closing_brand: publicBusinessContext?.businessName || "Tienda",
     footer_description: "Descubre productos y novedades de nuestras tiendas."
   };
-  Object.assign(defaultTexts, PAGE_TEMPLATE_DEFAULTS[pageTemplate]);
+  if (presetTemplate && APPROVED_TEMPLATE_FOOTER_DEFAULTS[pageTemplate]) defaultTexts.footer_description = APPROVED_TEMPLATE_FOOTER_DEFAULTS[pageTemplate];
   const presetTexts = presetTemplate ? {
     nav_collections_label: PUBLIC_TEMPLATE_COPY[pageTemplate].nav[0], nav_new_arrivals_label: PUBLIC_TEMPLATE_COPY[pageTemplate].nav[1], nav_contact_label: PUBLIC_TEMPLATE_COPY[pageTemplate].nav[2], nav_order_tracking_label: PUBLIC_TEMPLATE_COPY[pageTemplate].nav[3],
     hero_eyebrow: PUBLIC_TEMPLATE_COPY[pageTemplate].heroEyebrow, hero_title: PUBLIC_TEMPLATE_COPY[pageTemplate].heroTitle, hero_description: PUBLIC_TEMPLATE_COPY[pageTemplate].heroDescription, hero_cta: PUBLIC_TEMPLATE_COPY[pageTemplate].heroCta, hero_note: PUBLIC_TEMPLATE_COPY[pageTemplate].heroNote,
