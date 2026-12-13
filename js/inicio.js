@@ -534,8 +534,7 @@ function applyHomepageSettings() {
     heroImage.style.objectFit = "contain";
     heroImage.style.objectPosition = "center";
     heroImage.style.padding = "0";
-    heroImage.style.transform = "translate(-50%, -50%) scale(" + (zoom / 100) + ")";
-    heroImage.style.transformOrigin = "center center";
+    heroImage.style.setProperty("--hero-image-zoom", String(zoom / 100));
   }
 
   const cards = config.cards || {};
