@@ -92,14 +92,11 @@ async function loadHomepageSettings() {
 }
 
 const PUBLIC_TEMPLATE_COPY = {
-  restaurant: { nav:["Menú","Especialidades","Nosotros","Contacto","RESERVAR ↗"], heroEyebrow:"COCINA DE TEMPORADA · DESDE 1998", heroTitle:"Una mesa llena de buenos momentos.", heroDescription:"Ingredientes frescos, recetas con historia y platos preparados para compartir. Descubre una experiencia que empieza con el primer bocado.", heroCta:"Explorar el menú", heroNote:"DE NUESTRA COCINA", collectionsEyebrow:"DE NUESTRA COCINA", collectionsTitle:"Favoritos de la casa", collectionsAside:"VER TODO EL MENÚ ↗", newEyebrow:"RECIÉN SALIDO", newTitle:"Favoritos de la casa", newAside:"Descubre lo más reciente.", closing:"La buena comida siempre sabe mejor compartida." },
-  hardware: { nav:["Herramientas","Electricidad","Plomería","Construcción","Seguridad"], heroEyebrow:"TODO PARA TU PROYECTO", heroTitle:"El trabajo bien hecho empieza aquí.", heroDescription:"Encuentra herramientas, materiales y suministros confiables. Todo organizado por departamento para que encuentres lo que necesitas sin perder tiempo.", heroCta:"Explorar productos", heroNote:"DEPARTAMENTOS", collectionsEyebrow:"DEPARTAMENTOS", collectionsTitle:"Productos esenciales", collectionsAside:"VER CATÁLOGO ↗", newEyebrow:"HERRAMIENTAS", newTitle:"Productos destacados", newAside:"Todo para tu proyecto.", closing:"Los buenos proyectos comienzan con las herramientas correctas." },
-  fashion: { nav:["NUEVA TEMPORADA","ROPA","ACCESORIOS","HISTORIAS"], heroEyebrow:"COLECCIÓN · PRIMAVERA / VERANO", heroTitle:"Tu estilo. Tu propia historia.", heroDescription:"Una selección de piezas para expresarte sin pedir permiso. Siluetas, texturas y detalles que convierten lo cotidiano en algo extraordinario.", heroCta:"Descubrir colección", heroNote:"COLECCIONES SELECCIONADAS · ESTILO PERSONAL", collectionsEyebrow:"EDITADO PARA TI", collectionsTitle:"Encuentra tu próximo favorito", collectionsAside:"Una selección con personalidad.", newEyebrow:"LO NUEVO", newTitle:"Últimas incorporaciones", newAside:"Piezas que merecen un lugar especial.", closing:"Tu estilo, tus reglas, tu manera de expresarte." },
-  home: { nav:["Ambientes","Muebles","Decoración","Inspiración"], heroEyebrow:"DISEÑO PARA VIVIR MEJOR", heroTitle:"Espacios que cuentan tu historia.", heroDescription:"Encuentra piezas que combinan comodidad, materiales naturales y diseño atemporal. Inspírate y transforma cada rincón de tu hogar.", heroCta:"Explorar ambientes", heroNote:"ENCUENTRA TU ESTILO", collectionsEyebrow:"ENCUENTRA TU ESTILO", collectionsTitle:"Ideas para cada espacio", collectionsAside:"TODOS LOS AMBIENTES ↗", newEyebrow:"NUEVOS DETALLES", newTitle:"Piezas para descubrir", newAside:"Novedades para renovar tus espacios.", closing:"Los pequeños detalles hacen que un espacio se sienta como hogar." },
-};
+  restaurant: { nav:["Menú","Especialidades","Nosotros","Contacto","RESERVAR ↗"], heroEyebrow:"COCINA DE TEMPORADA · DESDE 1998", heroTitle:"Una mesa llena de buenos momentos.", heroDescription:"Ingredientes frescos, recetas con historia y platos preparados para compartir. Descubre una experiencia que empieza con el primer bocado.", heroCta:"Explorar el menú", heroNote:"DE NUESTRA COCINA", collectionsEyebrow:"DE NUESTRA COCINA", collectionsTitle:"Favoritos de la casa", collectionsAside:"VER TODO EL MENÚ ↗", newEyebrow:"RECIÉN SALIDO", newTitle:"Favoritos de la casa", newAside:"Descubre lo más reciente.", closing:"La buena comida siempre sabe mejor compartida." }
+};;
 
 function renderStaticPublicTemplate(template, config = {}) {
-  if (template === "original" || !PUBLIC_TEMPLATE_COPY[template]) return;
+  if (template === "original" || !APPROVED_PUBLIC_TEMPLATE_IDS.has(template)) return;
   const main = document.querySelector("main");
   if (!main) return;
 
@@ -327,7 +324,7 @@ function applyHomepageSettings() {
     footer_description: "Descubre productos y novedades de nuestras tiendas."
   };
   if (presetTemplate && APPROVED_TEMPLATE_FOOTER_DEFAULTS[pageTemplate]) defaultTexts.footer_description = APPROVED_TEMPLATE_FOOTER_DEFAULTS[pageTemplate];
-  const presetTexts = presetTemplate ? {
+  const presetTexts = pageTemplate === "restaurant" ? {
     nav_collections_label: PUBLIC_TEMPLATE_COPY[pageTemplate].nav[0], nav_new_arrivals_label: PUBLIC_TEMPLATE_COPY[pageTemplate].nav[1], nav_contact_label: PUBLIC_TEMPLATE_COPY[pageTemplate].nav[2], nav_order_tracking_label: PUBLIC_TEMPLATE_COPY[pageTemplate].nav[3],
     hero_eyebrow: PUBLIC_TEMPLATE_COPY[pageTemplate].heroEyebrow, hero_title: PUBLIC_TEMPLATE_COPY[pageTemplate].heroTitle, hero_description: PUBLIC_TEMPLATE_COPY[pageTemplate].heroDescription, hero_cta: PUBLIC_TEMPLATE_COPY[pageTemplate].heroCta, hero_note: PUBLIC_TEMPLATE_COPY[pageTemplate].heroNote,
     collections_eyebrow: PUBLIC_TEMPLATE_COPY[pageTemplate].collectionsEyebrow, collections_title: PUBLIC_TEMPLATE_COPY[pageTemplate].collectionsTitle, collections_aside: PUBLIC_TEMPLATE_COPY[pageTemplate].collectionsAside,
@@ -335,7 +332,7 @@ function applyHomepageSettings() {
     closing_text: PUBLIC_TEMPLATE_COPY[pageTemplate].closing, closing_brand: publicBusinessContext?.businessName || "Tienda",
     footer_description: defaultTexts.footer_description
   } : null;
-  const texts = presetTemplate
+  const texts = presetTexts
     ? Object.fromEntries(Object.entries(presetTexts).map(([key,value]) => [key, value]))
     : Object.fromEntries(Object.entries(defaultTexts).map(([key,value]) => [key, config.texts?.[key] || value]));
   const templateTextBindings = {
