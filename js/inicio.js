@@ -524,11 +524,18 @@ function applyHomepageSettings() {
       heroVisual.style.setProperty("--hero-visual-background-color", visualBackgroundColor);
       heroVisual.style.setProperty("--hero-halo-opacity", String(haloIntensity / 100));
     }
-    heroImage.style.setProperty("--hero-image-position-x", positionX + "%");
-    heroImage.style.setProperty("--hero-image-position-y", positionY + "%");
-    heroImage.style.setProperty("--hero-image-offset-x", "calc(50% - " + positionX + "%)");
-    heroImage.style.setProperty("--hero-image-offset-y", "calc(50% - " + positionY + "%)");
-    heroImage.style.setProperty("--hero-image-zoom", String(zoom / 100));
+    // Keep the public Hero image plane identical to the editor preview.
+    heroImage.style.position = "absolute";
+    heroImage.style.left = "calc(100% - " + positionX + "%)";
+    heroImage.style.top = "calc(100% - " + positionY + "%)";
+    heroImage.style.width = "140%";
+    heroImage.style.height = "140%";
+    heroImage.style.maxWidth = "none";
+    heroImage.style.objectFit = "contain";
+    heroImage.style.objectPosition = "center";
+    heroImage.style.padding = "0";
+    heroImage.style.transform = "translate(-50%, -50%) scale(" + (zoom / 100) + ")";
+    heroImage.style.transformOrigin = "center center";
   }
 
   const cards = config.cards || {};
