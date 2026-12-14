@@ -1914,3 +1914,60 @@ body.showcase-catalog .showcase-appointment-button:hover{filter:brightness(.94)}
 body.showcase-catalog .site-footer{margin-top:60px}
 @media(max-width:900px){body.showcase-catalog .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
 @media(max-width:560px){body.showcase-catalog main{padding:22px 14px}body.showcase-catalog .products{grid-template-columns:1fr;gap:18px}body.showcase-catalog .showcase-appointment-card .product-image-wrap{aspect-ratio:1/1}body.showcase-catalog .appointment-dialog{padding:28px 22px}}
+
+
+/* Showcase layout correction: each category owns its own responsive card grid.
+   Avoid display:contents here; nested category wrappers otherwise let cards
+   stretch to the full portfolio width in some browsers. */
+body.showcase-catalog .products{
+  display:block!important;
+  max-width:1320px;
+  margin:0 auto;
+}
+body.showcase-catalog .category-group{
+  display:block!important;
+  width:100%;
+  margin:0 0 54px;
+}
+body.showcase-catalog .category-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:18px;
+  width:100%;
+  margin:24px 0 18px;
+}
+body.showcase-catalog .category-products{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:start;
+  gap:24px;
+  width:100%;
+}
+body.showcase-catalog .showcase-appointment-card{
+  width:100%;
+  min-width:0;
+  max-width:none;
+}
+body.showcase-catalog .showcase-appointment-card .product-image-wrap{
+  width:100%;
+  height:auto!important;
+  aspect-ratio:4/5;
+}
+body.showcase-catalog .showcase-appointment-card .product-image{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+@media(max-width:900px){
+  body.showcase-catalog .category-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+}
+@media(max-width:560px){
+  body.showcase-catalog .category-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  body.showcase-catalog .showcase-appointment-card .product-image-wrap{aspect-ratio:1/1}
+  body.showcase-catalog .category-heading{margin-top:20px}
+}
+@media(max-width:380px){
+  body.showcase-catalog .category-products{grid-template-columns:1fr}
+}
