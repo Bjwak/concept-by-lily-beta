@@ -100,3 +100,14 @@ body[data-page-template="restaurant"] .site-header .brand[data-logo-position="ri
 /* Shared brand alignment for Nails Studio. */
 .approved-homepage-template.nails .nails-header{position:relative;}
 .approved-homepage-template.nails .nails-header>.brand{position:relative;left:0;transform:translateX(0);width:max-content;max-width:100%;z-index:2;}
+
+/* Nails Studio header: three non-overlapping columns, shared by preview and public page. */
+.approved-homepage-template.nails .nails-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px;justify-content:initial!important;}
+.approved-homepage-template.nails .nails-header>.brand,.approved-homepage-template.nails .nails-header>.brand[data-logo-position]{position:static!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;justify-self:start;grid-column:1;min-width:0;}
+.approved-homepage-template.nails .nails-nav{grid-column:2;justify-self:center;display:flex;flex-wrap:nowrap;white-space:nowrap;}
+.approved-homepage-template.nails .nails-booking{grid-column:3;justify-self:end;}
+.approved-homepage-template.nails .nails-category-empty{grid-column:1/-1;color:var(--nails-muted);padding:34px 12px;text-align:center;border:1px dashed #d9c3cb;}
+.approved-homepage-template.nails .nail-work{background-color:#ead6dc;}
+.approved-homepage-template.nails .nail-work img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.approved-homepage-template.nails .nail-work .nails-category-overlay{position:relative;z-index:2;}
+@media(max-width:760px){.approved-homepage-template.nails .nails-header{grid-template-columns:1fr auto;gap:12px;}.approved-homepage-template.nails .nails-header>.brand{grid-column:1;}.approved-homepage-template.nails .nails-booking{grid-column:2;}.approved-homepage-template.nails .nails-nav{grid-column:1/-1;grid-row:2;justify-self:center;flex-wrap:wrap;white-space:normal;}}
