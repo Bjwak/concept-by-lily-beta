@@ -22,6 +22,11 @@ export const INDUSTRY_CAPABILITIES = Object.freeze({
 const normalizeIndustry = value => String(value || '').trim().toLowerCase()
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_-]/g, '_');
 
+/**
+ * @omnira-industry: dynamic-business-industry
+ * @omnira-flow: business-routing
+ * @omnira-capability: industry_resolution
+ */
 export function resolveBusinessCapabilities(business = {}) {
   const industries = [...new Set([
     business.industry,
