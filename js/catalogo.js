@@ -376,6 +376,7 @@ function renderQuickView(id){
 
 let activeAppointmentProductId=null;
 let activeAppointmentSlot=null;
+let activeAppointmentService=null;
 function localDateValue(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 // @omnira-industry: beauty,salon,barber,wellness,healthcare
 // @omnira-flow: appointments
@@ -385,13 +386,18 @@ function openAppointmentForm(productId){
  const product=products.find(item=>item.id===productId);if(!product||catalogPresentationMode!=="showcase")return;
  activeAppointmentProductId=product.id;activeAppointmentSlot=null;
  $("appointmentDesignName").textContent=product.name;$("appointmentMessage").textContent="";$("appointmentForm").reset();
+ const serviceSelect=$("appointmentService"),services=Array.isArray(catalogSettings.services)?catalogSettings.services.filter(service=>service&&service.active!==false&&String(service.name||"").trim()&&Number(service.price)>0):[];
+ serviceSelect.innerHTML='<option value="">Selecciona el servicio</option>'+services.map(service=>'<option value="'+esc(service.id)+'">'+esc(service.name)+' · '+money(service.price,catalogSettings.currency_code||"NIO")+'</option>').join('');
+ serviceSelect.required=true;activeAppointmentService=null;
+ if(!services.length){serviceSelect.disabled=true;$("appointmentMessage").textContent="Este negocio todavía no ha configurado sus servicios y precios. Contacta directamente al negocio.";$("appointmentSubmit").disabled=true;}
+ else{serviceSelect.disabled=false;$("appointmentSubmit").disabled=false;}
  $("appointmentDate").min=localDateValue();$("appointmentSlots").innerHTML="<p class=\"appointment-slot-hint\">Selecciona una fecha para consultar espacios.</p>";
  $("appointmentSubmit").disabled=false;$("appointmentSubmit").textContent="Reservar cita";$("appointmentModal").classList.add("open");$("appointmentModal").setAttribute("aria-hidden","false");
 }
 // @omnira-industry: beauty,salon,barber,wellness,healthcare
 // @omnira-flow: appointments
 // @omnira-capability: appointment_requests
-function closeAppointmentForm(){$("appointmentModal").classList.remove("open");$("appointmentModal").setAttribute("aria-hidden","true");activeAppointmentProductId=null;activeAppointmentSlot=null;}
+function closeAppointmentForm(){$("appointmentModal").classList.remove("open");$("appointmentModal").setAttribute("aria-hidden","true");activeAppointmentProductId=null;activeAppointmentSlot=null;activeAppointmentService=null;}
 // @omnira-industry: beauty,salon,barber,wellness,healthcare
 // @omnira-flow: appointments
 // @omnira-capability: appointment_requests,availability_calendar
@@ -413,10 +419,10 @@ async function submitAppointmentRequest(event){
  if(!publicBusinessContext?.capabilities?.includes('appointments'))return;event.preventDefault();
  const data=new FormData(event.currentTarget),button=$("appointmentSubmit"),message=$("appointmentMessage"),product=products.find(item=>item.id===activeAppointmentProductId);if(!product)return;
  if(!activeAppointmentSlot){message.textContent="Selecciona un horario disponible antes de reservar.";return;}
- const customerName=String(data.get("customer_name")||"").trim(),phone=String(data.get("customer_phone")||"").trim();button.disabled=true;button.textContent="Reservando…";message.textContent="";
- try{const result=await callPublicOrderGateway("create_appointment",phone,{p_client_request_id:crypto.randomUUID(),p_store_id:cfg.storeId,p_product_id:product.id,p_customer_name:customerName,p_customer_phone:phone,p_appointment_start_at:activeAppointmentSlot.start_at});
+ const customerName=String(data.get("customer_name")||"").trim(),phone=String(data.get("customer_phone")||"").trim(),serviceKey=String(data.get("service_key")||"");const selectedService=(Array.isArray(catalogSettings.services)?catalogSettings.services:[]).find(service=>service.id===serviceKey&&service.active!==false&&Number(service.price)>0);if(!selectedService){message.textContent="Selecciona un servicio válido.";return;}button.disabled=true;button.textContent="Reservando…";message.textContent="";
+ try{const result=await callPublicOrderGateway("create_appointment",phone,{p_client_request_id:crypto.randomUUID(),p_store_id:cfg.storeId,p_product_id:product.id,p_customer_name:customerName,p_customer_phone:phone,p_appointment_start_at:activeAppointmentSlot.start_at,p_service_key:serviceKey});
  if(!result?.success||!result?.id)throw new Error("No recibimos confirmación de la reserva.");
- const date=new Date(result.appointment_start_at).toLocaleString("es-NI",{timeZone:"America/Managua",dateStyle:"full",timeStyle:"short"});message.textContent="Tu cita quedó reservada para "+date+". El negocio recibió tu solicitud.";button.textContent="Cita reservada";
+ const date=new Date(result.appointment_start_at).toLocaleString("es-NI",{timeZone:"America/Managua",dateStyle:"full",timeStyle:"short"});message.textContent="Tu cita quedó reservada para "+date+". Servicio: "+String(result.service_name||selectedService.name)+". Precio: "+money(result.service_price??selectedService.price,result.service_currency||catalogSettings.currency_code||"NIO")+". El negocio recibió tu solicitud.";button.textContent="Cita reservada";
  }catch(error){message.textContent=error.message||"No fue posible reservar ese horario.";button.disabled=false;button.textContent="Reintentar reserva";await loadAppointmentSlots();}
 }
 function closeQuickView(fromPopState=false){const modal=$("quickViewModal");if(!modal.classList.contains("open"))return;modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");quickViewProductId=null;if(quickViewHistoryOpen){quickViewHistoryOpen=false;if(!fromPopState)history.back();}}
@@ -859,7 +865,7 @@ async function load(){
   const activeExperienceSettings=catalogPresentationMode==="showcase"
    ? {...savedSettings,...(savedSettings.showcase||{})}
    : savedSettings;
-  if(settingsResult.data?.settings)catalogSettings={...catalogSettings,...activeExperienceSettings};
+  if(settingsResult.data?.settings)catalogSettings={...catalogSettings,...activeExperienceSettings,services:Array.isArray(activeExperienceSettings.services)?activeExperienceSettings.services:[]};
   else catalogSettings={...catalogSettings,brand_name:cfg.storeName||publicBusinessContext.businessName,whatsapp_number:"",instagram_url:"",facebook_url:"",show_footer:false,show_whatsapp_contact:false};
   applyCatalogSettings();
   if(catalogPresentationMode==="showcase"){
