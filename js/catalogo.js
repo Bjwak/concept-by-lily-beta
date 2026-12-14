@@ -382,7 +382,7 @@ function localDateValue(){const d=new Date();return d.getFullYear()+"-"+String(d
 // @omnira-capability: appointment_requests,design_gallery
 function openAppointmentForm(productId){
  if(!publicBusinessContext?.capabilities?.includes('appointments'))return;
- const product=products.find(item=>item.id===productId);if(!product||product.saleMode!=="showcase")return;
+ const product=products.find(item=>item.id===productId);if(!product||catalogPresentationMode!=="showcase")return;
  activeAppointmentProductId=product.id;activeAppointmentSlot=null;
  $("appointmentDesignName").textContent=product.name;$("appointmentMessage").textContent="";$("appointmentForm").reset();
  $("appointmentDate").min=localDateValue();$("appointmentSlots").innerHTML="<p class=\"appointment-slot-hint\">Selecciona una fecha para consultar espacios.</p>";
