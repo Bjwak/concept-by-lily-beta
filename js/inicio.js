@@ -49,7 +49,6 @@ const HOME_DEFAULTS = {
   cards: {}
 };
 
-const PAGE_TEMPLATE_BRAND_DEFAULTS = { restaurant: 'Casa Sabor.', hardware: 'FERREMAX.', fashion: 'ATELIER', home: 'Casa & Forma' };
 
 // Only these approved compositions may be selected or previewed.
 // Their actual layouts live in homepage-static-templates.js (Restaurant keeps
