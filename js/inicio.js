@@ -39,12 +39,13 @@ const GENERIC_HOME_PALETTE = {paper:'#fbf8f6',ink:'#34363b',muted:'#73777f',acce
 // Only these approved compositions may be selected or previewed.
 // Their actual layouts live in homepage-static-templates.js (Restaurant keeps
 // its approved dedicated renderer below); no generic color-swapped shell presets.
-const APPROVED_PUBLIC_TEMPLATE_IDS = new Set(["original", "restaurant", "hardware", "fashion", "home"]);
+const APPROVED_PUBLIC_TEMPLATE_IDS = new Set(["original", "restaurant", "hardware", "fashion", "home", "nails"]);
 const APPROVED_TEMPLATE_FOOTER_DEFAULTS = {
   restaurant: "Preparamos cada pedido con atención y buenos ingredientes.",
   hardware: "Suministros, herramientas y materiales para profesionales y hogares.",
   fashion: "Moda, accesorios y belleza para expresar tu estilo.",
-  home: "Muebles, decoración y complementos para vivir cada espacio."
+  home: "Muebles, decoración y complementos para vivir cada espacio.",
+  nails: "Diseños de uñas, nail art y sets personalizados para expresar tu estilo."
 };
 
 async function loadHomepageSettings() {
@@ -133,7 +134,8 @@ function renderStaticPublicTemplate(template, config = {}) {
   const brandSelectors = {
     hardware: ".headmain .brand",
     fashion: ".masthead .brand",
-    home: ".header .brand"
+    home: ".header .brand",
+    nails: ".nails-header .brand"
   };
   const brand = root.querySelector(brandSelectors[template]);
   if (brand) {
@@ -193,7 +195,8 @@ function renderStaticPublicTemplate(template, config = {}) {
       [".header > b","template_home_header_action"],[".hero-copy .eyebrow","template_home_hero_eyebrow"],[".hero-copy h1","template_home_hero_title"],[".hero-copy p","template_home_hero_description"],[".hero-copy .btn","template_home_hero_cta"],
       [".room-title .eyebrow","template_home_room_eyebrow"],[".room-title h2","template_home_room_title"],
       ...Array.from({length:4},(_,i)=>[".room:nth-child("+(i+1)+")","template_home_room_"+(i+1)])
-    ]
+    ],
+    nails: [...Array.from({length:4},(_,i)=>[".nails-nav a:nth-child("+(i+1)+")","template_nails_nav_"+(i+1)]),[".nails-hero-copy .eyebrow","template_nails_hero_eyebrow"],[".nails-hero-copy h1","template_nails_hero_title"],[".nails-hero-copy p","template_nails_hero_description"],[".nails-hero-copy .btn","template_nails_hero_cta"],[".nails-gallery-heading .eyebrow","template_nails_gallery_eyebrow"],[".nails-gallery-heading h2","template_nails_gallery_title"],...Array.from({length:6},(_,i)=>[".nail-work:nth-child("+(i+1)+") span","template_nails_work_"+(i+1)])]
   };
   for (const [selector,key] of textFields[template] || []) {
     const node = root.querySelector(selector);
@@ -203,7 +206,8 @@ function renderStaticPublicTemplate(template, config = {}) {
   const linkFields = {
     hardware: [...Array.from({length:5},(_,i)=>[".departments a:nth-child("+(i+1)+")","template_hardware_nav_link_"+(i+1)]),[".promo-copy .btn","template_hardware_hero_link"],...Array.from({length:7},(_,i)=>[".sidecats a:nth-of-type("+(i+1)+")","template_hardware_category_link_"+(i+1)]),[".products-head .eyebrow","template_hardware_catalog_link"]],
     fashion: [...Array.from({length:4},(_,i)=>[".masthead .navlinks a:nth-child("+(i+1)+")","template_fashion_nav_link_"+(i+1)]),[".editorial-copy .btn","template_fashion_hero_link"],...Array.from({length:3},(_,i)=>[".look:nth-child("+(i+1)+")","template_fashion_look_link_"+(i+1)])],
-    home: [...Array.from({length:4},(_,i)=>[".header .navlinks a:nth-child("+(i+1)+")","template_home_nav_link_"+(i+1)]),[".hero-copy .btn","template_home_hero_link"],...Array.from({length:4},(_,i)=>[".room:nth-child("+(i+1)+")","template_home_room_link_"+(i+1)])]
+    home: [...Array.from({length:4},(_,i)=>[".header .navlinks a:nth-child("+(i+1)+")","template_home_nav_link_"+(i+1)]),[".hero-copy .btn","template_home_hero_link"],...Array.from({length:4},(_,i)=>[".room:nth-child("+(i+1)+")","template_home_room_link_"+(i+1)])],
+    nails: [...Array.from({length:4},(_,i)=>[".nails-nav a:nth-child("+(i+1)+")","template_nails_nav_link_"+(i+1)]),[".nails-hero-copy .btn","template_nails_hero_link"],...Array.from({length:6},(_,i)=>[".nail-work:nth-child("+(i+1)+")","template_nails_work_link_"+(i+1)])]
   };
   for (const [selector,key] of linkFields[template] || []) {
     const node = root.querySelector(selector);
@@ -214,7 +218,8 @@ function renderStaticPublicTemplate(template, config = {}) {
   const imageFields = {
     hardware: [[".promo-photo","template_hardware_hero_image"],...Array.from({length:3},(_,i)=>[".product:nth-child("+(i+1)+") img","template_hardware_product_"+(i+1)+"_image"])],
     fashion: [[".editorial-photo","template_fashion_hero_image"],...Array.from({length:3},(_,i)=>[".look:nth-child("+(i+1)+")","template_fashion_look_"+(i+1)+"_image"])],
-    home: [[".hero-photo","template_home_hero_image"],...Array.from({length:4},(_,i)=>[".room:nth-child("+(i+1)+")","template_home_room_"+(i+1)+"_image"])]
+    home: [[".hero-photo","template_home_hero_image"],...Array.from({length:4},(_,i)=>[".room:nth-child("+(i+1)+")","template_home_room_"+(i+1)+"_image"])],
+    nails: [[".nails-hero-photo","template_nails_hero_image"],...Array.from({length:6},(_,i)=>[".nail-work:nth-child("+(i+1)+")","template_nails_work_"+(i+1)+"_image"])]
   };
   for (const [selector,key] of imageFields[template] || []) {
     const node = root.querySelector(selector);
