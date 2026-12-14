@@ -1865,3 +1865,41 @@ body,button,input,select,textarea{font-family:var(--catalog-font)!important}
 .showcase-view-kicker{display:block;margin-bottom:12px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.18em}
 .showcase-quick-view-info h2{font-family:var(--heading-font,inherit);font-size:clamp(24px,3vw,38px);line-height:1.18;font-weight:600}
 @media(max-width:700px){.showcase-quick-view{grid-template-columns:1fr;gap:12px;padding:14px}.showcase-quick-view .quick-view-media{min-height:240px;max-height:42vh;border-radius:14px}.showcase-quick-view .quick-view-media img{max-height:42vh}.showcase-quick-view-info{padding:8px 4px 12px}.showcase-quick-view-info h2{font-size:23px}}
+
+/* Showcase: portfolio gallery with direct appointment requests, no commerce UI. */
+body.showcase-catalog{background:var(--page,#fbf7f5)}
+body.showcase-catalog .site-header{background:var(--catalog-header-color,#fff)!important}
+body.showcase-catalog .cart,body.showcase-catalog .order-tracking,body.showcase-catalog .store-switcher{display:none!important}
+body.showcase-catalog main{max-width:1320px;padding-top:36px}
+body.showcase-catalog .catalog-tools{margin-bottom:34px}
+body.showcase-catalog .products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}
+body.showcase-catalog .category-group{display:contents}
+body.showcase-catalog .category-heading{grid-column:1/-1;margin:24px 0 0}
+body.showcase-catalog .category-products{display:contents}
+body.showcase-catalog .showcase-appointment-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border,#eadde1);border-radius:18px;background:var(--surface,#fff);box-shadow:0 12px 32px rgba(52,32,43,.06)}
+body.showcase-catalog .showcase-image-open{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}
+body.showcase-catalog .showcase-appointment-card .product-image-wrap{height:auto;aspect-ratio:4/5;overflow:hidden;background:#f5edf0}
+body.showcase-catalog .showcase-appointment-card .product-image{width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
+body.showcase-catalog .showcase-appointment-card:hover .product-image{transform:scale(1.035)}
+body.showcase-catalog .showcase-appointment-card .product-content{padding:18px 20px 10px}
+body.showcase-catalog .showcase-appointment-card .product-category{color:var(--accent,#bd7894);font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+body.showcase-catalog .showcase-appointment-card h2{margin:5px 0 0;color:var(--ink,#382d32);font-family:var(--catalog-heading-font,Georgia,serif);font-size:23px}
+body.showcase-catalog .showcase-appointment-button{margin:0 20px 20px;padding:13px 16px;border:0;border-radius:8px;background:var(--accent,#b97891);color:var(--catalog-button-ink,#fff);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+body.showcase-catalog .showcase-appointment-button:hover{filter:brightness(.94)}
+.appointment-modal{position:fixed;inset:0;z-index:10040;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(30,20,26,.62);backdrop-filter:blur(5px)}
+.appointment-modal.open{display:flex}
+.appointment-dialog{position:relative;width:min(100%,480px);padding:34px;border-radius:20px;background:#fff;color:#392e34;box-shadow:0 25px 80px rgba(0,0,0,.22)}
+.appointment-close{position:absolute;top:12px;right:14px;border:0;background:transparent;color:#6d5962;font-size:30px;cursor:pointer}
+.appointment-eyebrow{margin:0 0 8px;color:#b97891;font-size:10px;font-weight:800;letter-spacing:.16em}
+.appointment-dialog h2{margin:0 0 22px;font:32px/1.1 var(--catalog-heading-font,Georgia,serif)}
+.appointment-design-label{margin:0 0 4px;color:#897b82;font-size:12px}
+#appointmentDesignName{display:block;margin-bottom:22px;font-size:15px}
+#appointmentForm{display:grid;gap:14px}
+#appointmentForm label{display:grid;gap:7px;font-size:12px;font-weight:700}
+#appointmentForm input{width:100%;padding:13px 14px;border:1px solid #e7dce1;border-radius:8px;font:inherit}
+#appointmentSubmit{padding:14px;border:0;border-radius:8px;background:#b97891;color:#fff;font-weight:800;cursor:pointer}
+#appointmentSubmit:disabled{opacity:.6;cursor:wait}
+#appointmentMessage{min-height:20px;margin:0;color:#6b7c62;font-size:13px;line-height:1.5}
+body.showcase-catalog .site-footer{margin-top:60px}
+@media(max-width:900px){body.showcase-catalog .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+@media(max-width:560px){body.showcase-catalog main{padding:22px 14px}body.showcase-catalog .products{grid-template-columns:1fr;gap:18px}body.showcase-catalog .showcase-appointment-card .product-image-wrap{aspect-ratio:1/1}body.showcase-catalog .appointment-dialog{padding:28px 22px}}
