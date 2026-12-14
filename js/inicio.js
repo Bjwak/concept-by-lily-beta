@@ -36,20 +36,6 @@ function renderPublicBrandName(node, value, config = {}) {
 
 const GENERIC_HOME_PALETTE = {paper:'#fbf8f6',ink:'#34363b',muted:'#73777f',accent:'#b6a1c8',deep:'#5a4a68',soft:'#ece6f1',line:'#e4dde8',header:'#4c4058',footer:'#f0ecf4',cardStart:'#d8cce5',cardEnd:'#9f8ab8',heroStart:'#fbf8f6',heroEnd:'#f0ecf4',closing:'#f0ecf4'};
 
-const HOME_DEFAULTS = {
-  // La paleta original se conserva porque palette_id aún no está guardado en Producción.
-  palette_id: "omnira_default",
-  page_template: "original",
-  section_background_mode: "palette",
-  section_background_hero: "#fffaf5",
-  section_background_content: "#fffaf5",
-  visible_store_ids: [],
-  sections: {},
-  texts: {},
-  cards: {}
-};
-
-
 // Only these approved compositions may be selected or previewed.
 // Their actual layouts live in homepage-static-templates.js (Restaurant keeps
 // its approved dedicated renderer below); no generic color-swapped shell presets.
@@ -240,14 +226,28 @@ function renderStaticPublicTemplate(template, config = {}) {
     }
   }
 }
+function renderHomepageSetupRequired() {
+  document.body.dataset.homepageState = "setup-required";
+  document.documentElement.dataset.homepageState = "setup-required";
+  document.body.dataset.pageTemplate = "";
+  document.documentElement.dataset.pageTemplate = "";
+  const main = document.querySelector("main");
+  if (main) {
+    main.innerHTML = '<section class="homepage-setup-required" role="status"><div><p class="eyebrow">PORTADA NO CONFIGURADA</p><h1>Esta tienda todavía no está publicada.</h1><p>El propietario debe seleccionar y configurar una plantilla aprobada antes de habilitar el enlace público.</p></div></section>';
+  }
+  document.body.classList.remove("homepage-config-loading");
+}
 function applyHomepageSettings() {
-  let config = { ...HOME_DEFAULTS, ...(homepageSettings || {}) };
   const previewParams = new URLSearchParams(window.location.search);
   const requestedPreview = previewParams.get("plantilla_preview");
   const previewEnabled = previewParams.get("modo_vista_previa") === "1" && APPROVED_PUBLIC_TEMPLATE_IDS.has(String(requestedPreview || "").toLowerCase());
-  if (previewEnabled) config.page_template = String(requestedPreview).toLowerCase();
-  const requestedPageTemplate = String(config.page_template || "original").toLowerCase();
-  const pageTemplate = APPROVED_PUBLIC_TEMPLATE_IDS.has(requestedPageTemplate) ? requestedPageTemplate : "original";
+  const savedTemplate = String(homepageSettings?.page_template || "").trim().toLowerCase();
+  if (!previewEnabled && (!homepageSettings || !APPROVED_PUBLIC_TEMPLATE_IDS.has(savedTemplate))) {
+    renderHomepageSetupRequired();
+    return;
+  }
+  const config = { ...(homepageSettings || {}) };
+  const pageTemplate = previewEnabled ? String(requestedPreview).toLowerCase() : savedTemplate;
   const presetTemplate = pageTemplate !== "original";
   const savedDesignProfile = homepageSettings?.design_profiles?.[pageTemplate];
   if (presetTemplate && savedDesignProfile && typeof savedDesignProfile === "object") {
@@ -355,8 +355,8 @@ function applyHomepageSettings() {
       if (typeof templateContent[field] === 'string') texts[target] = templateContent[field];
     }
   }
-  const sections = { ...HOME_DEFAULTS.sections, ...(config.sections || {}) };
-  const visibleIds = new Set(Array.isArray(config.visible_store_ids) ? config.visible_store_ids : HOME_DEFAULTS.visible_store_ids);
+  const sections = { ...(config.sections || {}) };
+  const visibleIds = new Set(Array.isArray(config.visible_store_ids) ? config.visible_store_ids : []);
   configuredHomepageStoreIds = visibleIds;
 
   // Element-level visibility is configured per business in homepage_settings.sections.
