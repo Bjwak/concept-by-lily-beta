@@ -819,9 +819,9 @@ async function load(){
   if(catalogPresentationMode==="showcase"){
    document.body.classList.add("showcase-catalog");
    document.title=(catalogSettings.brand_name||cfg.storeName||"Tienda")+" | Showcase";
-   document.querySelector(".cart")?.setAttribute("hidden","");
-   document.querySelector(".order-tracking")?.setAttribute("hidden","");
-   document.querySelector(".store-switcher")?.setAttribute("hidden","");
+   const cartSection=document.querySelector("main > .cart, .cart");
+   const trackingSection=document.querySelector("#orderTracking");
+   [cartSection,trackingSection,document.querySelector(".store-switcher")].forEach(element=>{if(element){element.setAttribute("hidden","");element.style.setProperty("display","none","important");element.setAttribute("aria-hidden","true");}});
   }
   enforceFixedBackHome();
   document.documentElement.classList.remove("catalog-theme-pending");
