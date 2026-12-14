@@ -386,11 +386,10 @@ function openAppointmentForm(productId){
  const product=products.find(item=>item.id===productId);if(!product||catalogPresentationMode!=="showcase")return;
  activeAppointmentProductId=product.id;activeAppointmentSlot=null;
  $("appointmentDesignName").textContent=product.name;$("appointmentMessage").textContent="";$("appointmentForm").reset();
- const serviceSelect=$("appointmentService"),services=Array.isArray(catalogSettings.services)?catalogSettings.services.filter(service=>service&&service.active!==false&&String(service.name||"").trim()&&Number(service.price)>0):[];
- serviceSelect.innerHTML='<option value="">Selecciona el servicio</option>'+services.map(service=>'<option value="'+esc(service.id)+'">'+esc(service.name)+' · '+money(service.price,catalogSettings.currency_code||"NIO")+'</option>').join('');
- serviceSelect.required=true;activeAppointmentService=null;
- if(!services.length){serviceSelect.disabled=true;$("appointmentMessage").textContent="Este negocio todavía no ha configurado sus servicios y precios. Contacta directamente al negocio.";$("appointmentSubmit").disabled=true;}
- else{serviceSelect.disabled=false;$("appointmentSubmit").disabled=false;}
+ const serviceHost=$("appointmentServices"),services=Array.isArray(catalogSettings.services)?catalogSettings.services.filter(service=>service&&service.active!==false&&String(service.name||"").trim()&&Number(service.price)>0):[];
+ serviceHost.innerHTML=services.length?services.map((service,index)=>'<label class="appointment-service-row"><input type="radio" name="service_key" value="'+esc(service.id)+'" required><span class="appointment-service-name">'+esc(service.name)+'</span><strong class="appointment-service-price">'+money(service.price,catalogSettings.currency_code||"NIO")+'</strong></label>').join(''):'<p class="appointment-slot-hint">Este negocio todavía no ha configurado sus servicios y precios. Contacta directamente al negocio.</p>';
+ activeAppointmentService=null;$("appointmentSubmit").disabled=!services.length;
+ serviceHost.querySelectorAll('input[name="service_key"]').forEach(input=>input.addEventListener('change',()=>{activeAppointmentService=services.find(service=>service.id===input.value)||null;}));
  $("appointmentDate").min=localDateValue();$("appointmentSlots").innerHTML="<p class=\"appointment-slot-hint\">Selecciona una fecha para consultar espacios.</p>";
  $("appointmentSubmit").disabled=false;$("appointmentSubmit").textContent="Reservar cita";$("appointmentModal").classList.add("open");$("appointmentModal").setAttribute("aria-hidden","false");
 }
