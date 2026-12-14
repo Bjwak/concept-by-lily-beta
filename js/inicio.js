@@ -320,6 +320,18 @@ function applyHomepageSettings() {
   document.documentElement.dataset.homeBackgroundMode = backgroundMode;
   document.documentElement.style.setProperty("--home-section-hero-bg", backgroundMode === "custom" ? heroBackground : (backgroundMode === "uniform" ? palette.paper : "linear-gradient(135deg,"+palette.heroStart+","+palette.heroEnd+")"));
   document.documentElement.style.setProperty("--home-section-content-bg", backgroundMode === "custom" ? contentBackground : palette.paper);
+  // Approved templates consume the same palette and background settings as the editor preview.
+  const templateRoot = document.querySelector('.approved-homepage-template');
+  if (templateRoot) {
+    const heroSurface = backgroundMode === "custom" ? heroBackground : (backgroundMode === "uniform" ? palette.paper : "linear-gradient(135deg,"+palette.heroStart+","+palette.heroEnd+")");
+    const contentSurface = backgroundMode === "custom" ? contentBackground : palette.paper;
+    const templateVars = { paper:contentSurface, ink:palette.ink, muted:palette.muted, accent:palette.accent, deep:palette.deep, soft:palette.soft, line:palette.line, header:palette.header, footer:palette.footer, hero:heroSurface, content:contentSurface, closing:palette.closing };
+    Object.entries(templateVars).forEach(([key,value]) => templateRoot.style.setProperty('--template-'+key,value));
+    templateRoot.style.backgroundColor = contentSurface;
+    templateRoot.style.color = palette.ink;
+    templateRoot.querySelectorAll('.nails-hero,.hero,.editorial,.promo,.legacy-hero,.template-restaurant-hero').forEach(section => { section.style.background = heroSurface; });
+    templateRoot.querySelectorAll('.nails-gallery,.nails-services,.dish-grid,.collection-intro,.looks,.rooms,.room-title,.legacy-foot').forEach(section => { section.style.backgroundColor = contentSurface; });
+  }
   const defaultTexts = {
     nav_collections_label: "Colecciones",
     nav_new_arrivals_label: "Novedades",
