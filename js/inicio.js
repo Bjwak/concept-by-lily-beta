@@ -711,6 +711,53 @@ async function loadStoreVisibility() {
   return activeStoreIds;
 }
 
+async function renderNailsCategoryGallery() {
+  if (document.body.dataset.pageTemplate !== "nails") return;
+  const grid = document.querySelector("[data-nails-category-grid]");
+  if (!grid) return;
+  const stores = storeRows.filter(store => store.is_active && store.catalog_enabled !== false);
+  const store = stores.length === 1 ? stores[0] : stores.find(item => item.show_in_homepage !== false);
+  if (!store) {
+    grid.innerHTML = '<p class="nails-category-empty">Configura una tienda activa para mostrar sus categorías.</p>';
+    return;
+  }
+  const { data: categories, error } = await supabase.from("categories")
+    .select("id,name,slug").eq("store_id", store.id).eq("is_active", true).order("name").limit(6);
+  if (error) {
+    console.warn("No se pudieron cargar las categorías de Nails Studio:", error.message);
+    grid.innerHTML = '<p class="nails-category-empty">No fue posible cargar las categorías en este momento.</p>';
+    return;
+  }
+  if (!categories?.length) {
+    grid.innerHTML = '<p class="nails-category-empty">Todavía no hay categorías activas. Crea las categorías de tus diseños en Administración → Tiendas y categorías y aparecerán aquí automáticamente.</p>';
+    return;
+  }
+  const categoryIds = categories.map(category => category.id);
+  const { data: products, error: productsError } = await supabase.from("products")
+    .select("id,category_id,name").eq("store_id", store.id).eq("is_active", true).eq("is_archived", false).in("category_id", categoryIds);
+  if (productsError) console.warn("No se pudieron consultar productos para las imágenes de categorías:", productsError.message);
+  const productIds = (products || []).map(product => product.id);
+  let images = [];
+  if (productIds.length) {
+    const result = await supabase.from("product_images")
+      .select("product_id,image_path,is_primary,is_catalog_cover,sort_order")
+      .in("product_id", productIds).eq("is_active", true).order("sort_order");
+    if (!result.error) images = result.data || [];
+  }
+  const categoryCards = categories.map(category => {
+    const categoryProducts = (products || []).filter(product => product.category_id === category.id);
+    const product = categoryProducts[0];
+    const photo = product && (images.find(image => image.product_id === product.id && image.is_catalog_cover)
+      || images.find(image => image.product_id === product.id && image.is_primary)
+      || images.find(image => image.product_id === product.id));
+    const image = photo?.image_path ? '<img src="' + escapeHtml(imageUrl(photo.image_path)) + '" alt="' + escapeHtml(category.name) + '" loading="lazy">' : '';
+    const href = publicBusinessUrl("catalogo/index.html", { tienda: store.slug, categoria: category.slug }, publicBusinessContext);
+    return '<a class="nail-work" href="' + escapeHtml(href) + '" aria-label="Ver categoría ' + escapeHtml(category.name) + '">' + image + '<span class="nails-category-overlay">' + escapeHtml(category.name) + '</span></a>';
+  });
+  grid.innerHTML = categoryCards.join("");
+}
+
+
 const money = (amount, currency = "NIO") => {
   try {
     return new Intl.NumberFormat("es-NI", { style: "currency", currency }).format(Number(amount || 0));
@@ -827,6 +874,7 @@ resolvePublicBusiness(supabase).then(context => {
 }).then(async () => {
   applyHomepageSettings();
   try {
+    await withHomepageTimeout(renderNailsCategoryGallery(), "las categorías de Nails Studio");
     await withHomepageTimeout(loadNewArrivals(), "los productos de portada");
   } catch (error) {
     console.error("No se pudieron cargar todos los productos de portada:", error);
