@@ -246,7 +246,7 @@ function applyHomepageSettings() {
     renderHomepageSetupRequired();
     return;
   }
-  const config = { ...(homepageSettings || {}) };
+  let config = { ...(homepageSettings || {}) };
   const pageTemplate = previewEnabled ? String(requestedPreview).toLowerCase() : savedTemplate;
   const presetTemplate = pageTemplate !== "original";
   const savedDesignProfile = homepageSettings?.design_profiles?.[pageTemplate];
