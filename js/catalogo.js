@@ -400,16 +400,29 @@ function closeAppointmentForm(){$("appointmentModal").classList.remove("open");$
 // @omnira-industry: beauty,salon,barber,wellness,healthcare
 // @omnira-flow: appointments
 // @omnira-capability: appointment_requests,availability_calendar
+let appointmentAvailabilityRequest=0;
 async function loadAppointmentSlots(){
+ const requestId=++appointmentAvailabilityRequest;
  const date=$("appointmentDate").value,phone=$("appointmentForm").elements.customer_phone.value,host=$("appointmentSlots");activeAppointmentSlot=null;
- if(!date){host.innerHTML="<p class=\"appointment-slot-hint\">Selecciona una fecha.</p>";return;}
- if(phone.replaceAll(" ","").length<8){host.innerHTML="<p class=\"appointment-slot-hint\">Escribe tu teléfono para consultar disponibilidad.</p>";return;}
+ if(!date){host.innerHTML="<p class=\\"appointment-slot-hint\\">Selecciona una fecha.</p>";return;}
+ if(phone.replaceAll(" ","").length<8){host.innerHTML="<p class=\\"appointment-slot-hint\\">Escribe tu teléfono para consultar disponibilidad.</p>";return;}
  host.textContent="Consultando disponibilidad…";
- try{const result=await callPublicOrderGateway("get_appointment_slots",phone,{p_store_id:cfg.storeId,p_product_id:activeAppointmentProductId,p_date:date});const slots=Array.isArray(result?.slots)?result.slots:[];
- if(!slots.length){host.innerHTML="<p class=\"appointment-slot-hint\">No hay espacios disponibles para esta fecha. Prueba otro día.</p>";return;}
- host.innerHTML=slots.map(slot=>"<button type=\"button\" class=\"appointment-slot\" data-start-at=\""+esc(slot.start_at)+"\" data-start=\""+esc(slot.start)+"\" data-end=\""+esc(slot.end)+"\"><strong>"+esc(slot.start)+"</strong><span>a "+esc(slot.end)+"</span></button>").join("");
- host.querySelectorAll(".appointment-slot").forEach(button=>button.addEventListener("click",()=>{host.querySelectorAll(".appointment-slot").forEach(item=>item.classList.remove("selected"));button.classList.add("selected");activeAppointmentSlot={start_at:button.dataset.startAt,start:button.dataset.start,end:button.dataset.end};$("appointmentMessage").textContent="Horario seleccionado: "+activeAppointmentSlot.start+" a "+activeAppointmentSlot.end+".";}));
- }catch(error){host.textContent=error.message||"No fue posible consultar disponibilidad.";}
+ try{
+  const result=await callPublicOrderGateway("get_appointment_slots",phone,{p_store_id:cfg.storeId,p_product_id:activeAppointmentProductId,p_date:date});
+  if(requestId!==appointmentAvailabilityRequest||date!==$("appointmentDate").value)return;
+  const slots=Array.isArray(result?.slots)?result.slots:[];
+  if(!slots.length){host.innerHTML="<p class=\\"appointment-slot-hint\\">No hay horarios para esta fecha. Prueba otro día.</p>";return;}
+  host.innerHTML=slots.map(slot=>"<button type=\\"button\\" class=\\"appointment-slot\\" data-start-at=\\""+esc(slot.start_at)+"\\" data-start=\\""+esc(slot.start)+"\\" data-end=\\""+esc(slot.end)+"\\"><strong>"+esc(slot.start)+"</strong><span>a "+esc(slot.end)+"</span></button>").join("");
+  host.querySelectorAll(".appointment-slot").forEach(button=>button.addEventListener("click",()=>{host.querySelectorAll(".appointment-slot").forEach(item=>item.classList.remove("selected"));button.classList.add("selected");activeAppointmentSlot={start_at:button.dataset.startAt,start:button.dataset.start,end:button.dataset.end};$("appointmentMessage").textContent="Horario seleccionado: "+activeAppointmentSlot.start+" a "+activeAppointmentSlot.end+".";}));
+ }catch(error){
+  if(requestId!==appointmentAvailabilityRequest||date!==$("appointmentDate").value)return;
+  const status=Number(error.status)||0;
+  host.textContent=status===429
+   ?"Has consultado muchas veces en poco tiempo. Espera un momento y vuelve a intentarlo."
+   :status>=500
+    ?"No se pudo consultar el calendario por un problema temporal del servidor. Inténtalo nuevamente."
+    :(error.message||"No fue posible consultar la disponibilidad.");
+ }
 }
 // @omnira-industry: beauty,salon,barber,wellness,healthcare
 // @omnira-flow: appointments
