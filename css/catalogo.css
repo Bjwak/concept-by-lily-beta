@@ -2031,3 +2031,24 @@ body.showcase-catalog .products{
 }
 
 .appointment-slot-section{display:grid;gap:9px}.appointment-slot-section>strong{font-size:12px}.appointment-slot-section>small,.appointment-slot-hint{color:#897b82;font-size:11px;line-height:1.5}.appointment-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.appointment-slot{display:grid;gap:3px;padding:11px 8px;border:1px solid #e7dce1;border-radius:9px;background:#fff;color:#59434d;text-align:center;cursor:pointer}.appointment-slot strong{font-size:14px}.appointment-slot span{font-size:10px;color:#897b82}.appointment-slot.selected{border-color:#b97891;background:#f8edf1;box-shadow:0 0 0 2px rgba(185,120,145,.15)}.appointment-slot-hint{grid-column:1/-1;margin:0;padding:10px 0}@media(max-width:420px){.appointment-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.appointment-dialog{max-height:90vh;overflow:auto}}
+
+
+/* @omnira-industry: beauty,salon,barber,wellness,healthcare,nails,nail_salon,nail_studio,spa
+ * @omnira-flow: appointments
+ * @omnira-capability: showcase_layout,appointment_gallery
+ * Showcase conserva su experiencia propia, pero reutiliza las dimensiones compactas del grid de Catálogo.
+ */
+body.showcase-catalog main{width:min(100% - 32px,1000px)!important;max-width:1000px!important;margin-inline:auto!important;padding:28px 0 48px!important;box-sizing:border-box}
+body.showcase-catalog .products{width:100%;max-width:100%!important;margin-inline:auto!important;padding:0!important;display:block!important}
+body.showcase-catalog .category-group{width:100%;margin:0 0 30px;padding:0}
+body.showcase-catalog .category-heading{margin:0 0 14px}
+body.showcase-catalog .category-products{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;align-items:stretch}
+body.showcase-catalog .showcase-appointment-card{min-width:0;width:100%;height:100%;border-radius:15px}
+body.showcase-catalog .showcase-appointment-card .product-image-wrap{height:205px!important;min-height:205px!important;max-height:205px!important;aspect-ratio:auto!important;background:var(--catalog-surface,var(--surface,#fff))}
+body.showcase-catalog .showcase-appointment-card .product-image{width:100%;height:100%;padding:9px;object-fit:contain!important;box-sizing:border-box}
+body.showcase-catalog .showcase-appointment-card .product-content{padding:13px 14px 12px!important}
+body.showcase-catalog .showcase-appointment-card h2{font-family:inherit!important;font-size:16px!important;line-height:1.35!important}
+body.showcase-catalog .showcase-appointment-button{width:calc(100% - 28px)!important;min-height:40px!important;margin:0 14px 14px!important;padding:10px 12px!important;border-radius:8px!important;font-size:10px!important;letter-spacing:.04em!important}
+@media(max-width:900px){body.showcase-catalog .category-products{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:640px){body.showcase-catalog main{width:min(100% - 24px,100%)!important;padding-top:20px!important}body.showcase-catalog .category-products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}body.showcase-catalog .showcase-appointment-card .product-image-wrap{height:180px!important;min-height:180px!important;max-height:180px!important}}
+@media(max-width:380px){body.showcase-catalog .category-products{grid-template-columns:1fr!important}}
