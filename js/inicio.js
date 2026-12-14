@@ -156,14 +156,14 @@ function renderStaticPublicTemplate(template, config = {}) {
     brand.textContent = "";
     const label = document.createElement("span");
     label.dataset.publicTemplateBrandText = "true";
-    label.textContent = String(content["template_" + template + "_brand"] || defaultBrand);
+    label.textContent = String(config.shared_brand_name || config.brand_name || publicBusinessContext?.businessName || defaultBrand);
     brand.appendChild(label);
-    brand.dataset.logoPosition = ["left","center","right"].includes(config.logo_position) ? config.logo_position : "center";
+    brand.dataset.logoPosition = ["left","center","right"].includes(config.logo_position) ? config.logo_position : ({ hardware:"left", fashion:"center", home:"left" }[template] || "left");
     brand.dataset.logoSize = ["small","medium","large"].includes(config.logo_size) ? config.logo_size : "medium";
 
     // No crear un <img> vacío ni mostrar un alt-text si esta plantilla no tiene logo.
-    const logoPath = String(config.logo_image_path || "").trim();
-    const logoUrl = logoPath ? imageUrl(logoPath) : "";
+    const logoPath = String(config.shared_logo_image_path ?? config.logo_image_path ?? publicBusinessContext?.logoUrl ?? "").trim();
+    const logoUrl = /^https?:\\/\\//i.test(logoPath) ? logoPath : (logoPath ? imageUrl(logoPath) : "");
     if (logoUrl) {
       const image = document.createElement("img");
       image.dataset.publicTemplateLogo = "true";
@@ -252,16 +252,22 @@ function applyHomepageSettings() {
   const presetTemplate = pageTemplate !== "original";
   const savedDesignProfile = homepageSettings?.design_profiles?.[pageTemplate];
   if (presetTemplate && savedDesignProfile && typeof savedDesignProfile === "object") {
-    // Cada plantilla conserva su propio logo. Si el perfil no tiene logo propio,
-    // no heredar el logo general del negocio ni el de Omnira Original.
-    const profileDefinesLogo = Object.prototype.hasOwnProperty.call(savedDesignProfile, "logo_image_path");
-    config = {
-      ...config,
-      ...savedDesignProfile,
-      logo_image_path: profileDefinesLogo ? savedDesignProfile.logo_image_path : null
-    };
+    config = { ...config, ...savedDesignProfile };
   }
-  // Cada perfil conserva su propia paleta, imágenes y ajustes editables.
+  // Omnira Original is the canonical source for the shared brand name and logo.
+  const originalProfile = homepageSettings?.design_profiles?.original || {};
+  const sharedBrandName = String(homepageSettings?.shared_brand_name || originalProfile.brand_name || homepageSettings?.brand_name || publicBusinessContext?.businessName || "Tienda").trim();
+  const sharedLogoPath = Object.prototype.hasOwnProperty.call(homepageSettings || {}, "shared_logo_image_path")
+    ? homepageSettings.shared_logo_image_path
+    : (originalProfile.logo_image_path ?? homepageSettings?.logo_image_path ?? publicBusinessContext?.logoUrl ?? null);
+  const defaultBrandPositions = { original: ["left","center","right"].includes(originalProfile.logo_position) ? originalProfile.logo_position : "center", restaurant: "left", hardware: "left", fashion: "center", home: "left" };
+  const savedBrandPositions = homepageSettings?.template_brand_positions || {};
+  config.shared_brand_name = sharedBrandName;
+  config.shared_logo_image_path = sharedLogoPath;
+  config.brand_name = sharedBrandName;
+  config.logo_image_path = sharedLogoPath;
+  config.logo_position = ["left","center","right"].includes(savedBrandPositions[pageTemplate]) ? savedBrandPositions[pageTemplate] : defaultBrandPositions[pageTemplate];
+  // Cada perfil conserva su propia composición, paleta, imágenes y tamaño de logo.
 
   document.body.dataset.pageTemplate = pageTemplate;
   document.documentElement.dataset.pageTemplate = pageTemplate;
@@ -386,11 +392,9 @@ function applyHomepageSettings() {
   const brandLogo = document.getElementById("brand-logo-image");
   const brandMark = document.querySelector(".site-header .brand-mark");
   const brandName = document.querySelector(".site-header .brand-name");
-  const configuredBrand = String(config.brand_name || '').trim();
+  const configuredBrand = String(config.shared_brand_name || config.brand_name || '').trim();
   const tenantBrand = String(publicBusinessContext?.businessName || 'Tienda').trim();
-  const templateBrand = presetTemplate ? PAGE_TEMPLATE_BRAND_DEFAULTS[pageTemplate] : '';
-  const templateBrandOverride = presetTemplate ? config.template_content?.['template_' + pageTemplate + '_brand'] : '';
-  const effectiveBrand = String(templateBrandOverride || '').trim() || (templateBrand && (!configuredBrand || configuredBrand === tenantBrand) ? templateBrand : (configuredBrand || tenantBrand));
+  const effectiveBrand = configuredBrand || tenantBrand;
   renderPublicBrandName(brandName, effectiveBrand, config);
   if (brandName) brandName.dataset.brandColorMode = config.brand_color_mode === "separated" ? "separated" : "uniform";
   const markColor = /^#[0-9a-f]{6}$/i.test(config.brand_symbol_color || "") ? config.brand_symbol_color : palette.accent;
@@ -398,10 +402,11 @@ function applyHomepageSettings() {
   const logoPath = config.logo_image_path || "";
   const businessLogoPath = publicBusinessContext?.logoUrl || "";
   const businessLogoUrl = /^https?:\/\//i.test(businessLogoPath) ? businessLogoPath : imageUrl(businessLogoPath);
-  const logoUrl = (logoPath ? imageUrl(logoPath) : "") || (presetTemplate ? "" : businessLogoUrl) || "";
+  const logoUrl = (logoPath ? imageUrl(logoPath) : "") || businessLogoUrl || "";
   const logoPosition = ["left", "center", "right"].includes(config.logo_position) ? config.logo_position : "center";
   const logoSize = ["small", "medium", "large"].includes(config.logo_size) ? config.logo_size : "medium";
   if (siteHeader) { siteHeader.dataset.logoPosition = logoPosition; siteHeader.dataset.logoSize = logoSize; siteHeader.dataset.logoShowTagline = config.logo_show_tagline === false ? "false" : "true"; }
+  if (brand) { brand.dataset.logoPosition = logoPosition; brand.dataset.logoSize = logoSize; }
   if (brandLogo) {
     if (logoUrl) { brandLogo.src = logoUrl; brandLogo.hidden = false; }
     else { brandLogo.removeAttribute("src"); brandLogo.hidden = true; }
