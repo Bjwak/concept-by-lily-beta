@@ -274,7 +274,7 @@ function catalogCover(p){
   p.images.find(image=>!image.variant_id&&!image.color_id)||
   [...p.images].sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0))[0]||null;
 }
-function card(p){const v=variant(p),stock=Number(v?.stock||0),made=p.saleMode==='made_to_order',off=!v||(!made&&stock<=0),im=catalogCover(p);if(catalogPresentationMode==="showcase")return '<article class="product-card showcase-card showcase-appointment-card" data-pid="'+esc(p.id)+'"><button type="button" class="product-card-open showcase-image-open" data-open="'+esc(p.id)+'" aria-label="Ver fotografías de '+esc(p.name)+'"><div class="product-image-wrap">'+(im?'<img class="product-image" src="'+esc(url(im.image_path))+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="image-placeholder">Imagen próximamente</div>')+'</div><div class="product-content"><p class="product-category">'+esc(p.category?.name||"Diseño")+'</p><h2>'+esc(p.name)+'</h2><span class="quick-view-hint">Ver fotografías</span></div></button><button type="button" class="showcase-appointment-button" data-appointment="'+esc(p.id)+'">Agendar cita para este diseño</button></article>';if(p.saleMode==='showcase')return '<article class="product-card showcase-card" data-pid="'+esc(p.id)+'"><button type="button" class="product-card-open" data-open="'+esc(p.id)+'" aria-label="Ver galería de '+esc(p.name)+'"><div class="product-image-wrap">'+(im?'<img class="product-image" src="'+esc(url(im.image_path))+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="image-placeholder">Imagen próximamente</div>')+'</div><div class="product-content"><p class="product-category">Galería</p><h2>'+esc(p.name)+'</h2>'+(catalogSettings.show_descriptions&&p.description?'<p class="showcase-description">'+esc(p.description)+'</p>':'')+'<span class="quick-view-hint">Ver galería</span></div></button></article>';return `<article class="product-card ${off?"is-unavailable":""}" data-pid="${esc(p.id)}"><button type="button" class="product-card-open" data-open="${esc(p.id)}" aria-label="Ver detalles de ${esc(p.name)}"><div class="product-image-wrap">${im?`<img class="product-image" src="${esc(url(im.image_path))}" alt="${esc(p.name)}" loading="lazy">`:'<div class="image-placeholder">Imagen próximamente</div>'}</div><div class="product-content"><p class="product-category">${esc(p.category?.name||"")}</p><h2>${esc(p.name)}</h2>${p.saleMode!=='showcase'&&catalogSettings.show_prices?`<div class="product-price">${priceMarkup(p,v)}</div>`:""}${p.saleMode!=='showcase'&&catalogSettings.show_stock?`<div class="availability">${made?'<span class="stock-note">Por encargo · preparación desde '+p.minimumPreparationDays+' día(s)</span>':off?'<span class="stock-badge">AGOTADO</span>':`<span class="stock-note">${stock} disponible${stock===1?"":"s"}</span>`}</div>`:""}<span class="quick-view-hint">Ver detalles y opciones</span></div></button></article>`}
+function card(p){const v=variant(p),stock=Number(v?.stock||0),made=p.saleMode==='made_to_order',off=!v||(!made&&stock<=0),im=catalogCover(p);if(catalogPresentationMode==="showcase")return '<article class="product-card showcase-card showcase-appointment-card" data-pid="'+esc(p.id)+'"><button type="button" class="product-card-open showcase-image-open" data-open="'+esc(p.id)+'" aria-label="Ver fotografías de '+esc(p.name)+'"><div class="product-image-wrap">'+(im?'<img class="product-image" src="'+esc(url(im.image_path))+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="image-placeholder">Imagen próximamente</div>')+'</div><div class="product-content"><p class="product-category">'+esc(p.category?.name||"Diseño")+'</p><h2>'+esc(p.name)+'</h2><span class="quick-view-hint">Ver fotografías</span></div></button>'+(publicBusinessContext?.capabilities?.includes("appointments")?'<button type="button" class="showcase-appointment-button" data-appointment="'+esc(p.id)+'">Agendar cita para este diseño</button>':'')+'</article>';if(p.saleMode==='showcase')return '<article class="product-card showcase-card" data-pid="'+esc(p.id)+'"><button type="button" class="product-card-open" data-open="'+esc(p.id)+'" aria-label="Ver galería de '+esc(p.name)+'"><div class="product-image-wrap">'+(im?'<img class="product-image" src="'+esc(url(im.image_path))+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="image-placeholder">Imagen próximamente</div>')+'</div><div class="product-content"><p class="product-category">Galería</p><h2>'+esc(p.name)+'</h2>'+(catalogSettings.show_descriptions&&p.description?'<p class="showcase-description">'+esc(p.description)+'</p>':'')+'<span class="quick-view-hint">Ver galería</span></div></button></article>';return `<article class="product-card ${off?"is-unavailable":""}" data-pid="${esc(p.id)}"><button type="button" class="product-card-open" data-open="${esc(p.id)}" aria-label="Ver detalles de ${esc(p.name)}"><div class="product-image-wrap">${im?`<img class="product-image" src="${esc(url(im.image_path))}" alt="${esc(p.name)}" loading="lazy">`:'<div class="image-placeholder">Imagen próximamente</div>'}</div><div class="product-content"><p class="product-category">${esc(p.category?.name||"")}</p><h2>${esc(p.name)}</h2>${p.saleMode!=='showcase'&&catalogSettings.show_prices?`<div class="product-price">${priceMarkup(p,v)}</div>`:""}${p.saleMode!=='showcase'&&catalogSettings.show_stock?`<div class="availability">${made?'<span class="stock-note">Por encargo · preparación desde '+p.minimumPreparationDays+' día(s)</span>':off?'<span class="stock-badge">AGOTADO</span>':`<span class="stock-note">${stock} disponible${stock===1?"":"s"}</span>`}</div>`:""}<span class="quick-view-hint">Ver detalles y opciones</span></div></button></article>`}
 function ensureImageLightboxStyles(){
  if(document.getElementById("catalogImageLightboxStyles"))return;
  const style=document.createElement("style");style.id="catalogImageLightboxStyles";
@@ -305,7 +305,7 @@ function renderQuickView(id){
   const showcaseImage=activeImage?'<img class="quick-view-main-image" src="'+esc(url(activeImage.image_path))+'" alt="'+esc(p.name)+'">':'<div class="image-placeholder">Imagen próximamente</div>';
   const showcaseArrows=images.length>1?'<button type="button" class="gallery-arrow gallery-prev" data-gallery-prev aria-label="Imagen anterior">‹</button><button type="button" class="gallery-arrow gallery-next" data-gallery-next aria-label="Imagen siguiente">›</button>':'';
   const showcaseThumbs=images.length>1?'<div class="quick-view-thumbnails">'+images.map((image,index)=>'<button type="button" class="quick-view-thumb '+(index===quickViewImageIndex?'active':'')+'" data-gallery-index="'+index+'" aria-label="Ver imagen '+(index+1)+'"><img src="'+esc(url(image.image_path))+'" alt=""></button>').join('')+'</div><p class="gallery-counter">'+(quickViewImageIndex+1)+' de '+images.length+' imágenes</p>':'';
-  body.innerHTML='<div class="quick-view-layout showcase-quick-view"><div class="quick-view-gallery"><div class="quick-view-media">'+showcaseImage+showcaseArrows+'</div>'+showcaseThumbs+'</div><div class="quick-view-info showcase-quick-view-info"><span class="showcase-view-kicker">PORTAFOLIO</span><h2>'+esc(p.name)+'</h2><button type="button" class="showcase-appointment-button" data-appointment="'+esc(p.id)+'">Agendar cita para este diseño</button></div></div>';
+  body.innerHTML='<div class="quick-view-layout showcase-quick-view"><div class="quick-view-gallery"><div class="quick-view-media">'+showcaseImage+showcaseArrows+'</div>'+showcaseThumbs+'</div><div class="quick-view-info showcase-quick-view-info"><span class="showcase-view-kicker">PORTAFOLIO</span><h2>'+esc(p.name)+'</h2>'+(publicBusinessContext?.capabilities?.includes("appointments")?'<button type="button" class="showcase-appointment-button" data-appointment="'+esc(p.id)+'">Agendar cita para este diseño</button>':'')+'</div></div>';
  }
 
  // Galería ampliada vertical para leer imágenes informativas completas.
@@ -372,7 +372,11 @@ function renderQuickView(id){
 }
 
 let activeAppointmentProductId=null;
+// @omnira-industry: beauty,salon,barber,wellness,healthcare
+// @omnira-flow: appointments
+// @omnira-capability: appointment_requests,design_gallery
 function openAppointmentForm(productId){
+ if(!publicBusinessContext?.capabilities?.includes('appointments'))return;
  const product=products.find(item=>item.id===productId);
  if(!product||product.saleMode!=="showcase")return;
  activeAppointmentProductId=product.id;
@@ -385,12 +389,19 @@ function openAppointmentForm(productId){
  $("appointmentModal").setAttribute("aria-hidden","false");
  $("appointmentForm").querySelector('[name="customer_name"]')?.focus();
 }
+// @omnira-industry: beauty,salon,barber,wellness,healthcare
+// @omnira-flow: appointments
+// @omnira-capability: appointment_requests
 function closeAppointmentForm(){
  $("appointmentModal").classList.remove("open");
  $("appointmentModal").setAttribute("aria-hidden","true");
  activeAppointmentProductId=null;
 }
+// @omnira-industry: beauty,salon,barber,wellness,healthcare
+// @omnira-flow: appointments
+// @omnira-capability: appointment_requests,customer_contact
 async function submitAppointmentRequest(event){
+ if(!publicBusinessContext?.capabilities?.includes('appointments'))return;
  event.preventDefault();
  const form=event.currentTarget,button=$("appointmentSubmit"),message=$("appointmentMessage"),data=new FormData(form);
  const product=products.find(item=>item.id===activeAppointmentProductId);
@@ -807,21 +818,29 @@ async function load(){
   const settingsResult=await supabase.from("store_settings").select("settings").eq("store_id",cfg.storeId).maybeSingle();
   if(settingsResult.error)throw new Error("No se pudo verificar la configuración propia de esta tienda: "+settingsResult.error.message);
   const savedSettings=settingsResult.data?.settings||{};
-  if(savedSettings.presentation_mode==="menu"){
+  if(savedSettings.presentation_mode==="menu"&&publicBusinessContext?.capabilities?.includes("menu")){
    const menuUrl=publicBusinessUrl("menu/index.html",{tienda:cfg.storeSlug},publicBusinessContext);
    window.location.replace(menuUrl);
    return;
   }
   const isShowcaseRoute=/\/showcase(?:\/index\.html)?\/?$/i.test(location.pathname);
+  // @omnira-industry: beauty,salon,barber,wellness,healthcare
+  // @omnira-flow: appointments
+  // @omnira-capability: appointments,showcase
+  const appointmentOnly=publicBusinessContext?.isAppointmentOnly===true;
+  if(appointmentOnly&&!isShowcaseRoute){
+   window.location.replace(publicBusinessUrl("showcase/index.html",{tienda:cfg.storeSlug},publicBusinessContext));
+   return;
+  }
   if(savedSettings.presentation_mode==="showcase"&&!isShowcaseRoute){
    window.location.replace(publicBusinessUrl("showcase/index.html",{tienda:cfg.storeSlug},publicBusinessContext));
    return;
   }
-  if(savedSettings.presentation_mode!=="showcase"&&isShowcaseRoute){
+  if(savedSettings.presentation_mode!=="showcase"&&isShowcaseRoute&&!appointmentOnly){
    window.location.replace(publicBusinessUrl("catalogo/index.html",{tienda:cfg.storeSlug},publicBusinessContext));
    return;
   }
-  catalogPresentationMode=savedSettings.presentation_mode==="showcase"?"showcase":"catalog";
+  catalogPresentationMode=(appointmentOnly||savedSettings.presentation_mode==="showcase")?"showcase":"catalog";
   const activeExperienceSettings=catalogPresentationMode==="showcase"
    ? {...savedSettings,...(savedSettings.showcase||{})}
    : savedSettings;
