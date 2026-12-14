@@ -49,3 +49,21 @@ main.approved-template-host{width:100%!important;max-width:none!important;margin
 .approved-homepage-template .brand.has-custom-logo[data-logo-position="center"]{justify-content:center;}
 .approved-homepage-template .brand.has-custom-logo[data-logo-position="left"]{justify-content:flex-start;}
 .approved-homepage-template .brand.has-custom-logo[data-logo-position="right"]{justify-content:flex-end;}
+
+
+/* Shared brand identity only: reposition the existing brand/logo without adding or moving other template elements. */
+.approved-homepage-template.restaurant .topnav,
+.approved-homepage-template.hardware .headmain,
+.approved-homepage-template.fashion .masthead,
+.approved-homepage-template.home .header{position:relative;}
+.approved-homepage-template.restaurant .topnav>.brand,
+.approved-homepage-template.hardware .headmain>.brand,
+.approved-homepage-template.fashion .masthead>.brand,
+.approved-homepage-template.home .header>.brand{position:relative;left:0;transform:translateX(0);width:max-content;max-width:100%;z-index:2;}
+.approved-homepage-template .brand[data-logo-position="left"]{left:0!important;transform:translateX(0)!important;text-align:left!important;}
+.approved-homepage-template .brand[data-logo-position="center"]{left:50%!important;transform:translateX(-50%)!important;text-align:center!important;}
+.approved-homepage-template .brand[data-logo-position="right"]{left:100%!important;transform:translateX(-100%)!important;text-align:right!important;}
+body[data-page-template="restaurant"] .site-header{position:relative;}
+body[data-page-template="restaurant"] .site-header .brand[data-logo-position="left"]{position:relative;left:0;transform:translateX(0);}
+body[data-page-template="restaurant"] .site-header .brand[data-logo-position="center"]{position:relative;left:50%;transform:translateX(-50%);}
+body[data-page-template="restaurant"] .site-header .brand[data-logo-position="right"]{position:relative;left:100%;transform:translateX(-100%);}
