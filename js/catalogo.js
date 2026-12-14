@@ -652,7 +652,17 @@ const orderStatusLabels={pending_confirmation:"Pendiente de confirmación",confi
 async function share(){try{if(!registeredOrder?.id||!$("invoiceArea").querySelector(".invoice-saved"))throw new Error("Primero registra el pedido para poder compartir su comprobante.");if(!window.html2canvas)throw Error("No se cargó html2canvas");const canvas=await html2canvas($("invoiceArea"),{backgroundColor:"#fff",scale:2}),blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob)throw Error("No se generó la imagen");const safeBusinessName=String(publicBusinessContext?.businessName||"Tienda").replace(/[^a-z0-9_-]+/gi,"-");const file=new File([blob],"Pedido-"+safeBusinessName+".png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"Pedido "+(publicBusinessContext?.businessName||"Tienda"),text:"Hola, me gustaría realizar este pedido."});else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;a.click();URL.revokeObjectURL(u);alert("La proforma se descargó. Puedes adjuntarla en WhatsApp.")}}catch(e){if(!String(e.message).toLowerCase().includes("cancel")){console.error(e);alert("No fue posible compartir la proforma.")}}}
 async function resolveCatalogStore(){
  publicBusinessContext=await resolvePublicBusiness(supabase);
- catalogPageTemplate="original";
+ const {data:homepageRow,error:homepageError}=await supabase.from("homepage_settings").select("settings").eq("business_id",publicBusinessContext.businessId).maybeSingle();
+ const approvedHomepageTemplates=new Set(["original","restaurant","hardware","fashion","home","nails"]);
+ const configuredTemplate=String(homepageRow?.settings?.page_template||"").trim().toLowerCase();
+ if(homepageError||!homepageRow||!approvedHomepageTemplates.has(configuredTemplate)){
+  document.body.classList.add("homepage-setup-required");
+  document.querySelectorAll(".catalog-header,.store-switcher,.catalog-layout,.catalog-footer,.back-home").forEach(node=>{node.hidden=true;node.setAttribute("aria-hidden","true");});
+  const target=document.querySelector("main")||document.body;
+  target.innerHTML='<section class="empty-state"><h1>Esta tienda todavía no está publicada.</h1><p>El propietario debe seleccionar y guardar una plantilla aprobada antes de habilitar el acceso público.</p></section>';
+  return false;
+ }
+ catalogPageTemplate=configuredTemplate;
  document.documentElement.dataset.catalogTemplate="original";
  document.body.dataset.catalogTemplate="original";
  applyPublicBusinessIdentity(publicBusinessContext);
