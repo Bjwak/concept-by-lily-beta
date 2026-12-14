@@ -64,6 +64,22 @@
   </div>
 
 <section class="order-tracking" id="orderTracking"><h2>Mis pedidos</h2><p>Ingresa el número telefónico que usaste al registrar tus pedidos para consultar sus estados. No se enviará ningún SMS.</p><form id="trackOrderForm"><input id="trackOrderPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Número telefónico (8 dígitos)" aria-label="Número telefónico usado en tus pedidos" required><button id="trackOrderSubmit" type="submit">Consultar pedidos</button></form><p class="order-lookup-note">Por privacidad, aquí solo se muestra el número de pedido, tienda, fecha y estado.</p><div id="trackOrderResult" role="status" aria-live="polite"></div></section>
+
+  <div id="appointmentModal" class="appointment-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="appointmentTitle">
+    <section class="appointment-dialog">
+      <button id="appointmentClose" class="appointment-close" type="button" aria-label="Cerrar formulario">×</button>
+      <p class="appointment-eyebrow">RESERVA TU ESPACIO</p>
+      <h2 id="appointmentTitle">Agenda tu cita</h2>
+      <p class="appointment-design-label">Diseño seleccionado</p>
+      <strong id="appointmentDesignName"></strong>
+      <form id="appointmentForm">
+        <label>Nombre completo<input name="customer_name" autocomplete="name" minlength="2" maxlength="120" required></label>
+        <label>Teléfono<input name="customer_phone" type="tel" inputmode="tel" autocomplete="tel" minlength="8" maxlength="20" placeholder="Tu número de teléfono" required></label>
+        <button id="appointmentSubmit" type="submit">Enviar solicitud de cita</button>
+        <p id="appointmentMessage" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
   <footer class="site-footer">© <span id="currentYear"></span> Tienda</footer>
 </body>
 </html>
