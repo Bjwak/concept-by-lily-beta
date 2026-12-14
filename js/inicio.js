@@ -263,8 +263,8 @@ function applyHomepageSettings() {
   const savedBrandPositions = homepageSettings?.template_brand_positions || {};
   config.shared_brand_name = sharedBrandName;
   config.shared_logo_image_path = sharedLogoPath;
-  config.shared_logo_mode = homepageSettings?.shared_logo_mode || homepageSettings?.logo_mode || config.logo_mode || 'with_name';
-  config.logo_mode = config.shared_logo_mode;
+  config.shared_logo_mode = 'with_name';
+  config.logo_mode = 'with_name';
   config.brand_name = sharedBrandName;
   config.logo_image_path = sharedLogoPath;
   config.logo_position = ["left","center","right"].includes(savedBrandPositions[pageTemplate]) ? savedBrandPositions[pageTemplate] : defaultBrandPositions[pageTemplate];
@@ -413,11 +413,11 @@ function applyHomepageSettings() {
     else { brandLogo.removeAttribute("src"); brandLogo.hidden = true; }
   }
   const imageOnly = Boolean(logoUrl && config.logo_mode === "image_only");
-  if (brandMark) brandMark.hidden = imageOnly || !String(config.brand_symbol ?? "✦").trim();
-  if (brandName) brandName.hidden = imageOnly;
+  if (brandMark) brandMark.hidden = true;
+  if (brandName) brandName.hidden = false;
   if (brand) brand.classList.toggle("has-custom-logo", Boolean(logoUrl));
   const tagline = document.getElementById("header-tagline");
-  if (tagline) tagline.hidden = config.logo_show_tagline === false;
+  if (tagline) tagline.hidden = true;
   const eyebrow = document.querySelector("#hero-eyebrow");
   if (eyebrow) {
     const decorative = eyebrow.querySelector(":scope > span");
