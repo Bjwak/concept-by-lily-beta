@@ -231,6 +231,12 @@ function renderHomepageSetupRequired() {
   document.documentElement.dataset.homepageState = "setup-required";
   document.body.dataset.pageTemplate = "";
   document.documentElement.dataset.pageTemplate = "";
+  document.body.removeAttribute("data-page-template");
+  document.documentElement.removeAttribute("data-page-template");
+  const header = document.querySelector(".site-header");
+  const footer = document.querySelector(".site-footer");
+  if (header) { header.hidden = true; header.style.setProperty("display","none","important"); header.setAttribute("aria-hidden","true"); }
+  if (footer) { footer.hidden = true; footer.style.setProperty("display","none","important"); footer.setAttribute("aria-hidden","true"); }
   const main = document.querySelector("main");
   if (main) {
     main.innerHTML = '<section class="homepage-setup-required" role="status"><div><p class="eyebrow">PORTADA NO CONFIGURADA</p><h1>Esta tienda todavía no está publicada.</h1><p>El propietario debe seleccionar y configurar una plantilla aprobada antes de habilitar el enlace público.</p></div></section>';
