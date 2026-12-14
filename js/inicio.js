@@ -270,7 +270,7 @@ function applyHomepageSettings() {
   const sharedLogoPath = Object.prototype.hasOwnProperty.call(homepageSettings || {}, "shared_logo_image_path")
     ? homepageSettings.shared_logo_image_path
     : (originalProfile.logo_image_path ?? homepageSettings?.logo_image_path ?? publicBusinessContext?.logoUrl ?? null);
-  const defaultBrandPositions = { original: ["left","center","right"].includes(originalProfile.logo_position) ? originalProfile.logo_position : "center", restaurant: "left", hardware: "left", fashion: "center", home: "left" };
+  const defaultBrandPositions = { original: ["left","center","right"].includes(originalProfile.logo_position) ? originalProfile.logo_position : "center", restaurant: "left", hardware: "left", fashion: "center", home: "left", nails: "center" };
   const savedBrandPositions = homepageSettings?.template_brand_positions || {};
   config.shared_brand_name = sharedBrandName;
   config.shared_logo_image_path = sharedLogoPath;
