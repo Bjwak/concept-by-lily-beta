@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261211-business-logo-binding-01";
-import { APPROVED_STATIC_TEMPLATES } from "./homepage-static-templates.js?v=20261214-nails-studio-01";
+import { APPROVED_STATIC_TEMPLATES } from "./homepage-static-templates.js?v=20261214-nails-categories-02";
 
 const supabase = createClient(
   "https://lljlmyshxijzuzyzafxa.supabase.co",
