@@ -2012,3 +2012,20 @@ body.showcase-catalog .showcase-appointment-card .product-image{
   body.showcase-catalog .category-products{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:16px!important}
   body.showcase-catalog .showcase-appointment-card .product-image-wrap{height:220px!important}
 }
+
+
+/* Showcase: center the same-width public content container used by Catalogo.
+   The max-width alone left the main element anchored to the viewport's left edge. */
+body.showcase-catalog main{
+  width:100%;
+  max-width:1320px;
+  margin-inline:auto;
+}
+body.showcase-catalog .catalog-tools{
+  width:100%;
+  margin-inline:auto;
+}
+body.showcase-catalog .products{
+  width:100%;
+  margin-inline:auto;
+}
