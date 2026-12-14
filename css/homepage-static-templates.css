@@ -96,3 +96,7 @@ body[data-page-template="restaurant"] .site-header .brand[data-logo-position="ri
 .approved-homepage-template.nails .nails-services .wrap{max-width:760px;margin:auto}
 .approved-homepage-template.nails .nails-services p{color:var(--nails-muted);line-height:1.8;margin:18px auto 28px;max-width:560px}
 @media(max-width:760px){.approved-homepage-template.nails .nails-header{flex-wrap:wrap;justify-content:center}.approved-homepage-template.nails .nails-nav{order:3;width:100%;justify-content:center;flex-wrap:wrap}.approved-homepage-template.nails .nails-booking{font-size:9px;padding:11px}.approved-homepage-template.nails .nails-hero{grid-template-columns:1fr;gap:28px;padding-top:44px;padding-bottom:44px}.approved-homepage-template.nails .nails-hero-photo{min-height:360px}.approved-homepage-template.nails .nails-gallery-heading{display:block}.approved-homepage-template.nails .nails-work-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.approved-homepage-template.nails .nail-work{min-height:230px;padding:14px}.approved-homepage-template.nails .nail-work span{font-size:18px}}
+
+/* Shared brand alignment for Nails Studio. */
+.approved-homepage-template.nails .nails-header{position:relative;}
+.approved-homepage-template.nails .nails-header>.brand{position:relative;left:0;transform:translateX(0);width:max-content;max-width:100%;z-index:2;}
