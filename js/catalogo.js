@@ -37,7 +37,9 @@ function enforceFixedBackHome(){
 enforceFixedBackHome();
 window.addEventListener("DOMContentLoaded",enforceFixedBackHome,{once:true});
 window.addEventListener("load",enforceFixedBackHome,{once:true});
-const requestedProductId=new URLSearchParams(window.location.search).get("producto");
+const catalogUrlParams=new URLSearchParams(window.location.search);
+const requestedProductId=catalogUrlParams.get("producto");
+const requestedCategorySlug=String(catalogUrlParams.get("categoria")||"").trim().toLowerCase();
 const orderTrackingOnly=(()=>{const params=new URLSearchParams(window.location.search);const hash=String(window.location.hash||"").replace(/^#/,"").toLowerCase();return hash==="ordertracking"||params.has("orderTracking")||["orders","pedidos","order-tracking"].includes(String(params.get("vista")||"").toLowerCase())})();
 if(orderTrackingOnly){document.body.classList.add("order-tracking-only");document.documentElement.classList.add("order-tracking-only");}
 let products=[],categories=[],activeCategory="all",cart=new Map(),selection=new Map(),quickViewProductId=null,quickViewImageIndex=0,quickViewHistoryOpen=false,cartRestoreFailed=false;
@@ -772,6 +774,10 @@ async function load(){
   ]);
   for(const r of [pr,cr])if(r.error)throw r.error;
   categories=orderCatalogCategories(cr.data||[],pr.data||[],catalogSettings);
+  if(requestedCategorySlug){
+   const requestedCategory=categories.find(category=>String(category.slug||"").toLowerCase()===requestedCategorySlug);
+   if(requestedCategory)activeCategory=requestedCategory.id;
+  }
   const ids=pr.data.map(p=>p.id);
   let vr={data:[]},cor={data:[]},ir={data:[]},visual={data:[]},imageRules={data:[]};
   if(ids.length){
