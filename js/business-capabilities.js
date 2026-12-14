@@ -6,6 +6,13 @@
  */
 export const INDUSTRY_CAPABILITIES = Object.freeze({
   beauty: ['catalog', 'showcase', 'appointments'],
+  nails: ['catalog', 'showcase', 'appointments'],
+  nail_salon: ['catalog', 'showcase', 'appointments'],
+  nail_studio: ['catalog', 'showcase', 'appointments'],
+  esthetics: ['catalog', 'showcase', 'appointments'],
+  esthetician: ['catalog', 'showcase', 'appointments'],
+  cosmetology: ['catalog', 'showcase', 'appointments'],
+  spa: ['catalog', 'showcase', 'appointments'],
   salon: ['catalog', 'showcase', 'appointments'],
   barber: ['catalog', 'showcase', 'appointments'],
   wellness: ['catalog', 'showcase', 'appointments'],
