@@ -163,7 +163,7 @@ function renderStaticPublicTemplate(template, config = {}) {
 
     // No crear un <img> vacío ni mostrar un alt-text si esta plantilla no tiene logo.
     const logoPath = String(config.shared_logo_image_path ?? config.logo_image_path ?? publicBusinessContext?.logoUrl ?? "").trim();
-    const logoUrl = /^https?:\\/\\//i.test(logoPath) ? logoPath : (logoPath ? imageUrl(logoPath) : "");
+    const logoUrl = /^https?:\/\//i.test(logoPath) ? logoPath : (logoPath ? imageUrl(logoPath) : "");
     if (logoUrl) {
       const image = document.createElement("img");
       image.dataset.publicTemplateLogo = "true";
