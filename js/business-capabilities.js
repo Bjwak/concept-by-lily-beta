@@ -14,8 +14,8 @@ export const INDUSTRY_CAPABILITIES = Object.freeze({
   fashion: ['catalog', 'orders', 'cart', 'order_tracking', 'inventory'],
   hardware: ['catalog', 'orders', 'cart', 'order_tracking', 'inventory'],
   wholesale: ['catalog', 'orders', 'cart', 'order_tracking', 'inventory'],
-  restaurant: ['menu', 'orders', 'cart', 'order_tracking'],
-  food: ['menu', 'orders', 'cart', 'order_tracking'],
+  restaurant: ['menu'],
+  food: ['menu'],
   general: ['catalog', 'orders', 'cart', 'order_tracking', 'inventory']
 });
 
