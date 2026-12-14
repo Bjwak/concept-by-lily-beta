@@ -812,7 +812,7 @@ async function load(){
    window.location.replace(menuUrl);
    return;
   }
-  const isShowcaseRoute=/\/showcase\/index\.html$/i.test(location.pathname);
+  const isShowcaseRoute=/\/showcase(?:\/index\.html)?\/?$/i.test(location.pathname);
   if(savedSettings.presentation_mode==="showcase"&&!isShowcaseRoute){
    window.location.replace(publicBusinessUrl("showcase/index.html",{tienda:cfg.storeSlug},publicBusinessContext));
    return;
