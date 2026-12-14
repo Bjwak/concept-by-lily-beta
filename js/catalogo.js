@@ -812,8 +812,20 @@ async function load(){
    window.location.replace(menuUrl);
    return;
   }
+  const isShowcaseRoute=/\/showcase\/index\.html$/i.test(location.pathname);
+  if(savedSettings.presentation_mode==="showcase"&&!isShowcaseRoute){
+   window.location.replace(publicBusinessUrl("showcase/index.html",{tienda:cfg.storeSlug},publicBusinessContext));
+   return;
+  }
+  if(savedSettings.presentation_mode!=="showcase"&&isShowcaseRoute){
+   window.location.replace(publicBusinessUrl("catalogo/index.html",{tienda:cfg.storeSlug},publicBusinessContext));
+   return;
+  }
   catalogPresentationMode=savedSettings.presentation_mode==="showcase"?"showcase":"catalog";
-  if(settingsResult.data?.settings)catalogSettings={...catalogSettings,...savedSettings};
+  const activeExperienceSettings=catalogPresentationMode==="showcase"
+   ? {...savedSettings,...(savedSettings.showcase||{})}
+   : savedSettings;
+  if(settingsResult.data?.settings)catalogSettings={...catalogSettings,...activeExperienceSettings};
   else catalogSettings={...catalogSettings,brand_name:cfg.storeName||publicBusinessContext.businessName,whatsapp_number:"",instagram_url:"",facebook_url:"",show_footer:false,show_whatsapp_contact:false};
   applyCatalogSettings();
   if(catalogPresentationMode==="showcase"){
