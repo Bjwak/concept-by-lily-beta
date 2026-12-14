@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261202-tenant-settings-12";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261214-industry-flow-tags-01";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
 const PUBLIC_ORDER_GATEWAY="https://lljlmyshxijzuzyzafxa.supabase.co/functions/v1/public-order-gateway";
 const PUBLIC_ANON_KEY="sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK";
@@ -512,7 +512,11 @@ function showProductCardAdded(productId,variantQuantity){
   if(status)status.textContent="✓ Tienes "+variantQuantity+" unidad"+(variantQuantity===1?"":"es")+" de esta variante en tu carrito.";
  }
 }
+// @omnira-industry: retail,fashion,hardware,wholesale,restaurant,food,general
+// @omnira-flow: orders
+// @omnira-capability: cart
 function add(id,sourceButton){
+ if(!publicBusinessContext?.capabilities?.includes('orders'))return false;
  if(cartRestoreFailed){showCartToast("No pudimos recuperar tu carrito global. Recarga el catálogo antes de agregar productos.");return false}
  const p=products.find(x=>x.id===id),v=variant(p),made=p?.saleMode==='made_to_order';if(!p||p.saleMode==='showcase'||!v||(!made&&Number(v.stock)<=0))return false;
  const key=p.id+":"+v.id,now=Date.now(),until=addCooldown.get(key)||0;
@@ -589,7 +593,11 @@ function renderCart(){
  $("total").textContent=formatCartTotals(items);
  $("cartItems").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{const i=cart.get(b.dataset.remove);if(i.quantity>1)i.quantity--;else cart.delete(b.dataset.remove);renderCart();showCartToast("Carrito global actualizado.")});
 }
+// @omnira-industry: retail,fashion,hardware,wholesale,restaurant,food,general
+// @omnira-flow: orders
+// @omnira-capability: checkout,order_registration
 function invoice(){
+ if(!publicBusinessContext?.capabilities?.includes('orders'))return;
  const items=[...cart.values()];if(!items.length){alert("Agrega productos al carrito primero.");return}
  registeredOrder=null;$("shareInvoice").hidden=true;$("shareInvoice").disabled=true;
  const storeCount=new Set(items.map(item=>item.store_id||cfg.storeId)).size;
@@ -686,7 +694,11 @@ async function showOrderDetails(orderNumber,fromPhone=false,isGlobal=false){
   box.textContent=err?.message||"No fue posible consultar el pedido. Inténtalo nuevamente.";
  }
 }
+// @omnira-industry: retail,fashion,hardware,wholesale,restaurant,food,general
+// @omnira-flow: orders
+// @omnira-capability: order_tracking
 async function trackOrder(){
+ if(!publicBusinessContext?.capabilities?.includes('order_tracking'))return;
  const box=$("trackOrderResult"),button=$("trackOrderSubmit"),mode=trackingMode();
  button.disabled=true;button.textContent="Consultando…";
  try{
