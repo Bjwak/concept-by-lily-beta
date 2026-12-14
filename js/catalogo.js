@@ -375,57 +375,50 @@ function renderQuickView(id){
 }
 
 let activeAppointmentProductId=null;
+let activeAppointmentSlot=null;
+function localDateValue(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 // @omnira-industry: beauty,salon,barber,wellness,healthcare
 // @omnira-flow: appointments
 // @omnira-capability: appointment_requests,design_gallery
 function openAppointmentForm(productId){
  if(!publicBusinessContext?.capabilities?.includes('appointments'))return;
- const product=products.find(item=>item.id===productId);
- if(!product||product.saleMode!=="showcase")return;
- activeAppointmentProductId=product.id;
- $("appointmentDesignName").textContent=product.name;
- $("appointmentMessage").textContent="";
- $("appointmentForm").reset();
- $("appointmentSubmit").disabled=false;
- $("appointmentSubmit").textContent="Enviar solicitud de cita";
- $("appointmentModal").classList.add("open");
- $("appointmentModal").setAttribute("aria-hidden","false");
- $("appointmentForm").querySelector('[name="customer_name"]')?.focus();
+ const product=products.find(item=>item.id===productId);if(!product||product.saleMode!=="showcase")return;
+ activeAppointmentProductId=product.id;activeAppointmentSlot=null;
+ $("appointmentDesignName").textContent=product.name;$("appointmentMessage").textContent="";$("appointmentForm").reset();
+ $("appointmentDate").min=localDateValue();$("appointmentSlots").innerHTML="<p class=\"appointment-slot-hint\">Selecciona una fecha para consultar espacios.</p>";
+ $("appointmentSubmit").disabled=false;$("appointmentSubmit").textContent="Reservar cita";$("appointmentModal").classList.add("open");$("appointmentModal").setAttribute("aria-hidden","false");
 }
 // @omnira-industry: beauty,salon,barber,wellness,healthcare
 // @omnira-flow: appointments
 // @omnira-capability: appointment_requests
-function closeAppointmentForm(){
- $("appointmentModal").classList.remove("open");
- $("appointmentModal").setAttribute("aria-hidden","true");
- activeAppointmentProductId=null;
+function closeAppointmentForm(){$("appointmentModal").classList.remove("open");$("appointmentModal").setAttribute("aria-hidden","true");activeAppointmentProductId=null;activeAppointmentSlot=null;}
+// @omnira-industry: beauty,salon,barber,wellness,healthcare
+// @omnira-flow: appointments
+// @omnira-capability: appointment_requests,availability_calendar
+async function loadAppointmentSlots(){
+ const date=$("appointmentDate").value,phone=$("appointmentForm").elements.customer_phone.value,host=$("appointmentSlots");activeAppointmentSlot=null;
+ if(!date){host.innerHTML="<p class=\"appointment-slot-hint\">Selecciona una fecha.</p>";return;}
+ if(phone.replaceAll(" ","").length<8){host.innerHTML="<p class=\"appointment-slot-hint\">Escribe tu teléfono para consultar disponibilidad.</p>";return;}
+ host.textContent="Consultando disponibilidad…";
+ try{const result=await callPublicOrderGateway("get_appointment_slots",phone,{p_store_id:cfg.storeId,p_product_id:activeAppointmentProductId,p_date:date});const slots=Array.isArray(result?.slots)?result.slots:[];
+ if(!slots.length){host.innerHTML="<p class=\"appointment-slot-hint\">No hay espacios disponibles para esta fecha. Prueba otro día.</p>";return;}
+ host.innerHTML=slots.map(slot=>"<button type=\"button\" class=\"appointment-slot\" data-start-at=\""+esc(slot.start_at)+"\" data-start=\""+esc(slot.start)+"\" data-end=\""+esc(slot.end)+"\"><strong>"+esc(slot.start)+"</strong><span>a "+esc(slot.end)+"</span></button>").join("");
+ host.querySelectorAll(".appointment-slot").forEach(button=>button.addEventListener("click",()=>{host.querySelectorAll(".appointment-slot").forEach(item=>item.classList.remove("selected"));button.classList.add("selected");activeAppointmentSlot={start_at:button.dataset.startAt,start:button.dataset.start,end:button.dataset.end};$("appointmentMessage").textContent="Horario seleccionado: "+activeAppointmentSlot.start+" a "+activeAppointmentSlot.end+".";}));
+ }catch(error){host.textContent=error.message||"No fue posible consultar disponibilidad.";}
 }
 // @omnira-industry: beauty,salon,barber,wellness,healthcare
 // @omnira-flow: appointments
-// @omnira-capability: appointment_requests,customer_contact
+// @omnira-capability: appointment_requests,customer_contact,availability_calendar
 async function submitAppointmentRequest(event){
- if(!publicBusinessContext?.capabilities?.includes('appointments'))return;
- event.preventDefault();
- const form=event.currentTarget,button=$("appointmentSubmit"),message=$("appointmentMessage"),data=new FormData(form);
- const product=products.find(item=>item.id===activeAppointmentProductId);
- if(!product)return;
- const customerName=String(data.get("customer_name")||"").trim();
- const phone=String(data.get("customer_phone")||"").trim();
- button.disabled=true;button.textContent="Enviando…";message.textContent="";
- try{
-  const result=await callPublicOrderGateway("create_appointment",phone,{
-   p_client_request_id:crypto.randomUUID(),p_store_id:cfg.storeId,p_product_id:product.id,
-   p_customer_name:customerName,p_customer_phone:phone
-  });
-  if(!result?.success||!result?.id)throw new Error("No recibimos confirmación de la solicitud.");
-  message.textContent="Tu solicitud fue enviada. El negocio se pondrá en contacto contigo para coordinar la cita.";
-  button.textContent="Solicitud enviada";
- }catch(error){
-  message.textContent=error.message||"No fue posible enviar la solicitud. Inténtalo nuevamente.";
-  button.disabled=false;button.textContent="Reintentar solicitud";
- }
+ if(!publicBusinessContext?.capabilities?.includes('appointments'))return;event.preventDefault();
+ const data=new FormData(event.currentTarget),button=$("appointmentSubmit"),message=$("appointmentMessage"),product=products.find(item=>item.id===activeAppointmentProductId);if(!product)return;
+ if(!activeAppointmentSlot){message.textContent="Selecciona un horario disponible antes de reservar.";return;}
+ const customerName=String(data.get("customer_name")||"").trim(),phone=String(data.get("customer_phone")||"").trim();button.disabled=true;button.textContent="Reservando…";message.textContent="";
+ try{const result=await callPublicOrderGateway("create_appointment",phone,{p_client_request_id:crypto.randomUUID(),p_store_id:cfg.storeId,p_product_id:product.id,p_customer_name:customerName,p_customer_phone:phone,p_appointment_start_at:activeAppointmentSlot.start_at});
+ if(!result?.success||!result?.id)throw new Error("No recibimos confirmación de la reserva.");
+ const date=new Date(result.appointment_start_at).toLocaleString("es-NI",{timeZone:"America/Managua",dateStyle:"full",timeStyle:"short"});message.textContent="Tu cita quedó reservada para "+date+". El negocio recibió tu solicitud.";button.textContent="Cita reservada";
+ }catch(error){message.textContent=error.message||"No fue posible reservar ese horario.";button.disabled=false;button.textContent="Reintentar reserva";await loadAppointmentSlots();}
 }
-
 function closeQuickView(fromPopState=false){const modal=$("quickViewModal");if(!modal.classList.contains("open"))return;modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");quickViewProductId=null;if(quickViewHistoryOpen){quickViewHistoryOpen=false;if(!fromPopState)history.back();}}
 function renderRestaurantMenu(list){
  const categoryOrder=new Map(categories.map((category,index)=>[category.id,index]));
@@ -1024,5 +1017,7 @@ $("requestedDeliveryDate")?.addEventListener('change',event=>{requestedDeliveryD
 $("appointmentClose").onclick=closeAppointmentForm;
 $("appointmentModal").addEventListener("click",event=>{if(event.target.id==="appointmentModal")closeAppointmentForm()});
 $("appointmentForm").addEventListener("submit",submitAppointmentRequest);
+$("appointmentDate")?.addEventListener("change",loadAppointmentSlots);
+$("appointmentForm")?.elements.customer_phone?.addEventListener("blur",()=>{if($("appointmentDate")?.value)loadAppointmentSlots();});
 $("quickViewBody").addEventListener("click",event=>{const button=event.target.closest("[data-appointment]");if(button)openAppointmentForm(button.dataset.appointment)});
 $("whatsappBtn").onclick=invoice;$("trackOrderForm")?.addEventListener("submit",e=>{e.preventDefault();trackOrder()});document.querySelectorAll("[data-track-mode]").forEach(button=>button.addEventListener("click",()=>setTrackingMode(button.dataset.trackMode)));$("closeInvoice").onclick=()=>$("invoiceModal").classList.remove("open");$("shareInvoice").onclick=share;$("invoiceModal").onclick=e=>{if(e.target.id==="invoiceModal")$("invoiceModal").classList.remove("open")};$("productSearch").oninput=renderProducts;$("currentYear").textContent=new Date().getFullYear();load();
