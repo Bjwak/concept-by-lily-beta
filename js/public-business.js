@@ -1,4 +1,4 @@
-import { resolveBusinessCapabilities } from './business-capabilities.js?v=20261214-industry-flow-tags-01';
+import { resolveBusinessCapabilities } from './business-capabilities.js?v=20261214-industry-flow-tags-02';
 /**
  * Resolves the public tenant from ?negocio=<slug> or a custom domain
  * registered in businesses.settings.public_domain.
