@@ -14,7 +14,7 @@ export async function resolvePublicBusiness(client) {
   const params = new URLSearchParams(window.location.search);
   const requestedSlug = params.get("negocio")?.trim() || null;
   const host = window.location.hostname || "";
-  const { data, error } = await client.rpc("resolve_public_business", {
+  const { data, error } = await client.rpc("resolve_public_business_v2", {
     p_slug: requestedSlug,
     p_host: host
   });
@@ -32,11 +32,9 @@ export async function resolvePublicBusiness(client) {
   if (!row?.business_id || !row?.business_slug) {
     throw new Error("El enlace corresponde a un negocio inexistente, inactivo o no publicado.");
   }
-  // La identidad pública debe obtener el logo del propio negocio, no inventar
-  // una marca textual cuando existe un archivo cargado en su perfil.
-  const { data: identity, error: identityError } = await client
-    .from("businesses").select("logo_url,industry,declared_industries:settings->declared_industries").eq("id", row.business_id).maybeSingle();
-  if (identityError) console.warn("No se pudo cargar el logo del negocio:", identityError.message);
+  // El RPC público devuelve solo los campos de identidad y rubro necesarios.
+  // No consultamos businesses directamente porque RLS reserva esa tabla a miembros autenticados.
+  const identity = row;
   const domain = String(row.public_domain || "").trim().toLowerCase();
   const validDomain = /^[a-z0-9.-]+$/.test(domain);
   // import.meta.url keeps the project-site base path on GitHub Pages as well as root deployments.
@@ -57,7 +55,8 @@ export async function resolvePublicBusiness(client) {
     }
   }
   const industry = identity?.industry || 'general';
-  const declaredIndustries = Array.isArray(identity?.declared_industries) ? identity.declared_industries : [];
+  const rawDeclaredIndustries = identity?.declared_industries;
+  const declaredIndustries = Array.isArray(rawDeclaredIndustries) ? rawDeclaredIndustries : (typeof rawDeclaredIndustries === 'string' ? (()=>{try{const parsed=JSON.parse(rawDeclaredIndustries);return Array.isArray(parsed)?parsed:[];}catch{return [];}})() : []);
   const businessCapabilities = resolveBusinessCapabilities({ industry, declared_industries: declaredIndustries });
   return {
     businessId: row.business_id,
