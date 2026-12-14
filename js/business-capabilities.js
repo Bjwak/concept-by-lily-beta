@@ -1,0 +1,45 @@
+/**
+ * Omnira business capability registry.
+ * @omnira-registry business-capabilities
+ * Internal tags used by modules: @omnira-industry, @omnira-flow, @omnira-capability.
+ * Add these tags to every new business-specific function.
+ */
+export const INDUSTRY_CAPABILITIES = Object.freeze({
+  beauty: ['catalog', 'showcase', 'appointments'],
+  salon: ['catalog', 'showcase', 'appointments'],
+  barber: ['catalog', 'showcase', 'appointments'],
+  wellness: ['catalog', 'showcase', 'appointments'],
+  healthcare: ['catalog', 'showcase', 'appointments'],
+  retail: ['catalog', 'orders', 'cart', 'order_tracking', 'inventory'],
+  fashion: ['catalog', 'orders', 'cart', 'order_tracking', 'inventory'],
+  hardware: ['catalog', 'orders', 'cart', 'order_tracking', 'inventory'],
+  wholesale: ['catalog', 'orders', 'cart', 'order_tracking', 'inventory'],
+  restaurant: ['menu', 'orders', 'cart', 'order_tracking'],
+  food: ['menu', 'orders', 'cart', 'order_tracking'],
+  general: ['catalog', 'orders', 'cart', 'order_tracking', 'inventory']
+});
+
+const normalizeIndustry = value => String(value || '').trim().toLowerCase()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_-]/g, '_');
+
+export function resolveBusinessCapabilities(business = {}) {
+  const industries = [...new Set([
+    business.industry,
+    ...(Array.isArray(business.declared_industries) ? business.declared_industries : [])
+  ].map(normalizeIndustry).filter(Boolean))];
+  const capabilities = new Set();
+  for (const industry of industries) {
+    for (const capability of INDUSTRY_CAPABILITIES[industry] || INDUSTRY_CAPABILITIES.general) {
+      capabilities.add(capability);
+    }
+  }
+  if (!industries.length) {
+    for (const capability of INDUSTRY_CAPABILITIES.general) capabilities.add(capability);
+  }
+  return {
+    industries,
+    capabilities: [...capabilities],
+    has: capability => capabilities.has(capability),
+    isAppointmentOnly: capabilities.has('appointments') && !capabilities.has('orders')
+  };
+}
