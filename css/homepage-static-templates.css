@@ -125,3 +125,7 @@ body[data-page-template="restaurant"] .site-header .brand[data-logo-position="ri
 .approved-homepage-template .nails-services{background:var(--template-soft,var(--template-content,#fffaf5))!important}
 .approved-homepage-template .dish,.approved-homepage-template .room-card,.approved-homepage-template .look-card{background:var(--template-soft,#f7dce7)!important;color:var(--template-ink,#49343f)!important}
 .approved-homepage-template .nails-header,.approved-homepage-template .masthead,.approved-homepage-template .header,.approved-homepage-template .topnav{border-bottom-color:var(--template-line,#eadde1)!important}
+
+/* Nails Studio: keep the navigation bar visually continuous with the page surface in both preview and public view. */
+.approved-homepage-template.nails .nails-header{background:var(--template-content,var(--template-paper,#fffaf8))!important;color:var(--template-ink,var(--nails-ink,#382c35))!important;border-bottom-color:var(--template-line,#eadde0)!important}
+.approved-homepage-template.nails .nails-header .brand,.approved-homepage-template.nails .nails-nav a{color:var(--template-ink,var(--nails-ink,#382c35))!important}
