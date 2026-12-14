@@ -1,3 +1,4 @@
+import { resolveBusinessCapabilities } from './business-capabilities.js?v=20261214-industry-flow-tags-01';
 /**
  * Resolves the public tenant from ?negocio=<slug> or a custom domain
  * registered in businesses.settings.public_domain.
@@ -29,7 +30,7 @@ export async function resolvePublicBusiness(client) {
   // La identidad pública debe obtener el logo del propio negocio, no inventar
   // una marca textual cuando existe un archivo cargado en su perfil.
   const { data: identity, error: identityError } = await client
-    .from("businesses").select("logo_url").eq("id", row.business_id).maybeSingle();
+    .from("businesses").select("logo_url,industry,settings").eq("id", row.business_id).maybeSingle();
   if (identityError) console.warn("No se pudo cargar el logo del negocio:", identityError.message);
   const domain = String(row.public_domain || "").trim().toLowerCase();
   const validDomain = /^[a-z0-9.-]+$/.test(domain);
@@ -50,11 +51,18 @@ export async function resolvePublicBusiness(client) {
       console.warn("La URL base pública configurada no es válida; se usará la ruta actual del sitio.");
     }
   }
+  const industry = identity?.industry || 'general';
+  const declaredIndustries = Array.isArray(identity?.settings?.declared_industries) ? identity.settings.declared_industries : [];
+  const businessCapabilities = resolveBusinessCapabilities({ industry, declared_industries: declaredIndustries });
   return {
     businessId: row.business_id,
     businessName: row.business_name || row.business_slug,
     businessSlug: row.business_slug,
     logoUrl: identity?.logo_url || "",
+    industry,
+    declaredIndustries,
+    capabilities: businessCapabilities.capabilities,
+    isAppointmentOnly: businessCapabilities.isAppointmentOnly,
     publicDomain: validDomain ? domain : null,
     publicBaseUrl
   };
