@@ -264,6 +264,8 @@ function applyHomepageSettings() {
   const savedBrandPositions = homepageSettings?.template_brand_positions || {};
   config.shared_brand_name = sharedBrandName;
   config.shared_logo_image_path = sharedLogoPath;
+  config.shared_logo_mode = homepageSettings?.shared_logo_mode || homepageSettings?.logo_mode || config.logo_mode || 'with_name';
+  config.logo_mode = config.shared_logo_mode;
   config.brand_name = sharedBrandName;
   config.logo_image_path = sharedLogoPath;
   config.logo_position = ["left","center","right"].includes(savedBrandPositions[pageTemplate]) ? savedBrandPositions[pageTemplate] : defaultBrandPositions[pageTemplate];
