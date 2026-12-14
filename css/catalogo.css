@@ -1870,6 +1870,17 @@ body,button,input,select,textarea{font-family:var(--catalog-font)!important}
 body.showcase-catalog{background:var(--page,#fbf7f5)}
 body.showcase-catalog .site-header{background:var(--catalog-header-color,#fff)!important}
 body.showcase-catalog .cart,body.showcase-catalog .order-tracking,body.showcase-catalog .store-switcher{display:none!important}
+/* En Showcase, ocultar por completo los módulos de compra y seguimiento. */
+body.showcase-catalog #orderTracking,
+body.showcase-catalog section.cart,
+body.showcase-catalog .cart[hidden],
+body.showcase-catalog .order-tracking[hidden]{display:none!important;visibility:hidden!important;max-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+/* Acción de reserva: botón editorial integrado con la identidad visual de la galería. */
+body.showcase-catalog .showcase-appointment-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;width:calc(100% - 40px);margin:0 20px 20px;padding:12px 18px;border:1px solid var(--accent,#b97891);border-radius:999px;background:var(--accent,#b97891);color:var(--catalog-button-ink,#fff);font-family:inherit;font-size:11px;font-weight:800;letter-spacing:.09em;line-height:1.2;text-align:center;text-transform:uppercase;box-shadow:0 7px 18px color-mix(in srgb,var(--accent,#b97891) 22%,transparent);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+body.showcase-catalog .showcase-appointment-button::after{content:"↗";font-size:14px;line-height:1}
+body.showcase-catalog .showcase-appointment-button:hover{transform:translateY(-2px);box-shadow:0 11px 24px color-mix(in srgb,var(--accent,#b97891) 30%,transparent);filter:none}
+body.showcase-catalog .showcase-appointment-button:focus-visible{outline:3px solid var(--accent,#b97891);outline-offset:3px}
+
 body.showcase-catalog main{max-width:1320px;padding-top:36px}
 body.showcase-catalog .catalog-tools{margin-bottom:34px}
 body.showcase-catalog .products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}
