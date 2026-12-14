@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261214-industry-flow-tags-06";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261214-industry-flow-tags-07";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
 const PUBLIC_ORDER_GATEWAY="https://lljlmyshxijzuzyzafxa.supabase.co/functions/v1/public-order-gateway";
 const PUBLIC_ANON_KEY="sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK";
