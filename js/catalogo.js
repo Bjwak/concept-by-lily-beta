@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261214-industry-flow-tags-03";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261214-industry-flow-tags-04";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
 const PUBLIC_ORDER_GATEWAY="https://lljlmyshxijzuzyzafxa.supabase.co/functions/v1/public-order-gateway";
 const PUBLIC_ANON_KEY="sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK";
@@ -515,7 +515,7 @@ function showProductCardAdded(productId,variantQuantity){
   if(status)status.textContent="✓ Tienes "+variantQuantity+" unidad"+(variantQuantity===1?"":"es")+" de esta variante en tu carrito.";
  }
 }
-// @omnira-industry: retail,fashion,hardware,wholesale,restaurant,food,general
+// @omnira-industry: retail,fashion,hardware,wholesale,general
 // @omnira-flow: orders
 // @omnira-capability: cart
 function add(id,sourceButton){
