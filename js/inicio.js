@@ -733,6 +733,8 @@ async function renderNailsCategoryGallery() {
     grid.innerHTML = '<p class="nails-category-empty">Configura una tienda activa para mostrar sus categorías.</p>';
     return;
   }
+  const bookingLink = document.querySelector(".nails-booking");
+  if (bookingLink) bookingLink.href = publicBusinessUrl("catalogo/index.html", { tienda: store.slug }, publicBusinessContext);
   const { data: categories, error } = await supabase.from("categories")
     .select("id,name,slug").eq("store_id", store.id).eq("is_active", true).order("name").limit(6);
   if (error) {
