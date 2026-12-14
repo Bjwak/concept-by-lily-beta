@@ -67,3 +67,32 @@ body[data-page-template="restaurant"] .site-header{position:relative;}
 body[data-page-template="restaurant"] .site-header .brand[data-logo-position="left"]{position:relative;left:0;transform:translateX(0);}
 body[data-page-template="restaurant"] .site-header .brand[data-logo-position="center"]{position:relative;left:50%;transform:translateX(-50%);}
 body[data-page-template="restaurant"] .site-header .brand[data-logo-position="right"]{position:relative;left:100%;transform:translateX(-100%);}
+
+/* Nails Studio: portfolio-first composition for nail artists and salons. */
+.approved-homepage-template.nails{--nails-ink:#382c35;--nails-muted:#897982;--nails-rose:#b76d87;--nails-blush:#f5e8eb;--nails-paper:#fffaf8;color:var(--nails-ink);background:var(--nails-paper);font-family:'DM Sans',sans-serif;min-height:100%;padding-bottom:0}
+.approved-homepage-template.nails .nails-header{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:28px;border-bottom:1px solid #eadde0;padding-top:18px;padding-bottom:18px}
+.approved-homepage-template.nails .nails-header .brand{font-family:'Playfair Display',serif;font-size:clamp(22px,2.4vw,34px);color:var(--nails-ink);white-space:nowrap}
+.approved-homepage-template.nails .nails-nav{display:flex;gap:clamp(16px,2.5vw,38px);align-items:center}
+.approved-homepage-template.nails .nails-nav a{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--nails-ink);text-decoration:none}
+.approved-homepage-template.nails .nails-booking,.approved-homepage-template.nails .nails-services a{background:var(--nails-ink);color:#fff;padding:14px 20px;border-radius:2px;text-decoration:none;font-size:10px;letter-spacing:.14em;white-space:nowrap}
+.approved-homepage-template.nails .nails-hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw;padding-top:clamp(55px,8vw,112px);padding-bottom:clamp(55px,8vw,112px)}
+.approved-homepage-template.nails .nails-hero-copy{max-width:610px}
+.approved-homepage-template.nails .eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--nails-rose);font-weight:700}
+.approved-homepage-template.nails .nails-hero-copy h1{font-family:'Playfair Display',serif;font-size:clamp(42px,6vw,82px);line-height:1.02;letter-spacing:-.045em;font-weight:500;margin:22px 0}
+.approved-homepage-template.nails .nails-hero-copy p{font-size:15px;line-height:1.9;color:var(--nails-muted);max-width:480px;margin-bottom:28px}
+.approved-homepage-template.nails .nails-hero-copy .btn{display:inline-block;background:var(--nails-rose);color:white;text-decoration:none;padding:15px 23px;border-radius:2px;font-size:11px;letter-spacing:.1em}
+.approved-homepage-template.nails .nails-hero-copy small{display:block;margin-top:28px;color:#a7979e;font-size:9px;letter-spacing:.2em}
+.approved-homepage-template.nails .nails-hero-photo{min-height:500px;background:linear-gradient(145deg,#f2dfe4,#d9b7c1 48%,#f8ecee);background-size:cover;background-position:center;position:relative;overflow:hidden}
+.approved-homepage-template.nails .nails-hero-photo:after{content:'NAIL ART';position:absolute;right:20px;bottom:20px;color:#fff;font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,52px);letter-spacing:.12em;opacity:.8}
+.approved-homepage-template.nails .nails-gallery{padding-top:50px;padding-bottom:95px}
+.approved-homepage-template.nails .nails-gallery-heading{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:30px}
+.approved-homepage-template.nails .nails-gallery-heading h2,.approved-homepage-template.nails .nails-services h2{font-family:'Playfair Display',serif;font-size:clamp(32px,4vw,54px);font-weight:500;margin:10px 0 0}
+.approved-homepage-template.nails .nails-gallery-heading>p{color:var(--nails-muted);font-size:13px}
+.approved-homepage-template.nails .nails-work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.approved-homepage-template.nails .nail-work{display:flex;align-items:end;min-height:clamp(230px,28vw,390px);padding:22px;text-decoration:none;color:white;background:linear-gradient(155deg,#d9b7c1,#856b79);background-size:cover;background-position:center;position:relative;overflow:hidden}
+.approved-homepage-template.nails .nail-work:after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(35,22,29,.68))}
+.approved-homepage-template.nails .nail-work span{position:relative;z-index:1;font-family:'Playfair Display',serif;font-size:23px}
+.approved-homepage-template.nails .nails-services{background:#f3e5e8;text-align:center;padding:78px 20px 86px}
+.approved-homepage-template.nails .nails-services .wrap{max-width:760px;margin:auto}
+.approved-homepage-template.nails .nails-services p{color:var(--nails-muted);line-height:1.8;margin:18px auto 28px;max-width:560px}
+@media(max-width:760px){.approved-homepage-template.nails .nails-header{flex-wrap:wrap;justify-content:center}.approved-homepage-template.nails .nails-nav{order:3;width:100%;justify-content:center;flex-wrap:wrap}.approved-homepage-template.nails .nails-booking{font-size:9px;padding:11px}.approved-homepage-template.nails .nails-hero{grid-template-columns:1fr;gap:28px;padding-top:44px;padding-bottom:44px}.approved-homepage-template.nails .nails-hero-photo{min-height:360px}.approved-homepage-template.nails .nails-gallery-heading{display:block}.approved-homepage-template.nails .nails-work-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.approved-homepage-template.nails .nail-work{min-height:230px;padding:14px}.approved-homepage-template.nails .nail-work span{font-size:18px}}
