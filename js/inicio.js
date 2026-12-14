@@ -263,8 +263,9 @@ function applyHomepageSettings() {
   const savedBrandPositions = homepageSettings?.template_brand_positions || {};
   config.shared_brand_name = sharedBrandName;
   config.shared_logo_image_path = sharedLogoPath;
-  config.shared_logo_mode = 'with_name';
-  config.logo_mode = 'with_name';
+  const sharedLogoMode = homepageSettings?.shared_logo_mode === 'image_only' || homepageSettings?.logo_mode === 'image_only' || originalProfile.shared_logo_mode === 'image_only' || originalProfile.logo_mode === 'image_only' ? 'image_only' : 'with_name';
+  config.shared_logo_mode = sharedLogoMode;
+  config.logo_mode = sharedLogoMode;
   config.brand_name = sharedBrandName;
   config.logo_image_path = sharedLogoPath;
   config.logo_position = ["left","center","right"].includes(savedBrandPositions[pageTemplate]) ? savedBrandPositions[pageTemplate] : defaultBrandPositions[pageTemplate];
@@ -414,7 +415,7 @@ function applyHomepageSettings() {
   }
   const imageOnly = Boolean(logoUrl && config.logo_mode === "image_only");
   if (brandMark) brandMark.hidden = true;
-  if (brandName) brandName.hidden = false;
+  if (brandName) brandName.hidden = imageOnly;
   if (brand) brand.classList.toggle("has-custom-logo", Boolean(logoUrl));
   const tagline = document.getElementById("header-tagline");
   if (tagline) tagline.hidden = true;
