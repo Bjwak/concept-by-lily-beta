@@ -4,6 +4,11 @@ import { resolveBusinessCapabilities } from './business-capabilities.js?v=202612
  * registered in businesses.settings.public_domain.
  * Existing unqualified URLs continue to resolve to Concept By Lily.
  */
+/**
+ * @omnira-industry: dynamic-business-industry
+ * @omnira-flow: public-tenant-resolution
+ * @omnira-capability: industry_resolution,public_experience_routing
+ */
 export async function resolvePublicBusiness(client) {
   if (!client?.rpc) throw new Error("No se configuró el cliente de datos público.");
   const params = new URLSearchParams(window.location.search);
