@@ -30,7 +30,7 @@ export async function resolvePublicBusiness(client) {
   // La identidad pública debe obtener el logo del propio negocio, no inventar
   // una marca textual cuando existe un archivo cargado en su perfil.
   const { data: identity, error: identityError } = await client
-    .from("businesses").select("logo_url,industry,settings").eq("id", row.business_id).maybeSingle();
+    .from("businesses").select("logo_url,industry,declared_industries:settings->declared_industries").eq("id", row.business_id).maybeSingle();
   if (identityError) console.warn("No se pudo cargar el logo del negocio:", identityError.message);
   const domain = String(row.public_domain || "").trim().toLowerCase();
   const validDomain = /^[a-z0-9.-]+$/.test(domain);
@@ -52,7 +52,7 @@ export async function resolvePublicBusiness(client) {
     }
   }
   const industry = identity?.industry || 'general';
-  const declaredIndustries = Array.isArray(identity?.settings?.declared_industries) ? identity.settings.declared_industries : [];
+  const declaredIndustries = Array.isArray(identity?.declared_industries) ? identity.declared_industries : [];
   const businessCapabilities = resolveBusinessCapabilities({ industry, declared_industries: declaredIndustries });
   return {
     businessId: row.business_id,
