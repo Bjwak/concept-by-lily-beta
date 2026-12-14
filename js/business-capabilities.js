@@ -33,12 +33,14 @@ export function resolveBusinessCapabilities(business = {}) {
     ...(Array.isArray(business.declared_industries) ? business.declared_industries : [])
   ].map(normalizeIndustry).filter(Boolean))];
   const capabilities = new Set();
+  let recognizedIndustry = false;
   for (const industry of industries) {
-    for (const capability of INDUSTRY_CAPABILITIES[industry] || INDUSTRY_CAPABILITIES.general) {
-      capabilities.add(capability);
-    }
+    const industryCapabilities = INDUSTRY_CAPABILITIES[industry];
+    if (!industryCapabilities) continue;
+    recognizedIndustry = true;
+    for (const capability of industryCapabilities) capabilities.add(capability);
   }
-  if (!industries.length) {
+  if (!recognizedIndustry) {
     for (const capability of INDUSTRY_CAPABILITIES.general) capabilities.add(capability);
   }
   return {
