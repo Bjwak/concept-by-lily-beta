@@ -73,6 +73,7 @@
       <form id="appointmentForm">
         <label>Nombre completo<input name="customer_name" autocomplete="name" minlength="2" maxlength="120" required></label>
         <label>Teléfono<input name="customer_phone" type="tel" inputmode="tel" autocomplete="tel" minlength="8" maxlength="20" placeholder="Tu número de teléfono" required></label>
+        <label>Tipo de servicio<select id="appointmentService" name="service_key" required><option value="">Selecciona el servicio</option></select></label>
         <label>Fecha de la cita<input id="appointmentDate" name="appointment_date" type="date" required></label>
         <div class="appointment-slot-section"><strong>Horarios disponibles</strong><div id="appointmentSlots" class="appointment-slots"><p class="appointment-slot-hint">Selecciona una fecha para consultar los espacios.</p></div><small>La duración de cada espacio depende de la configuración del negocio.</small></div>
         <button id="appointmentSubmit" type="submit">Reservar cita</button><p id="appointmentMessage" role="status" aria-live="polite"></p>
