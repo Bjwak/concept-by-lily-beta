@@ -462,7 +462,7 @@ function openAppointmentForm(serviceKey,designId=null){
  if(!publicBusinessContext?.capabilities?.includes('appointments')||catalogPresentationMode!=="showcase")return;
  const service=(Array.isArray(catalogSettings.services)?catalogSettings.services:[]).find(item=>item&&item.id===serviceKey&&item.active!==false&&String(item.name||"").trim()&&Number(item.price)>0);
  if(!service)return;
- activeAppointmentProductId=designId;activeAppointmentSlot=null;
+ activeAppointmentProductId=designId;activeAppointmentService=service;activeAppointmentSlot=null;
  $("appointmentForm").reset();
  const design=designId?products.find(item=>item.id===designId):null;
  $("appointmentDesignName").textContent=design?design.name+" · "+service.name:service.name;
