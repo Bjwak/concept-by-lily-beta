@@ -829,8 +829,21 @@ async function trackOrder(){
   button.disabled=false;button.textContent="Consultar";
  }
 }
+let html2canvasLoadPromise;
+function loadHtml2Canvas(){
+ if(window.html2canvas)return Promise.resolve(window.html2canvas);
+ if(!html2canvasLoadPromise)html2canvasLoadPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://html2canvas.hertzen.com/dist/html2canvas.min.js";
+  script.async=true;
+  script.onload=()=>window.html2canvas?resolve(window.html2canvas):reject(new Error("No se cargó html2canvas"));
+  script.onerror=()=>{html2canvasLoadPromise=null;reject(new Error("No se pudo cargar html2canvas"))};
+  document.head.appendChild(script);
+ });
+ return html2canvasLoadPromise;
+}
 const orderStatusLabels={pending_confirmation:"Pendiente de confirmación",confirmed:"Confirmado",preparing:"En preparación",ready_for_delivery:"Listo para entregar",in_transit:"En camino",delivered:"Entregado",cancelled_by_customer:"Cancelado por ti",cancelled_by_store:"Cancelado por la tienda",rejected:"Rechazado"};
-async function share(){try{if(!registeredOrder?.id||!$("invoiceArea").querySelector(".invoice-saved"))throw new Error("Primero registra el pedido para poder compartir su comprobante.");if(!window.html2canvas)throw Error("No se cargó html2canvas");const canvas=await html2canvas($("invoiceArea"),{backgroundColor:"#fff",scale:2}),blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob)throw Error("No se generó la imagen");const safeBusinessName=String(publicBusinessContext?.businessName||"Tienda").replace(/[^a-z0-9_-]+/gi,"-");const file=new File([blob],"Pedido-"+safeBusinessName+".png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"Pedido "+(publicBusinessContext?.businessName||"Tienda"),text:"Hola, me gustaría realizar este pedido."});else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;a.click();URL.revokeObjectURL(u);alert("La proforma se descargó. Puedes adjuntarla en WhatsApp.")}}catch(e){if(!String(e.message).toLowerCase().includes("cancel")){console.error(e);alert("No fue posible compartir la proforma.")}}}
+async function share(){try{if(!registeredOrder?.id||!$("invoiceArea").querySelector(".invoice-saved"))throw new Error("Primero registra el pedido para poder compartir su comprobante.");const renderInvoice=await loadHtml2Canvas();const canvas=await renderInvoice($("invoiceArea"),{backgroundColor:"#fff",scale:2}),blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob)throw Error("No se generó la imagen");const safeBusinessName=String(publicBusinessContext?.businessName||"Tienda").replace(/[^a-z0-9_-]+/gi,"-");const file=new File([blob],"Pedido-"+safeBusinessName+".png",{type:"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"Pedido "+(publicBusinessContext?.businessName||"Tienda"),text:"Hola, me gustaría realizar este pedido."});else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=file.name;a.click();URL.revokeObjectURL(u);alert("La proforma se descargó. Puedes adjuntarla en WhatsApp.")}}catch(e){if(!String(e.message).toLowerCase().includes("cancel")){console.error(e);alert("No fue posible compartir la proforma.")}}}
 async function resolveCatalogStore(){
  publicBusinessContext=await resolvePublicBusiness(supabase);
  const {data:homepageRow,error:homepageError}=await supabase.from("homepage_settings").select("settings").eq("business_id",publicBusinessContext.businessId).maybeSingle();
