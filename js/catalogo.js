@@ -422,17 +422,37 @@ function renderShowcaseServices(){
   button.addEventListener("click",()=>openAppointmentForm(button.dataset.appointmentService));
  });
 }
+function renderAppointmentServiceChoices(selectedId=null){
+ const services=(Array.isArray(catalogSettings.services)?catalogSettings.services:[])
+  .filter(service=>service&&service.active!==false&&String(service.name||"").trim()&&Number(service.price)>0);
+ const host=$("appointmentServices");
+ host.innerHTML=services.length
+  ?services.map(service=>'<button type="button" class="appointment-service-choice '+(service.id===selectedId?'selected':'')+'" data-appointment-service="'+esc(service.id)+'" aria-pressed="'+(service.id===selectedId?'true':'false')+'"><strong>'+esc(service.name)+'</strong><span>'+money(service.price,catalogSettings.currency_code||"NIO")+'</span><i class="appointment-service-check" aria-hidden="true">✓</i></button>').join("")
+  :'<p class="appointment-slot-hint">Este negocio todavía no ha configurado los precios y las duraciones de sus servicios. Contacta directamente al negocio.</p>';
+ return services;
+}
+function selectAppointmentService(serviceKey){
+ const service=(Array.isArray(catalogSettings.services)?catalogSettings.services:[]).find(item=>item&&item.id===serviceKey&&item.active!==false&&String(item.name||"").trim()&&Number(item.price)>0);
+ if(!service)return;
+ activeAppointmentService=service;activeAppointmentSlot=null;
+ const design=activeAppointmentProductId?products.find(item=>item.id===activeAppointmentProductId):null;
+ $("appointmentDesignName").textContent=(design?design.name+" · ":"")+service.name;
+ $("appointmentServices").querySelectorAll("[data-appointment-service]").forEach(button=>{
+  const selected=button.dataset.appointmentService===service.id;
+  button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected));
+ });
+ $("appointmentSlots").innerHTML='<p class="appointment-slot-hint">'+($("appointmentDate").value?'Consultando horarios para el servicio seleccionado…':'Selecciona una fecha para consultar espacios.')+'</p>';
+ $("appointmentSubmit").disabled=false;$("appointmentSubmit").textContent="Reservar cita";
+ $("appointmentMessage").textContent="";
+ if($("appointmentDate").value)loadAppointmentSlots();
+}
 function openAppointmentForDesign(productId){
  const product=products.find(item=>item.id===productId);
  if(!product||!publicBusinessContext?.capabilities?.includes("appointments"))return;
- const services=(Array.isArray(catalogSettings.services)?catalogSettings.services:[]).filter(service=>service&&service.active!==false&&String(service.name||"").trim());
  activeAppointmentProductId=productId;activeAppointmentService=null;activeAppointmentSlot=null;
  $("appointmentForm").reset();$("appointmentDesignName").textContent=product.name;
  $("appointmentMessage").textContent="";
- const bookable=services.filter(service=>Number(service.price)>0);
- $("appointmentServices").innerHTML=bookable.length
-  ?bookable.map(service=>'<button type="button" class="appointment-service-choice" data-appointment-service="'+esc(service.id)+'"><strong>'+esc(service.name)+'</strong><span>'+money(service.price,catalogSettings.currency_code||"NIO")+'</span></button>').join("")
-  :'<p class="appointment-slot-hint">Este negocio todavía no ha configurado los precios y las duraciones de sus servicios. Contacta directamente al negocio.</p>';
+ const bookable=renderAppointmentServiceChoices();
  $("appointmentDate").min=localDateValue();
  $("appointmentSlots").innerHTML='<p class="appointment-slot-hint">Selecciona un servicio y después una fecha para consultar horarios.</p>';
  $("appointmentSubmit").disabled=true;$("appointmentSubmit").textContent=bookable.length?"Selecciona un servicio":"Servicios sin configurar";
@@ -442,13 +462,16 @@ function openAppointmentForm(serviceKey,designId=null){
  if(!publicBusinessContext?.capabilities?.includes('appointments')||catalogPresentationMode!=="showcase")return;
  const service=(Array.isArray(catalogSettings.services)?catalogSettings.services:[]).find(item=>item&&item.id===serviceKey&&item.active!==false&&String(item.name||"").trim()&&Number(item.price)>0);
  if(!service)return;
- activeAppointmentProductId=designId;activeAppointmentSlot=null;activeAppointmentService=service;
+ activeAppointmentProductId=designId;activeAppointmentSlot=null;
+ $("appointmentForm").reset();
  const design=designId?products.find(item=>item.id===designId):null;
- $("appointmentDesignName").textContent=(design?design.name+" · ":"")+service.name;$("appointmentMessage").textContent="";$("appointmentForm").reset();
- const duration=Number(service.duration_minutes)||60,host=$("appointmentServices");
- host.innerHTML='<div class="appointment-service-summary"><strong>'+esc(service.name)+'</strong><span>'+money(service.price,catalogSettings.currency_code||"NIO")+'</span><small>'+(duration>=60?(duration/60).toLocaleString("es-NI")+' h':duration+' min')+'</small>'+(service.description?'<p>'+esc(service.description)+'</p>':'')+'</div>';
- $("appointmentDate").min=localDateValue();$("appointmentSlots").innerHTML="<p class=\"appointment-slot-hint\">Selecciona una fecha para consultar espacios.</p>";
- $("appointmentSubmit").disabled=false;$("appointmentSubmit").textContent="Reservar cita";$("appointmentModal").classList.add("open");$("appointmentModal").setAttribute("aria-hidden","false");
+ $("appointmentDesignName").textContent=design?design.name+" · "+service.name:service.name;
+ $("appointmentMessage").textContent="";
+ renderAppointmentServiceChoices(service.id);
+ $("appointmentDate").min=localDateValue();
+ $("appointmentSlots").innerHTML='<p class="appointment-slot-hint">Selecciona una fecha para consultar espacios.</p>';
+ $("appointmentSubmit").disabled=false;$("appointmentSubmit").textContent="Reservar cita";
+ $("appointmentModal").classList.add("open");$("appointmentModal").setAttribute("aria-hidden","false");
 }
 // @omnira-industry: beauty,salon,barber,wellness,healthcare
 // @omnira-flow: appointments
@@ -1108,7 +1131,7 @@ document.addEventListener("touchcancel",stopSparkleTouch,{passive:true});
 $("requestedDeliveryDate")?.addEventListener('change',event=>{requestedDeliveryDate=event.target.value||'';renderCart();});
 $("appointmentClose").onclick=closeAppointmentForm;
 $("appointmentModal").addEventListener("click",event=>{if(event.target.id==="appointmentModal")closeAppointmentForm()});
-$("appointmentForm").addEventListener("submit",submitAppointmentRequest);$("appointmentServices").addEventListener("click",event=>{const button=event.target.closest("[data-appointment-service]");if(button){const designId=activeAppointmentProductId;openAppointmentForm(button.dataset.appointmentService,designId);}});
+$("appointmentForm").addEventListener("submit",submitAppointmentRequest);$("appointmentServices").addEventListener("click",event=>{const button=event.target.closest("[data-appointment-service]");if(button)selectAppointmentService(button.dataset.appointmentService);});
 $("appointmentDate")?.addEventListener("change",loadAppointmentSlots);
 $("appointmentForm")?.elements.customer_phone?.addEventListener("blur",()=>{if($("appointmentDate")?.value)loadAppointmentSlots();});
 $("quickViewBody").addEventListener("click",event=>{const button=event.target.closest("[data-appointment-service]");if(button)openAppointmentForm(button.dataset.appointmentService)});$("productsContainer").addEventListener("click",event=>{const button=event.target.closest("[data-appointment-product]");if(button){event.preventDefault();event.stopPropagation();openAppointmentForDesign(button.dataset.appointmentProduct);}});$("quickViewBody").addEventListener("click",event=>{const button=event.target.closest("[data-appointment-design]");if(button)openAppointmentForDesign(button.dataset.appointmentDesign);});
