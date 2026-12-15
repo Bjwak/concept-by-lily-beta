@@ -938,11 +938,23 @@ async function load(){
   else catalogSettings={...catalogSettings,brand_name:cfg.storeName||publicBusinessContext.businessName,whatsapp_number:"",instagram_url:"",facebook_url:"",show_footer:false,show_whatsapp_contact:false};
   applyCatalogSettings();
   if(catalogPresentationMode==="showcase"){
-   document.body.classList.add("showcase-catalog");
+   document.body.classList.add("showcase-catalog","showcase-services-mode");
    document.title=(catalogSettings.brand_name||cfg.storeName||"Tienda")+" | Showcase";
-   const cartSection=document.querySelector("main > .cart, .cart");
-   const trackingSection=document.querySelector("#orderTracking");
-   [cartSection,trackingSection,document.querySelector(".store-switcher")].forEach(element=>{if(element){element.setAttribute("hidden","");element.style.setProperty("display","none","important");element.setAttribute("aria-hidden","true");}});
+   const legacyCommerceSections=[
+    document.querySelector("main > .catalog-tools"),
+    document.querySelector("main > .cart, .cart"),
+    document.querySelector("#orderTracking"),
+    document.querySelector(".store-switcher")
+   ];
+   legacyCommerceSections.forEach(element=>{
+    if(!element)return;
+    element.hidden=true;
+    element.setAttribute("aria-hidden","true");
+    element.style.setProperty("display","none","important");
+   });
+   const search=document.querySelector("#productSearch");
+   if(search)search.value="";
+   activeCategory="all";
   }
   enforceFixedBackHome();
   document.documentElement.classList.remove("catalog-theme-pending");
