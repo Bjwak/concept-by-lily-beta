@@ -382,12 +382,45 @@ function localDateValue(){const d=new Date();return d.getFullYear()+"-"+String(d
 // @omnira-flow: appointments
 // @omnira-capability: appointment_requests,design_gallery
 function renderShowcaseServices(){
- const host=$("showcaseServicesPanel"),listHost=$("showcaseServicesListPublic");if(!host||!listHost)return;
- const services=(Array.isArray(catalogSettings.services)?catalogSettings.services:[]).filter(service=>service&&service.active!==false&&String(service.name||"").trim()&&Number(service.price)>0);
- host.hidden=!services.length;if(!services.length){listHost.innerHTML="";return;}
- const groups=new Map();services.forEach(service=>{const category=String(service.category||"Servicios").trim()||"Servicios";if(!groups.has(category))groups.set(category,[]);groups.get(category).push(service);});
- listHost.innerHTML=[...groups.entries()].map(([category,items])=>'<section class="showcase-service-group"><header><span>RESERVA TU ESPACIO</span><h2>'+esc(category)+'</h2></header><div class="showcase-service-grid">'+items.map(service=>'<article class="showcase-service-card"><div class="showcase-service-card-copy"><h3>'+esc(service.name)+'</h3>'+(service.description?'<p>'+esc(service.description)+'</p>':'')+'<small>'+(Number(service.duration_minutes)>=60?(Number(service.duration_minutes)/60).toLocaleString("es-NI")+' h':(Number(service.duration_minutes)||60)+' min')+'</small></div><div class="showcase-service-card-action"><strong>'+money(service.price,catalogSettings.currency_code||"NIO")+'</strong>'+(publicBusinessContext?.capabilities?.includes("appointments")?'<button type="button" class="showcase-appointment-button" data-appointment-service="'+esc(service.id)+'">Reservar</button>':'<span class="showcase-service-contact">Consultar</span>')</div></article>').join('')+'</div></section>').join('');
- listHost.querySelectorAll("[data-appointment-service]").forEach(button=>button.addEventListener("click",()=>openAppointmentForm(button.dataset.appointmentService)));
+ const host=$("showcaseServicesPanel"),listHost=$("showcaseServicesListPublic");
+ if(!host||!listHost)return;
+ const services=(Array.isArray(catalogSettings.services)?catalogSettings.services:[])
+  .filter(service=>service&&service.active!==false&&String(service.name||"").trim()&&Number(service.price)>0);
+ host.hidden=!services.length;
+ if(!services.length){listHost.innerHTML="";return;}
+ const groups=new Map();
+ services.forEach(service=>{
+  const category=String(service.category||"Servicios").trim()||"Servicios";
+  if(!groups.has(category))groups.set(category,[]);
+  groups.get(category).push(service);
+ });
+ const canBook=publicBusinessContext?.capabilities?.includes("appointments");
+ listHost.innerHTML=[...groups.entries()].map(([category,items])=>`
+  <section class="showcase-service-group">
+   <header><span>RESERVA TU ESPACIO</span><h2>${esc(category)}</h2></header>
+   <div class="showcase-service-grid">
+    ${items.map(service=>{
+      const duration=Number(service.duration_minutes)||60;
+      const durationLabel=duration>=60?(duration/60).toLocaleString("es-NI")+" h":duration+" min";
+      const action=canBook
+        ? `<button type="button" class="showcase-appointment-button" data-appointment-service="${esc(service.id)}">Reservar</button>`
+        : `<span class="showcase-service-contact">Consultar</span>`;
+      return `<article class="showcase-service-card">
+       <div class="showcase-service-card-copy">
+        <h3>${esc(service.name)}</h3>
+        ${service.description?`<p>${esc(service.description)}</p>`:""}
+        <small>${durationLabel}</small>
+       </div>
+       <div class="showcase-service-card-action">
+        <strong>${money(service.price,catalogSettings.currency_code||"NIO")}</strong>${action}
+       </div>
+      </article>`;
+    }).join("")}
+   </div>
+  </section>`).join("");
+ listHost.querySelectorAll("[data-appointment-service]").forEach(button=>{
+  button.addEventListener("click",()=>openAppointmentForm(button.dataset.appointmentService));
+ });
 }
 function openAppointmentForm(serviceKey){
  if(!publicBusinessContext?.capabilities?.includes('appointments')||catalogPresentationMode!=="showcase")return;
