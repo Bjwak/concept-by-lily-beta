@@ -548,7 +548,7 @@ function renderProducts(){
   grouped.get(key).products.push(product);
  });
  const groups=[...grouped.entries()].sort((a,b)=>(categoryOrder.get(a[0])??9999)-(categoryOrder.get(b[0])??9999)||a[1].name.localeCompare(b[1].name,"es"));
- $("productsContainer").innerHTML=groups.map(([id,group])=>`<section class="category-group" data-category-group="${esc(id)}"><header class="category-heading"><div class="category-heading-copy"><span class="category-eyebrow">Explora la colección</span><h2>${esc(group.name)}</h2></div><span class="category-heading-count">${group.products.length} ${group.products.length===1?"producto":"productos"}</span></header><div class="category-products">${group.products.map(card).join("")}</div></section>`).join("");
+ $("productsContainer").innerHTML=(catalogPresentationMode==="showcase"?'<div class="showcase-section-heading showcase-portfolio-heading"><span>PORTAFOLIO</span><h2>Diseños y trabajos realizados</h2><p>Explora las fotografías y agenda una cita para el diseño que te guste.</p></div>':"")+groups.map(([id,group])=>`<section class="category-group" data-category-group="${esc(id)}"><header class="category-heading"><div class="category-heading-copy"><span class="category-eyebrow">Explora la colección</span><h2>${esc(group.name)}</h2></div><span class="category-heading-count">${group.products.length} ${group.products.length===1?"producto":"productos"}</span></header><div class="category-products">${group.products.map(card).join("")}</div></section>`).join("");
  $("productsContainer").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>renderQuickView(b.dataset.open));
  // @omnira-industry: beauty,nails,nail_salon,nail_studio,esthetics,salon,barber,wellness,healthcare
  // @omnira-flow: appointments
