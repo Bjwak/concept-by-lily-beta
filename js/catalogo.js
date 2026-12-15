@@ -390,7 +390,7 @@ function renderShowcaseServices(){
  if(!services.length){listHost.innerHTML="";return;}
  const groups=new Map();
  services.forEach(service=>{
-  const defaultCategory={"nails-acrylic":"Acrílicos","blinder-gel":"Manicure","polygel":"Acrílicos","hybrid-gel-polygel":"Acrílicos","basic-pedicure":"Pedicure","pedicure-extensions":"Pedicure"}[service.id]||"Servicios";const category=String(service.category||defaultCategory).trim()||"Servicios";
+  const defaultCategory={"nails-acrylic":"Acrílicos","blinder-gel":"Manicure","polygel":"Acrílicos","hybrid-gel-polygel":"Acrílicos","basic-pedicure":"Pedicure","pedicure-extensions":"Pedicure"}[service.id]||"Servicios";const savedCategory=String(service.category||"").trim();const category=!savedCategory||savedCategory==="Servicios"?defaultCategory:savedCategory;
   if(!groups.has(category))groups.set(category,[]);
   groups.get(category).push(service);
  });
