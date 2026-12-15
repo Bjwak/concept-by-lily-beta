@@ -277,7 +277,7 @@ function catalogCover(p){
 // @omnira-industry: dynamic-business-industry
 // @omnira-flow: catalog,showcase
 // @omnira-capability: product_listing,appointment_cta
-function card(p){const v=variant(p),stock=Number(v?.stock||0),made=p.saleMode==='made_to_order',off=!v||(!made&&stock<=0),im=catalogCover(p);if(catalogPresentationMode==="showcase")return '<article class="product-card showcase-card showcase-appointment-card" data-pid="'+esc(p.id)+'"><button type="button" class="product-card-open showcase-image-open" data-open="'+esc(p.id)+'" aria-label="Ver fotografías de '+esc(p.name)+'"><div class="product-image-wrap">'+(im?'<img class="product-image" src="'+esc(url(im.image_path))+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="image-placeholder">Imagen próximamente</div>')+'</div><div class="product-content"><p class="product-category">'+esc(p.category?.name||"Diseño")+'</p><h2>'+esc(p.name)+'</h2><span class="quick-view-hint">Ver fotografías</span></div></button>'+'</article>';if(p.saleMode==='showcase')return '<article class="product-card showcase-card" data-pid="'+esc(p.id)+'"><button type="button" class="product-card-open" data-open="'+esc(p.id)+'" aria-label="Ver galería de '+esc(p.name)+'"><div class="product-image-wrap">'+(im?'<img class="product-image" src="'+esc(url(im.image_path))+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="image-placeholder">Imagen próximamente</div>')+'</div><div class="product-content"><p class="product-category">Galería</p><h2>'+esc(p.name)+'</h2>'+(catalogSettings.show_descriptions&&p.description?'<p class="showcase-description">'+esc(p.description)+'</p>':'')+'<span class="quick-view-hint">Ver galería</span></div></button></article>';return `<article class="product-card ${off?"is-unavailable":""}" data-pid="${esc(p.id)}"><button type="button" class="product-card-open" data-open="${esc(p.id)}" aria-label="Ver detalles de ${esc(p.name)}"><div class="product-image-wrap">${im?`<img class="product-image" src="${esc(url(im.image_path))}" alt="${esc(p.name)}" loading="lazy">`:'<div class="image-placeholder">Imagen próximamente</div>'}</div><div class="product-content"><p class="product-category">${esc(p.category?.name||"")}</p><h2>${esc(p.name)}</h2>${p.saleMode!=='showcase'&&catalogSettings.show_prices?`<div class="product-price">${priceMarkup(p,v)}</div>`:""}${p.saleMode!=='showcase'&&catalogSettings.show_stock?`<div class="availability">${made?'<span class="stock-note">Por encargo · preparación desde '+p.minimumPreparationDays+' día(s)</span>':off?'<span class="stock-badge">AGOTADO</span>':`<span class="stock-note">${stock} disponible${stock===1?"":"s"}</span>`}</div>`:""}<span class="quick-view-hint">Ver detalles y opciones</span></div></button></article>`}
+function card(p){const v=variant(p),stock=Number(v?.stock||0),made=p.saleMode==='made_to_order',off=!v||(!made&&stock<=0),im=catalogCover(p);if(catalogPresentationMode==="showcase")return '<article class="product-card showcase-card showcase-appointment-card" data-pid="'+esc(p.id)+'"><button type="button" class="product-card-open showcase-image-open" data-open="'+esc(p.id)+'" aria-label="Ver fotografías de '+esc(p.name)+'"><div class="product-image-wrap">'+(im?'<img class="product-image" src="'+esc(url(im.image_path))+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="image-placeholder">Imagen próximamente</div>')+'</div><div class="product-content"><p class="product-category">'+esc(p.category?.name||"Diseño")+'</p><h2>'+esc(p.name)+'</h2><span class="quick-view-hint">Ver fotografías</span></div></button><button type="button" class="showcase-appointment-button" data-appointment-product="'+esc(p.id)+'">Agendar cita para este diseño</button></article>';if(p.saleMode==='showcase')return '<article class="product-card showcase-card" data-pid="'+esc(p.id)+'"><button type="button" class="product-card-open" data-open="'+esc(p.id)+'" aria-label="Ver galería de '+esc(p.name)+'"><div class="product-image-wrap">'+(im?'<img class="product-image" src="'+esc(url(im.image_path))+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="image-placeholder">Imagen próximamente</div>')+'</div><div class="product-content"><p class="product-category">Galería</p><h2>'+esc(p.name)+'</h2>'+(catalogSettings.show_descriptions&&p.description?'<p class="showcase-description">'+esc(p.description)+'</p>':'')+'<span class="quick-view-hint">Ver galería</span></div></button></article>';return `<article class="product-card ${off?"is-unavailable":""}" data-pid="${esc(p.id)}"><button type="button" class="product-card-open" data-open="${esc(p.id)}" aria-label="Ver detalles de ${esc(p.name)}"><div class="product-image-wrap">${im?`<img class="product-image" src="${esc(url(im.image_path))}" alt="${esc(p.name)}" loading="lazy">`:'<div class="image-placeholder">Imagen próximamente</div>'}</div><div class="product-content"><p class="product-category">${esc(p.category?.name||"")}</p><h2>${esc(p.name)}</h2>${p.saleMode!=='showcase'&&catalogSettings.show_prices?`<div class="product-price">${priceMarkup(p,v)}</div>`:""}${p.saleMode!=='showcase'&&catalogSettings.show_stock?`<div class="availability">${made?'<span class="stock-note">Por encargo · preparación desde '+p.minimumPreparationDays+' día(s)</span>':off?'<span class="stock-badge">AGOTADO</span>':`<span class="stock-note">${stock} disponible${stock===1?"":"s"}</span>`}</div>`:""}<span class="quick-view-hint">Ver detalles y opciones</span></div></button></article>`}
 function ensureImageLightboxStyles(){
  if(document.getElementById("catalogImageLightboxStyles"))return;
  const style=document.createElement("style");style.id="catalogImageLightboxStyles";
@@ -308,7 +308,7 @@ function renderQuickView(id){
   const showcaseImage=activeImage?'<img class="quick-view-main-image" src="'+esc(url(activeImage.image_path))+'" alt="'+esc(p.name)+'">':'<div class="image-placeholder">Imagen próximamente</div>';
   const showcaseArrows=images.length>1?'<button type="button" class="gallery-arrow gallery-prev" data-gallery-prev aria-label="Imagen anterior">‹</button><button type="button" class="gallery-arrow gallery-next" data-gallery-next aria-label="Imagen siguiente">›</button>':'';
   const showcaseThumbs=images.length>1?'<div class="quick-view-thumbnails">'+images.map((image,index)=>'<button type="button" class="quick-view-thumb '+(index===quickViewImageIndex?'active':'')+'" data-gallery-index="'+index+'" aria-label="Ver imagen '+(index+1)+'"><img src="'+esc(url(image.image_path))+'" alt=""></button>').join('')+'</div><p class="gallery-counter">'+(quickViewImageIndex+1)+' de '+images.length+' imágenes</p>':'';
-  body.innerHTML='<div class="quick-view-layout showcase-quick-view"><div class="quick-view-gallery"><div class="quick-view-media">'+showcaseImage+showcaseArrows+'</div>'+showcaseThumbs+'</div><div class="quick-view-info showcase-quick-view-info"><span class="showcase-view-kicker">PORTAFOLIO</span><h2>'+esc(p.name)+'</h2>'+'</div></div>';
+  body.innerHTML='<div class="quick-view-layout showcase-quick-view"><div class="quick-view-gallery"><div class="quick-view-media">'+showcaseImage+showcaseArrows+'</div>'+showcaseThumbs+'</div><div class="quick-view-info showcase-quick-view-info"><span class="showcase-view-kicker">PORTAFOLIO</span><h2>'+esc(p.name)+'</h2><button type="button" class="showcase-appointment-button" data-appointment-design="'+esc(p.id)+'">Agendar cita para este diseño</button></div></div>';
  }
 
  // Galería ampliada vertical para leer imágenes informativas completas.
@@ -385,7 +385,7 @@ function renderShowcaseServices(){
  const host=$("showcaseServicesPanel"),listHost=$("showcaseServicesListPublic");
  if(!host||!listHost)return;
  const services=(Array.isArray(catalogSettings.services)?catalogSettings.services:[])
-  .filter(service=>service&&service.active!==false&&String(service.name||"").trim()&&Number(service.price)>0);
+  .filter(service=>service&&service.active!==false&&String(service.name||"").trim());
  host.hidden=!services.length;
  if(!services.length){listHost.innerHTML="";return;}
  const groups=new Map();
@@ -395,16 +395,16 @@ function renderShowcaseServices(){
   groups.get(category).push(service);
  });
  const canBook=publicBusinessContext?.capabilities?.includes("appointments");
- listHost.innerHTML=[...groups.entries()].map(([category,items])=>`
+ listHost.innerHTML='<div class="showcase-section-heading"><span>SERVICIOS</span><h2>Servicios y precios</h2><p>Conoce los tratamientos disponibles y agenda tu espacio.</p></div>'+[...groups.entries()].map(([category,items])=>`
   <section class="showcase-service-group">
-   <header><span>RESERVA TU ESPACIO</span><h2>${esc(category)}</h2></header>
+   <header><span>NUESTROS SERVICIOS</span><h2>${esc(category)}</h2></header>
    <div class="showcase-service-grid">
     ${items.map(service=>{
-      const duration=Number(service.duration_minutes)||60;
-      const durationLabel=duration>=60?(duration/60).toLocaleString("es-NI")+" h":duration+" min";
-      const action=canBook
-        ? `<button type="button" class="showcase-appointment-button" data-appointment-service="${esc(service.id)}">Reservar</button>`
-        : `<span class="showcase-service-contact">Consultar</span>`;
+      const duration=Number(service.duration_minutes)||0,price=Number(service.price)||0;
+      const durationLabel=duration>0?(duration>=60?(duration/60).toLocaleString("es-NI")+" h":duration+" min"):"Duración por configurar";
+      const action=canBook&&price>0
+        ? `<button type="button" class="showcase-appointment-button" data-appointment-service="${esc(service.id)}">Reservar servicio</button>`
+        : `<span class="showcase-service-contact">${price>0?"Consultar":"Precio por configurar"}</span>`;
       return `<article class="showcase-service-card">
        <div class="showcase-service-card-copy">
         <h3>${esc(service.name)}</h3>
@@ -412,7 +412,7 @@ function renderShowcaseServices(){
         <small>${durationLabel}</small>
        </div>
        <div class="showcase-service-card-action">
-        <strong>${money(service.price,catalogSettings.currency_code||"NIO")}</strong>${action}
+        <strong>${price>0?money(price,catalogSettings.currency_code||"NIO"):"Precio pendiente"}</strong>${action}
        </div>
       </article>`;
     }).join("")}
@@ -422,12 +422,27 @@ function renderShowcaseServices(){
   button.addEventListener("click",()=>openAppointmentForm(button.dataset.appointmentService));
  });
 }
-function openAppointmentForm(serviceKey){
+function openAppointmentForDesign(productId){
+ const product=products.find(item=>item.id===productId);
+ if(!product||!publicBusinessContext?.capabilities?.includes("appointments"))return;
+ const services=(Array.isArray(catalogSettings.services)?catalogSettings.services:[]).filter(service=>service&&service.active!==false&&String(service.name||"").trim()&&Number(service.price)>0);
+ if(!services.length){openAppointmentForm("__no_configured_service__");return;}
+ activeAppointmentProductId=productId;activeAppointmentService=null;activeAppointmentSlot=null;
+ $("appointmentForm").reset();$("appointmentDesignName").textContent=product.name;
+ $("appointmentMessage").textContent="";
+ $("appointmentServices").innerHTML=services.map(service=>'<button type="button" class="appointment-service-choice" data-appointment-service="'+esc(service.id)+'"><strong>'+esc(service.name)+'</strong><span>'+money(service.price,catalogSettings.currency_code||"NIO")+'</span></button>').join("");
+ $("appointmentDate").min=localDateValue();
+ $("appointmentSlots").innerHTML='<p class="appointment-slot-hint">Selecciona el servicio y después una fecha.</p>';
+ $("appointmentSubmit").disabled=true;$("appointmentSubmit").textContent="Selecciona un servicio";
+ $("appointmentModal").classList.add("open");$("appointmentModal").setAttribute("aria-hidden","false");
+}
+function openAppointmentForm(serviceKey,designId=null){
  if(!publicBusinessContext?.capabilities?.includes('appointments')||catalogPresentationMode!=="showcase")return;
  const service=(Array.isArray(catalogSettings.services)?catalogSettings.services:[]).find(item=>item&&item.id===serviceKey&&item.active!==false&&String(item.name||"").trim()&&Number(item.price)>0);
  if(!service)return;
- activeAppointmentProductId=null;activeAppointmentSlot=null;activeAppointmentService=service;
- $("appointmentDesignName").textContent=service.name;$("appointmentMessage").textContent="";$("appointmentForm").reset();
+ activeAppointmentProductId=designId;activeAppointmentSlot=null;activeAppointmentService=service;
+ const design=designId?products.find(item=>item.id===designId):null;
+ $("appointmentDesignName").textContent=(design?design.name+" · ":"")+service.name;$("appointmentMessage").textContent="";$("appointmentForm").reset();
  const duration=Number(service.duration_minutes)||60,host=$("appointmentServices");
  host.innerHTML='<div class="appointment-service-summary"><strong>'+esc(service.name)+'</strong><span>'+money(service.price,catalogSettings.currency_code||"NIO")+'</span><small>'+(duration>=60?(duration/60).toLocaleString("es-NI")+' h':duration+' min')+'</small>'+(service.description?'<p>'+esc(service.description)+'</p>':'')+'</div>';
  $("appointmentDate").min=localDateValue();$("appointmentSlots").innerHTML="<p class=\"appointment-slot-hint\">Selecciona una fecha para consultar espacios.</p>";
@@ -472,7 +487,7 @@ async function submitAppointmentRequest(event){
  const data=new FormData(event.currentTarget),button=$("appointmentSubmit"),message=$("appointmentMessage"),selectedService=activeAppointmentService;
  if(!selectedService||!activeAppointmentSlot){message.textContent="Selecciona un servicio y un horario disponible.";return;}
  const customerName=String(data.get("customer_name")||"").trim(),phone=String(data.get("customer_phone")||"").trim(),serviceKey=selectedService.id;button.disabled=true;button.textContent="Reservando…";message.textContent="";
- try{const result=await callPublicOrderGateway("create_appointment",phone,{p_client_request_id:crypto.randomUUID(),p_store_id:cfg.storeId,p_product_id:null,p_customer_name:customerName,p_customer_phone:phone,p_appointment_start_at:activeAppointmentSlot.start_at,p_service_key:serviceKey});
+ try{const result=await callPublicOrderGateway("create_appointment",phone,{p_client_request_id:crypto.randomUUID(),p_store_id:cfg.storeId,p_product_id:activeAppointmentProductId,p_customer_name:customerName,p_customer_phone:phone,p_appointment_start_at:activeAppointmentSlot.start_at,p_service_key:serviceKey});
  if(!result?.success||!result?.id)throw new Error("No recibimos confirmación de la reserva.");
  const date=new Date(result.appointment_start_at).toLocaleString("es-NI",{timeZone:"America/Managua",dateStyle:"full",timeStyle:"short"});message.textContent="Tu cita quedó reservada para "+date+". Servicio: "+String(result.service_name||selectedService.name)+". Precio: "+money(result.service_price??selectedService.price,result.service_currency||catalogSettings.currency_code||"NIO")+". El negocio recibió tu solicitud.";button.textContent="Cita reservada";
  }catch(error){message.textContent=error.message||"No fue posible reservar ese horario.";button.disabled=false;button.textContent="Reintentar reserva";await loadAppointmentSlots();}
@@ -1079,8 +1094,8 @@ document.addEventListener("touchcancel",stopSparkleTouch,{passive:true});
 $("requestedDeliveryDate")?.addEventListener('change',event=>{requestedDeliveryDate=event.target.value||'';renderCart();});
 $("appointmentClose").onclick=closeAppointmentForm;
 $("appointmentModal").addEventListener("click",event=>{if(event.target.id==="appointmentModal")closeAppointmentForm()});
-$("appointmentForm").addEventListener("submit",submitAppointmentRequest);
+$("appointmentForm").addEventListener("submit",submitAppointmentRequest);$("appointmentServices").addEventListener("click",event=>{const button=event.target.closest("[data-appointment-service]");if(button){const designId=activeAppointmentProductId;openAppointmentForm(button.dataset.appointmentService,designId);}});
 $("appointmentDate")?.addEventListener("change",loadAppointmentSlots);
 $("appointmentForm")?.elements.customer_phone?.addEventListener("blur",()=>{if($("appointmentDate")?.value)loadAppointmentSlots();});
-$("quickViewBody").addEventListener("click",event=>{const button=event.target.closest("[data-appointment-service]");if(button)openAppointmentForm(button.dataset.appointmentService)});
+$("quickViewBody").addEventListener("click",event=>{const button=event.target.closest("[data-appointment-service]");if(button)openAppointmentForm(button.dataset.appointmentService)});$("productsContainer").addEventListener("click",event=>{const button=event.target.closest("[data-appointment-product]");if(button){event.preventDefault();event.stopPropagation();openAppointmentForDesign(button.dataset.appointmentProduct);}});$("quickViewBody").addEventListener("click",event=>{const button=event.target.closest("[data-appointment-design]");if(button)openAppointmentForDesign(button.dataset.appointmentDesign);});
 $("whatsappBtn").onclick=invoice;$("trackOrderForm")?.addEventListener("submit",e=>{e.preventDefault();trackOrder()});document.querySelectorAll("[data-track-mode]").forEach(button=>button.addEventListener("click",()=>setTrackingMode(button.dataset.trackMode)));$("closeInvoice").onclick=()=>$("invoiceModal").classList.remove("open");$("shareInvoice").onclick=share;$("invoiceModal").onclick=e=>{if(e.target.id==="invoiceModal")$("invoiceModal").classList.remove("open")};$("productSearch").oninput=renderProducts;$("currentYear").textContent=new Date().getFullYear();load();
