@@ -390,7 +390,7 @@ function renderShowcaseServices(){
  if(!services.length){listHost.innerHTML="";return;}
  const groups=new Map();
  services.forEach(service=>{
-  const category=String(service.category||"Servicios").trim()||"Servicios";
+  const defaultCategory={"nails-acrylic":"Acrílicos","blinder-gel":"Manicure","polygel":"Acrílicos","hybrid-gel-polygel":"Acrílicos","basic-pedicure":"Pedicure","pedicure-extensions":"Pedicure"}[service.id]||"Servicios";const category=String(service.category||defaultCategory).trim()||"Servicios";
   if(!groups.has(category))groups.set(category,[]);
   groups.get(category).push(service);
  });
@@ -425,15 +425,17 @@ function renderShowcaseServices(){
 function openAppointmentForDesign(productId){
  const product=products.find(item=>item.id===productId);
  if(!product||!publicBusinessContext?.capabilities?.includes("appointments"))return;
- const services=(Array.isArray(catalogSettings.services)?catalogSettings.services:[]).filter(service=>service&&service.active!==false&&String(service.name||"").trim()&&Number(service.price)>0);
- if(!services.length){openAppointmentForm("__no_configured_service__");return;}
+ const services=(Array.isArray(catalogSettings.services)?catalogSettings.services:[]).filter(service=>service&&service.active!==false&&String(service.name||"").trim());
  activeAppointmentProductId=productId;activeAppointmentService=null;activeAppointmentSlot=null;
  $("appointmentForm").reset();$("appointmentDesignName").textContent=product.name;
  $("appointmentMessage").textContent="";
- $("appointmentServices").innerHTML=services.map(service=>'<button type="button" class="appointment-service-choice" data-appointment-service="'+esc(service.id)+'"><strong>'+esc(service.name)+'</strong><span>'+money(service.price,catalogSettings.currency_code||"NIO")+'</span></button>').join("");
+ const bookable=services.filter(service=>Number(service.price)>0);
+ $("appointmentServices").innerHTML=bookable.length
+  ?bookable.map(service=>'<button type="button" class="appointment-service-choice" data-appointment-service="'+esc(service.id)+'"><strong>'+esc(service.name)+'</strong><span>'+money(service.price,catalogSettings.currency_code||"NIO")+'</span></button>').join("")
+  :'<p class="appointment-slot-hint">Este negocio todavía no ha configurado los precios y las duraciones de sus servicios. Contacta directamente al negocio.</p>';
  $("appointmentDate").min=localDateValue();
- $("appointmentSlots").innerHTML='<p class="appointment-slot-hint">Selecciona el servicio y después una fecha.</p>';
- $("appointmentSubmit").disabled=true;$("appointmentSubmit").textContent="Selecciona un servicio";
+ $("appointmentSlots").innerHTML='<p class="appointment-slot-hint">Selecciona un servicio y después una fecha para consultar horarios.</p>';
+ $("appointmentSubmit").disabled=true;$("appointmentSubmit").textContent=bookable.length?"Selecciona un servicio":"Servicios sin configurar";
  $("appointmentModal").classList.add("open");$("appointmentModal").setAttribute("aria-hidden","false");
 }
 function openAppointmentForm(serviceKey,designId=null){
