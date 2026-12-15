@@ -2080,3 +2080,8 @@ body.showcase-catalog .showcase-quick-view-info .showcase-appointment-button{wid
  body.showcase-catalog .showcase-service-card-action{min-width:0}
  body.showcase-catalog .showcase-quick-view-info{align-items:stretch}
 }
+
+
+/* Showcase de servicios: ocultar la barra heredada de búsqueda y filtros comerciales. */
+body.showcase-services-mode main>.catalog-tools[hidden]{display:none!important}
+body.showcase-services-mode .showcase-services-panel{display:block}
