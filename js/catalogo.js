@@ -480,6 +480,13 @@ function closeAppointmentForm(){$("appointmentModal").classList.remove("open");$
 // @omnira-industry: beauty,salon,barber,wellness,healthcare
 // @omnira-flow: appointments
 // @omnira-capability: appointment_requests,availability_calendar
+function formatAppointmentTime(value){
+ const match=String(value||"").match(/^(\\d{1,2}):(\\d{2})/);
+ if(!match)return String(value||"");
+ const hour=Number(match[1]),minute=match[2];
+ if(hour<0||hour>23)return String(value);
+ return (hour%12||12)+":"+minute+" "+(hour<12?"AM":"PM");
+}
 let appointmentAvailabilityRequest=0;
 async function loadAppointmentSlots(){
  const requestId=++appointmentAvailabilityRequest;
@@ -492,8 +499,8 @@ async function loadAppointmentSlots(){
   if(requestId!==appointmentAvailabilityRequest||date!==$("appointmentDate").value)return;
   const slots=Array.isArray(result?.slots)?result.slots:[];
   if(!slots.length){host.innerHTML="<p class=\"appointment-slot-hint\">No hay horarios para esta fecha. Prueba otro día.</p>";return;}
-  host.innerHTML=slots.map(slot=>"<button type=\"button\" class=\"appointment-slot\" data-start-at=\""+esc(slot.start_at)+"\" data-start=\""+esc(slot.start)+"\" data-end=\""+esc(slot.end)+"\"><strong>"+esc(slot.start)+"</strong><span>a "+esc(slot.end)+"</span></button>").join("");
-  host.querySelectorAll(".appointment-slot").forEach(button=>button.addEventListener("click",()=>{host.querySelectorAll(".appointment-slot").forEach(item=>item.classList.remove("selected"));button.classList.add("selected");activeAppointmentSlot={start_at:button.dataset.startAt,start:button.dataset.start,end:button.dataset.end};$("appointmentMessage").textContent="Horario seleccionado: "+activeAppointmentSlot.start+" a "+activeAppointmentSlot.end+".";}));
+  host.innerHTML=slots.map(slot=>"<button type=\"button\" class=\"appointment-slot\" data-start-at=\""+esc(slot.start_at)+"\" data-start=\""+esc(slot.start)+"\" data-end=\""+esc(slot.end)+"\"><strong>"+esc(formatAppointmentTime(slot.start))+"</strong><span>a "+esc(formatAppointmentTime(slot.end))+"</span></button>").join("");
+  host.querySelectorAll(".appointment-slot").forEach(button=>button.addEventListener("click",()=>{host.querySelectorAll(".appointment-slot").forEach(item=>item.classList.remove("selected"));button.classList.add("selected");activeAppointmentSlot={start_at:button.dataset.startAt,start:button.dataset.start,end:button.dataset.end};$("appointmentMessage").textContent="Horario seleccionado: "+formatAppointmentTime(activeAppointmentSlot.start)+" a "+formatAppointmentTime(activeAppointmentSlot.end)+".";}));
  }catch(error){
   if(requestId!==appointmentAvailabilityRequest||date!==$("appointmentDate").value)return;
   const status=Number(error.status)||0;
