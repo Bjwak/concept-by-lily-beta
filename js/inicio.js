@@ -1,5 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261211-business-logo-binding-01";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261214-industry-flow-tags-07";
+import { syncPublicActivitiesLink } from "./public-activities.js?v=20261216-public-activities-01";
 import { APPROVED_STATIC_TEMPLATES } from "./homepage-static-templates.js?v=20261214-nails-categories-03";
 
 const supabase = createClient(
@@ -887,6 +888,7 @@ resolvePublicBusiness(supabase).then(context => {
   ]);
 }).then(async () => {
   applyHomepageSettings();
+  if (homepageSettings?.page_template) void syncPublicActivitiesLink(supabase, publicBusinessContext, document.getElementById("navActivitiesLabel"));
   try {
     await withHomepageTimeout(renderNailsCategoryGallery(), "las categorías de Nails Studio");
     await withHomepageTimeout(loadNewArrivals(), "los productos de portada");

@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+:root{color-scheme:light;--paper:#fbf8f6;--ink:#30272b;--muted:#796c70;--accent:#9f6479;--line:#eadfe2;--surface:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",Arial,sans-serif}
+.activities-header{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1080px;margin:0 auto;padding:22px 24px}
+.activity-back{color:var(--accent);font-weight:700;text-decoration:none}
+.activity-brand{color:var(--ink);font:600 19px "Playfair Display",Georgia,serif;text-decoration:none}
+.activities-main{max-width:960px;margin:36px auto 72px;padding:0 24px}
+.activities-eyebrow,.activity-card-type{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.activities-main h1{margin:7px 0;font:600 clamp(36px,7vw,64px) "Playfair Display",Georgia,serif}
+.activities-intro{color:var(--muted);font-size:17px}
+.activities-status{margin:28px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted)}
+.activities-list{display:grid;gap:20px;margin-top:32px}
+.activity-card{display:grid;grid-template-columns:minmax(200px, .75fr) minmax(0,1fr);overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 12px 34px rgba(62,43,51,.06)}
+.activity-card-cover{min-height:245px;margin:0;background:#f0e6e9}
+.activity-card-cover img{display:block;width:100%;height:100%;min-height:245px;object-fit:cover}
+.activity-card-content{padding:26px}
+.activity-card-type{margin:0 0 10px}
+.activity-card h2{margin:0;font:600 28px "Playfair Display",Georgia,serif}
+.activity-card-subtitle{margin:10px 0;color:var(--accent);font-weight:600}
+.activity-card-description{color:var(--muted);line-height:1.7;white-space:pre-line}
+.activity-card-dates{margin:20px 0 0;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.activities-disclaimer{margin-top:30px;color:var(--muted);font-size:13px}
+.activities-footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var(--muted)}
+@media(max-width:680px){.activities-header{padding:18px}.activities-main{margin:26px auto 54px;padding:0 18px}.activity-card{grid-template-columns:1fr}.activity-card-cover,.activity-card-cover img{min-height:210px;height:210px}.activity-card-content{padding:21px}}

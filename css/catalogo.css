@@ -2086,3 +2086,9 @@ body.showcase-catalog .showcase-quick-view-info .showcase-appointment-button{wid
 body.showcase-services-mode main>.catalog-tools{display:none!important}
 body.showcase-services-mode .store-switcher{display:none!important}
 body.showcase-services-mode .showcase-services-panel{display:block}
+
+
+/* Public activities route access */
+.public-activities-link{display:inline-flex;align-items:center;gap:8px;margin:0 16px 12px;padding:10px 15px;border:1px solid var(--border);border-radius:9px;background:var(--white);color:var(--accent-dark);text-decoration:none;font-size:14px;font-weight:700}
+.public-activities-link:hover{border-color:var(--accent);color:var(--accent)}
+[hidden].public-activities-link{display:none!important}

@@ -1,5 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261214-industry-flow-tags-07";
+import { syncPublicActivitiesLink } from "./public-activities.js?v=20261216-public-activities-01";
 const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
 const PUBLIC_ORDER_GATEWAY="https://lljlmyshxijzuzyzafxa.supabase.co/functions/v1/public-order-gateway";
 const PUBLIC_ANON_KEY="sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK";
@@ -860,6 +861,7 @@ async function resolveCatalogStore(){
  document.documentElement.dataset.catalogTemplate="original";
  document.body.dataset.catalogTemplate="original";
  applyPublicBusinessIdentity(publicBusinessContext);
+ void syncPublicActivitiesLink(supabase,publicBusinessContext,$("publicActivitiesLink"));
  catalogSettings.brand_name=publicBusinessContext.businessName;
  const backHome=document.querySelector(".back-home");
  if(backHome){backHome.href=publicBusinessUrl("./",{},publicBusinessContext);backHome.textContent="← Volver al inicio";}
