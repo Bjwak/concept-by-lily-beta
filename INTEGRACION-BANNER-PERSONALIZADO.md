@@ -1,9 +1,11 @@
-# Integración de banners personalizados
+# Banners de catálogo en staging
 
-Beta ahora lee `store_settings.settings.banner_path` para la tienda definida en `window.CATALOG_CONFIG.storeId`.
+El catálogo beta lee la configuración de portada desde Supabase. La tienda guarda sus opciones en `store_settings.settings`.
 
-- Si `banner_path` contiene una ruta, obtiene su URL pública desde el bucket `product-images` y reemplaza la imagen del encabezado.
-- Si `banner_path` está vacío o no existe, conserva el banner estático definido en cada HTML (`mujer/banner-accesorios.png`, `hombre/banner-masculino.png` o `cosmeticos/banner-cosmeticos.png`).
-- No requiere cambios SQL ni modifica la lógica de productos, variantes, imágenes de producto, colores, carrito o proformas.
+- Cuando `banner_enabled` es verdadero y `banner_path` apunta a una imagen del bucket `product-images`, el catálogo la muestra en el encabezado.
+- Si no hay una imagen activa, el encabezado usa los colores configurados para la tienda.
+- Las opciones de fondo de página se configuran por separado mediante `background_enabled`, `background_path` y `background_overlay`.
+- El catálogo no usa imágenes PNG locales como fallback. Los antiguos banners locales se retiraron porque no tenían referencias en las páginas ni en la configuración de staging.
+- No se requiere una migración SQL para cambiar una imagen ya guardada en el bucket.
 
-Para probar, publica Beta y abre cada catálogo. Admin debe tener guardada la configuración de banner para esa tienda. Si se usa "Usar banner predeterminado" en Admin, Beta volverá a mostrar el recurso estático al recargar.
+Para probar, guarda el banner desde Omnira Admin beta y vuelve a cargar la página pública de esa tienda. Prueba también el estado sin banner para confirmar el encabezado con colores de marca.
