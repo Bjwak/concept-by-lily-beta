@@ -1,0 +1,27 @@
+name: JavaScript syntax check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Parse JavaScript modules
+        shell: bash
+        run: |
+          mapfile -d '' js_files < <(git ls-files -z '*.js')
+          for file in "${js_files[@]}"; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done
