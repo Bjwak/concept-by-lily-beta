@@ -71,13 +71,6 @@ function makeActivityCard(activity) {
     subtitle.textContent = activity.public_subtitle;
     content.append(subtitle);
   }
-  if (activity.description) {
-    const description = document.createElement("p");
-    description.className = "activity-card-description";
-    description.textContent = activity.description;
-    content.append(description);
-  }
-
   const dates = document.createElement("p");
   dates.className = "activity-card-dates";
   const start = formatDate(activity.starts_at, activity.timezone);
