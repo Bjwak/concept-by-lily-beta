@@ -101,8 +101,9 @@ function renderActivity(){
  $("experienceBusiness").textContent=business.businessName;
  const cover=$("experienceCover");if(activity.cover_image_url){cover.src=activity.cover_image_url;cover.hidden=false;}else cover.hidden=true;
  const interactive=activity.config?.experience_mode==="gift_tree";
- $("treeTitle").textContent=activity.config?.tree_title||"Mi arbolito";
- $("createTreeDescription").textContent=activity.config?.tree_description||"Crea tu arbolito y compártelo con tus contactos.";
+ $("treeTitle").textContent=interactive?(activity.config?.tree_title||"Mi arbolito"):(activity.headline||activity.title);
+ $("createTreeDescription").textContent=interactive?(activity.config?.tree_description||"Crea tu arbolito y compártelo con tus contactos."):(activity.subtitle||"Conoce esta actividad especial.");
+ const treeMark=document.querySelector(".tree-mark");if(treeMark)treeMark.hidden=!interactive;
  $("createTreePanel").hidden=!interactive;$("treePanel").hidden=true;
  if(!interactive){$("experienceIntro").hidden=false;return;}
  $("createTreeForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("createTreeSubmit");b.disabled=true;try{await createTree($("treeName").value.trim(),recipientToken||null);}catch(err){status(err.message||"No se pudo crear tu arbolito.",true);}finally{b.disabled=false;}});
