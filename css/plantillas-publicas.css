@@ -692,3 +692,11 @@ body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve
   }
 }
 
+
+
+/* Keep the restaurant reservation action beside the navigation instead of pushing it to the far edge. */
+body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve-link {
+  margin-left:0!important;
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+}
