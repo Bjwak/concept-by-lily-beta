@@ -54,7 +54,7 @@ function renderTree(){
  if(!gifts.length){const empty=document.createElement("p");empty.className="activity-empty";empty.textContent="Todavía no hay regalos. Comparte tu arbolito para recibir el primero.";list.append(empty);}
  else for(const gift of gifts){const item=document.createElement("article");item.className="gift-card";const name=document.createElement("strong");name.textContent=gift.sender_name;const msg=document.createElement("p");msg.textContent=gift.message;const date=document.createElement("small");date.textContent=new Date(gift.created_at).toLocaleDateString("es-NI",{dateStyle:"medium"});item.append(name,msg,date);list.append(item);}
  $("giftPrompt").textContent=activity.config?.gift_prompt||"Déjale un regalo y un mensaje.";
- const ownToken=(()=>{try{return localStorage.getItem(ownTokenKey())||"";}catch{return "";}})();$("giftForm").hidden=ownToken===recipientToken;
+ const ownToken=(()=>{try{return localStorage.getItem(ownTokenKey())||"";}catch{return "";}})();const isOwnTree=ownToken===recipientToken;$("giftForm").hidden=isOwnTree;$("inviteOwnTree").hidden=isOwnTree;
  $("activityShare").hidden=false;const wa=$("activityWhatsApp");if(wa){const shareText="Te comparto mi arbolito de "+business.businessName+". ¡Déjame un regalo! "+activityUrl(recipientToken);wa.href="https://wa.me/?text="+encodeURIComponent(shareText);wa.onclick=()=>track("share");}
 }
 async function loadTree(token){
@@ -109,6 +109,7 @@ function renderActivity(){
  $("createTreeForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("createTreeSubmit");b.disabled=true;try{await createTree($("treeName").value.trim(),recipientToken||null);}catch(err){status(err.message||"No se pudo crear tu arbolito.",true);}finally{b.disabled=false;}});
  $("giftForm").addEventListener("submit",submitGift);
  $("activityShare").addEventListener("click",shareTree);
+ $("inviteOwnTree").addEventListener("click",()=>{ $("treePanel").hidden=true;$("experienceIntro").hidden=true;$("createTreePanel").hidden=false;$("treeName").value=$("senderName").value.trim();$("createTreeDescription").textContent=activity.config?.invitation_prompt||"Crea tu propio arbolito y compártelo con tus contactos.";status("Crea tu arbolito. Quedará vinculado a la persona que te invitó.");$("treeName").focus(); });
  if(recipientToken){loadTree(recipientToken).catch(e=>status(e.message,true));}
  else{$("treePanel").hidden=true;$("experienceIntro").hidden=false;}
 }function renderList(rows){
