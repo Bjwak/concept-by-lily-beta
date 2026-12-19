@@ -311,8 +311,11 @@ function applyHomepageSettings() {
     const luminance = color => { const channels = color.slice(1).match(/.{2}/g).map(part => parseInt(part,16)/255).map(value => value <= .04045 ? value/12.92 : Math.pow((value+.055)/1.055,2.4)); return .2126*channels[0]+.7152*channels[1]+.0722*channels[2]; };
     const contrast = (a,b) => (Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
     const headerInk = contrast("#ffffff",palette.header) >= contrast(palette.ink,palette.header) ? "#ffffff" : palette.ink;
-    const heroSurface = backgroundMode === "custom" ? heroBackground : (backgroundMode === "uniform" ? palette.paper : "linear-gradient(135deg,"+palette.heroStart+","+palette.heroEnd+")");
-    const contentSurface = backgroundMode === "custom" ? contentBackground : palette.paper;
+    const restaurantBackgroundMode = ["palette","uniform","custom"].includes(config.section_background_mode) ? config.section_background_mode : "palette";
+    const restaurantHeroCustom = /^#[0-9a-f]{6}$/i.test(config.section_background_hero || "") ? config.section_background_hero : palette.heroStart;
+    const restaurantContentCustom = /^#[0-9a-f]{6}$/i.test(config.section_background_content || "") ? config.section_background_content : palette.paper;
+    const heroSurface = restaurantBackgroundMode === "custom" ? restaurantHeroCustom : (restaurantBackgroundMode === "uniform" ? palette.paper : "linear-gradient(135deg,"+palette.heroStart+","+palette.heroEnd+")");
+    const contentSurface = restaurantBackgroundMode === "custom" ? restaurantContentCustom : palette.paper;
     const restaurantVars = { header:palette.header, headerInk, ink:palette.ink, muted:palette.muted, accent:palette.accent, deep:palette.deep, soft:palette.soft, line:palette.line, hero:heroSurface, content:contentSurface, footer:palette.footer };
     Object.entries(restaurantVars).forEach(([key,value]) => document.documentElement.style.setProperty("--restaurant-"+key,value));
   }
