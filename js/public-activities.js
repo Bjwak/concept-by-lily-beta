@@ -13,7 +13,7 @@ function getVisitorKey(){
  try{let value=localStorage.getItem(key);if(!value){value=crypto.randomUUID().replaceAll("-","")+crypto.randomUUID().replaceAll("-","");localStorage.setItem(key,value);}return value;}
  catch{return crypto.randomUUID().replaceAll("-","")+crypto.randomUUID().replaceAll("-","");}
 }
-function status(message,error=false){const el=$("activitiesStatus");if(!el)return;el.hidden=false;el.textContent=message;el.classList.toggle("is-error",error);}
+function status(message,error=false){const exp=$("activityExperienceView");const el=exp&&!exp.hidden?$("experienceStatus"):$("activitiesStatus");if(!el)return;el.hidden=false;el.textContent=message;el.classList.toggle("is-error",error);}
 function activityUrl(token=""){return publicBusinessUrl("actividades/index.html",{actividad:activity.slug,arbol:token},business);}
 function storageImage(path){
  if(!path)return "";
