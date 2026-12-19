@@ -132,3 +132,92 @@ body[data-page-template="restaurant"] .site-header .brand[data-logo-position="ri
 /* Nails Studio: keep the navigation bar visually continuous with the page surface in both preview and public view. */
 .approved-homepage-template.nails .nails-header{background:var(--template-content,var(--template-paper,#fffaf8))!important;color:var(--template-ink,var(--nails-ink,#382c35))!important;border-bottom-color:var(--template-line,#eadde0)!important}
 .approved-homepage-template.nails .nails-header .brand,.approved-homepage-template.nails .nails-nav a{color:var(--template-ink,var(--nails-ink,#382c35))!important}
+
+
+/* Full-bleed Home template: backgrounds span the viewport while content stays comfortably inset. */
+main.approved-template-host{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+}
+.approved-homepage-template.home{
+  display:block;
+  width:100%;
+  max-width:none;
+  min-height:100vh;
+  overflow-x:clip;
+}
+.approved-homepage-template.home>.wrap{
+  width:100%;
+  max-width:none;
+  margin-left:0;
+  margin-right:0;
+  padding-left:max(32px,calc((100% - 1320px)/2));
+  padding-right:max(32px,calc((100% - 1320px)/2));
+}
+.approved-homepage-template.home>.header{
+  min-height:78px;
+  padding-top:22px;
+  padding-bottom:22px;
+  gap:clamp(14px,2vw,30px);
+}
+.approved-homepage-template.home>.header>.navlinks{
+  flex:1 1 auto;
+  min-width:0;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:clamp(14px,2vw,25px);
+  padding-left:clamp(8px,1.5vw,22px);
+  padding-right:clamp(8px,1.5vw,22px);
+}
+.approved-homepage-template.home>.header> b{
+  flex:0 0 auto;
+  white-space:nowrap;
+  margin-right:8px;
+  padding:9px 0 9px 12px;
+}
+.approved-homepage-template.home>.hero{
+  width:100%;
+  margin:0;
+  padding-top:clamp(48px,6vw,76px);
+  padding-bottom:clamp(58px,7vw,88px);
+}
+.approved-homepage-template.home>.wrap:not(.header):not(.hero){
+  padding-top:0;
+  padding-bottom:0;
+}
+.approved-homepage-template.home .room-title{
+  padding-top:clamp(42px,5vw,64px);
+}
+.approved-homepage-template.home .rooms{
+  padding-bottom:clamp(52px,6vw,80px);
+}
+@media(max-width:760px){
+  .approved-homepage-template.home>.wrap{
+    padding-left:20px;
+    padding-right:20px;
+  }
+  .approved-homepage-template.home>.header{
+    flex-wrap:wrap;
+    row-gap:14px;
+  }
+  .approved-homepage-template.home>.header>.navlinks{
+    order:3;
+    flex-basis:100%;
+    padding:0;
+    justify-content:flex-start;
+  }
+  .approved-homepage-template.home>.header> b{
+    margin-left:auto;
+    padding-right:0;
+  }
+  .approved-homepage-template.home>.hero{
+    grid-template-columns:1fr;
+    gap:28px;
+  }
+  .approved-homepage-template.home .hero-photo{
+    height:clamp(260px,65vw,440px);
+  }
+}
