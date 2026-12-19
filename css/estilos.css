@@ -1134,7 +1134,9 @@ body{background:var(--home-palette-paper)!important;color:var(--home-palette-ink
 .new-arrivals{border-top-color:var(--home-palette-line)!important}.new-product-card{border-color:var(--home-palette-line)!important;background:var(--home-palette-paper)!important}.new-product-image{background:var(--home-palette-soft)!important}.new-product-tag{background:var(--home-palette-paper)!important;color:var(--home-palette-deep)!important}.new-arrivals-footer span{background:var(--home-palette-line)!important}.new-arrivals-footer a{color:var(--home-palette-deep)!important}.closing{background:var(--home-palette-closing)!important;color:var(--home-palette-muted)!important;border-color:var(--home-palette-line)!important}.closing p{color:var(--home-palette-deep)!important}.closing-brand{color:var(--home-palette-muted)!important}.site-footer{background:var(--home-palette-footer)!important;color:var(--home-footer-text-color,var(--home-palette-ink))!important}.site-footer p{color:var(--home-footer-text-color,var(--home-palette-ink))!important}.site-footer small{color:var(--home-footer-copyright-color,var(--home-palette-deep))!important}.footer-brand{color:var(--home-footer-brand-color,var(--home-palette-deep))!important}.social-links a{border-color:var(--home-palette-line)!important;color:var(--home-footer-link-color,var(--home-palette-deep))!important}.social-links a:hover{background:var(--home-footer-link-color,var(--home-palette-deep))!important;color:#fff!important}
 
 /* Avoid flashing legacy hardcoded copy before Supabase settings are applied. */
-body.homepage-config-loading main,body.homepage-config-loading .site-header,body.homepage-config-loading .site-footer{visibility:hidden}
+body.homepage-config-loading main,body.homepage-config-loading .site-footer{visibility:hidden}
+/* El encabezado debe tener un primer render independiente de Supabase/JS: evita que un hard refresh lo deje invisible si falla una importación. */
+body.homepage-config-loading .site-header{visibility:visible}
 
 /* Hide the hero frame if its configured image cannot be rendered, instead of showing an empty colored circle. */
 .visual-main.image-load-failed{visibility:hidden}
