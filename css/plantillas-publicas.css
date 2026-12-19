@@ -700,3 +700,67 @@ body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve
   flex:0 0 auto!important;
   white-space:nowrap!important;
 }
+
+
+/* Final restaurant public-header correction: keep every navigation action in one
+   centered flow. Older rules positioned RESERVAR absolutely at the viewport edge. */
+body[data-page-template="restaurant"] .site-header {
+  position:relative!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:76px!important;
+  margin:0!important;
+  padding:16px max(28px,calc((100% - 1320px)/2))!important;
+  background:var(--restaurant-header,#fbf5ed)!important;
+  border-bottom:1px solid var(--restaurant-line,#e8d9c9)!important;
+}
+body[data-page-template="restaurant"] .site-header>.main-nav {
+  position:relative!important;
+  inset:auto!important;
+  grid-row:1!important;
+  grid-column:2 / 4!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  transform:none!important;
+  pointer-events:auto!important;
+}
+body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve-link {
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;
+  right:auto!important;
+  left:auto!important;
+  transform:none!important;
+  margin:0!important;
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+}
+body[data-page-template="restaurant"] .site-header .main-nav .omnira-activity-nav-link {
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  margin:0!important;
+  flex:0 0 auto!important;
+}
+@media(max-width:760px) {
+  body[data-page-template="restaurant"] .site-header>.main-nav {
+    grid-column:1 / -1!important;
+    grid-row:2!important;
+    width:100%!important;
+    flex-wrap:wrap!important;
+    justify-content:center!important;
+    gap:12px 18px!important;
+  }
+  body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve-link {
+    position:relative!important;
+    inset:auto!important;
+    transform:none!important;
+    margin:0!important;
+  }
+}
