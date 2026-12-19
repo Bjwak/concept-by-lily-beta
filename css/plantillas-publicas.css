@@ -663,3 +663,32 @@ body[data-page-template="restaurant"] .restaurant-dish strong{color:var(--restau
 body[data-page-template="restaurant"] .restaurant-dish p{color:var(--restaurant-muted,#806b5e)!important;}
 body[data-page-template="restaurant"] .restaurant-dish-media{background:var(--restaurant-line,#ead9ce)!important;}
 body[data-page-template="restaurant"] .restaurant-menu .dish-heading h2{color:var(--restaurant-ink,#30231e)!important;}
+
+/* Public restaurant header full-bleed parity: keep the color edge-to-edge while aligning controls to the content grid. */
+body[data-page-template="restaurant"] .site-header {
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:76px!important;
+  margin:0!important;
+  padding:16px max(28px,calc((100% - 1320px)/2))!important;
+  background:var(--restaurant-header,#fbf5ed)!important;
+  border-bottom:1px solid var(--restaurant-line,#e8d9c9)!important;
+  color:var(--restaurant-headerInk,#30231e)!important;
+}
+body[data-page-template="restaurant"] .site-header .brand-name,
+body[data-page-template="restaurant"] .site-header .main-nav a {
+  color:var(--restaurant-headerInk,#30231e)!important;
+}
+body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve-link {
+  color:var(--restaurant-headerInk,#30231e)!important;
+}
+@media(max-width:760px) {
+  body[data-page-template="restaurant"] .site-header {
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:14px 20px!important;
+  }
+}
+
