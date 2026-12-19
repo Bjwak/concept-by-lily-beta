@@ -1,138 +1,33 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "../js/public-business.js?v=20261218-viral-activities-01";
+import { publicBusinessUrl } from "./public-business.js?v=20261219-public-activity-experience-04";
 
-const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publishable_Tn9HC6_IA7wrlEmiFS7Beg_KHQd0alK");
-const $=id=>document.getElementById(id);
-const params=new URLSearchParams(location.search);
-let business=null, activity=null, tree=null, recipientToken=params.get("arbol")||"", visitorKey="";
-const ownTokenKey=()=> "omnira:activity-own-tree:"+business.businessId+":"+activitySlug;
-const activitySlug=params.get("actividad")||"";
-const labels={seasonal:"Campaña especial",challenge:"Reto",rewards:"Recompensas"};
-const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function getVisitorKey(){
- const key="omnira:activity-visitor:"+business.businessId+":"+activitySlug;
- try{let value=localStorage.getItem(key);if(!value){value=crypto.randomUUID().replaceAll("-","")+crypto.randomUUID().replaceAll("-","");localStorage.setItem(key,value);}return value;}
- catch{return crypto.randomUUID().replaceAll("-","")+crypto.randomUUID().replaceAll("-","");}
-}
-function status(message,error=false){const exp=$("activityExperienceView");const el=exp&&!exp.hidden?$("experienceStatus"):$("activitiesStatus");if(!el)return;el.hidden=false;el.textContent=message;el.classList.toggle("is-error",error);}
-function activityUrl(token=""){return publicBusinessUrl("actividades/index.html",{actividad:activity.slug,arbol:token},business);}
-function storageImage(path){
- if(!path)return "";
- if(/^https?:\/\//i.test(path))return path;
- return supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
-}
-async function track(type,productId=null){
- try{await supabase.rpc("track_business_activity_event",{p_business_id:business.businessId,p_activity_slug:activitySlug,p_event_type:type,p_visitor_key:visitorKey,p_participant_token:recipientToken||null,p_product_id:productId});}catch(e){console.warn("Activity tracking:",e?.message||e);}
-}
-function renderProducts(){
- const config=activity.config||{},products=activity.products||[];
- const section=$("activityProducts");if(!section)return;
- if(!products.length){section.hidden=true;return;}
- $("activityProductsTitle").textContent=config.product_headline||"Descubre las novedades de la tienda";
- $("activityProductsSubtitle").textContent=config.product_subtitle||"Productos seleccionados para ti.";
- const grid=$("activityProductsGrid");grid.replaceChildren();
- for(const product of products){
-  const card=document.createElement("article");card.className="activity-product";
-  const image=storageImage(product.image_path);
-  const link=publicBusinessUrl("catalogo/index.html",{tienda:product.store_slug||"",producto:product.id},business);
-  card.innerHTML=(image?'<img loading="lazy" alt="'+esc(product.name)+'" src="'+esc(image)+'">':'<div class="activity-product-placeholder" aria-hidden="true">✦</div>')+
-   '<div class="activity-product-copy"><strong>'+esc(product.name)+'</strong><p>'+esc(product.description||"")+'</p><span>'+new Intl.NumberFormat("es-NI",{style:"currency",currency:product.currency==="NIO"?"NIO":(product.currency||"NIO")}).format(Number(product.price)||0)+'</span><a href="'+esc(link)+'">Ver producto ↗</a></div>';
-  card.querySelector("a").addEventListener("click",()=>track("product_click",product.id));
-  grid.append(card);
-  track("product_impression",product.id);
- }
- section.hidden=false;
-}
-function renderTree(){
- const p=tree?.participant;if(!p){status("No encontramos este arbolito.",true);return;}
- $("experienceIntro").hidden=true;$("createTreePanel").hidden=true;$("treePanel").hidden=false;
- $("treeOwnerName").textContent=p.name;
- $("treeTitle").textContent=activity.config?.tree_title||"Mi arbolito";
- $("treeDescription").textContent=activity.config?.tree_description||"Comparte tu arbolito y recibe regalos.";
- const gifts=tree.gifts||[];$("giftCount").textContent=Number(tree.gift_count??gifts.length)+" regalo"+(Number(tree.gift_count??gifts.length)===1?"":"s");
- const list=$("giftList");list.replaceChildren();
- if(!gifts.length){const empty=document.createElement("p");empty.className="activity-empty";empty.textContent="Todavía no hay regalos. Comparte tu arbolito para recibir el primero.";list.append(empty);}
- else for(const gift of gifts){const item=document.createElement("article");item.className="gift-card";const name=document.createElement("strong");name.textContent=gift.sender_name;const msg=document.createElement("p");msg.textContent=gift.message;const date=document.createElement("small");date.textContent=new Date(gift.created_at).toLocaleDateString("es-NI",{dateStyle:"medium"});item.append(name,msg,date);list.append(item);}
- $("giftPrompt").textContent=activity.config?.gift_prompt||"Déjale un regalo y un mensaje.";
- const ownToken=(()=>{try{return localStorage.getItem(ownTokenKey())||"";}catch{return "";}})();const isOwnTree=ownToken===recipientToken;$("giftForm").hidden=isOwnTree;$("inviteOwnTree").hidden=isOwnTree;
- $("activityShare").hidden=false;const wa=$("activityWhatsApp");if(wa){const shareText="Te comparto mi arbolito de "+business.businessName+". ¡Déjame un regalo! "+activityUrl(recipientToken);wa.href="https://wa.me/?text="+encodeURIComponent(shareText);wa.onclick=()=>track("share");}
-}
-async function loadTree(token){
- recipientToken=token;
- const {data,error}=await supabase.rpc("get_business_activity_tree",{p_business_id:business.businessId,p_activity_slug:activitySlug,p_participant_token:token});
- if(error)throw error;if(!data)throw new Error("Este arbolito no existe o ya no está disponible.");
- tree=data;renderTree();
-}
-async function createTree(name,parentToken=null){
- const {data,error}=await supabase.rpc("create_business_activity_participant",{p_business_id:business.businessId,p_activity_slug:activitySlug,p_display_name:name,p_parent_token:parentToken,p_visitor_key:visitorKey});
- if(error)throw error;
- const row=Array.isArray(data)?data[0]:data;if(!row?.participant_token)throw new Error("No se pudo crear tu arbolito.");
- recipientToken=row.participant_token;try{localStorage.setItem(ownTokenKey(),recipientToken);}catch{}history.replaceState({}, "", activityUrl(recipientToken));
- await loadTree(recipientToken);
- if(activity.config?.show_products_after_create!==false)renderProducts();
- $("createTreePanel").hidden=true;$("treePanel").hidden=false;
- status("Tu arbolito está listo. Comparte tu enlace para recibir regalos.");
-}
-async function submitGift(event){
- event.preventDefault();const button=$("sendGift");button.disabled=true;
- try{
-  const form=new FormData(event.currentTarget);
-  const {error}=await supabase.rpc("submit_business_activity_gift",{p_business_id:business.businessId,p_activity_slug:activitySlug,p_recipient_token:recipientToken,p_sender_name:String(form.get("sender_name")||"").trim(),p_message:String(form.get("message")||"").trim(),p_sender_token:(()=>{try{return localStorage.getItem(ownTokenKey())||null;}catch{return null;}})(),p_visitor_key:visitorKey});
-  if(error)throw error;
-  await loadTree(recipientToken);$("giftForm").reset();status(activity.config?.gift_success_message||"Tu regalo fue enviado.");
-  if(activity.config?.show_products_after_gift!==false)renderProducts();
-  $("inviteOwnTree").hidden=false;
- }catch(e){status(e.message||"No se pudo enviar el regalo.",true);}finally{button.disabled=false;}
-}
-async function shareTree(){
- const url=activityUrl(recipientToken),text="Te comparto mi arbolito de "+business.businessName+". ¡Déjame un regalo!";
- await track("share");
- try{
-  if(navigator.share)await navigator.share({title:activity.title,text,url});
-  else{await navigator.clipboard.writeText(url);status("Enlace copiado. Ya puedes compartirlo.");}
- }catch(e){if(e.name!=="AbortError"){try{await navigator.clipboard.writeText(url);status("Enlace copiado.");}catch{status(url);}}}
-}
-function renderActivity(){
- $("activitiesListView").hidden=true;$("activityExperienceView").hidden=false;
- document.title=activity.title+" | "+business.businessName;
- $("experienceEyebrow").textContent=labels[activity.activity_type]||"Actividad especial";
- $("experienceTitle").textContent=activity.headline||activity.title;
- $("experienceSubtitle").textContent=activity.subtitle||"Participa y comparte";
- $("experienceBusiness").textContent=business.businessName;
- const cover=$("experienceCover");if(activity.cover_image_url){cover.src=activity.cover_image_url;cover.hidden=false;}else cover.hidden=true;
- const interactive=activity.config?.experience_mode==="gift_tree";
- $("treeTitle").textContent=interactive?(activity.config?.tree_title||"Mi arbolito"):(activity.headline||activity.title);
- $("createTreeDescription").textContent=interactive?(activity.config?.tree_description||"Crea tu arbolito y compártelo con tus contactos."):(activity.subtitle||"Conoce esta actividad especial.");
- const treeMark=document.querySelector(".tree-mark");if(treeMark)treeMark.hidden=!interactive;
- $("createTreePanel").hidden=!interactive;$("treePanel").hidden=true;
- if(!interactive){$("experienceIntro").hidden=false;return;}
- $("createTreeForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("createTreeSubmit");b.disabled=true;try{await createTree($("treeName").value.trim(),recipientToken||null);}catch(err){status(err.message||"No se pudo crear tu arbolito.",true);}finally{b.disabled=false;}});
- $("giftForm").addEventListener("submit",submitGift);
- $("activityShare").addEventListener("click",shareTree);
- $("inviteOwnTree").addEventListener("click",()=>{ $("treePanel").hidden=true;$("experienceIntro").hidden=true;$("createTreePanel").hidden=false;$("treeName").value=$("senderName").value.trim();$("createTreeDescription").textContent=activity.config?.invitation_prompt||"Crea tu propio arbolito y compártelo con tus contactos.";status("Crea tu arbolito. Quedará vinculado a la persona que te invitó.");$("treeName").focus(); });
- if(recipientToken){loadTree(recipientToken).catch(e=>status(e.message,true));}
- else{$("treePanel").hidden=true;$("experienceIntro").hidden=false;}
-}function renderList(rows){
- const root=$("publicActivitiesList");root.replaceChildren();
- if(!rows.length){status("Este negocio todavía no tiene actividades publicadas.");return;}
- status(rows.length+" actividad"+(rows.length===1?"":"es")+" disponible"+(rows.length===1?"":"s"));
- for(const row of rows){const card=document.createElement("article");card.className="activity-card";const cover=document.createElement("div");cover.className="activity-card-cover";if(row.cover_image_url){const img=document.createElement("img");img.src=row.cover_image_url;img.alt="";cover.append(img);}const content=document.createElement("div");content.className="activity-card-content";content.innerHTML='<p class="activity-card-type">'+esc(labels[row.activity_type]||"Actividad")+'</p><h2>'+esc(row.public_headline||row.title)+'</h2><p class="activity-card-subtitle">'+esc(row.public_subtitle||"Participa y descubre sorpresas")+'</p><p class="activity-card-description">Una experiencia especial organizada por '+esc(business.businessName)+'.</p><a class="activity-open-link" href="'+esc(publicBusinessUrl("actividades/index.html",{actividad:row.slug},business))+'">Conocer actividad ↗</a>';card.append(cover,content);root.append(card);}
-}
-async function init(){
- try{
-  business=await resolvePublicBusiness(supabase);applyPublicBusinessIdentity(business);visitorKey=getVisitorKey();
-  const back=$("activityBackHome");if(back)back.href=publicBusinessUrl("./",{},business);
-  const brand=$("activityBrand");if(brand){brand.textContent=business.businessName;brand.href=publicBusinessUrl("./",{},business);}
-  if(activitySlug){
-   const {data,error}=await supabase.rpc("get_public_activity_detail",{p_business_id:business.businessId,p_activity_slug:activitySlug});
-   if(error)throw error;if(!data)throw new Error("Esta actividad no está disponible o ya finalizó.");
-   activity=data;
-   if(activity.config?.experience_mode!=="gift_tree"){throw new Error("Esta actividad todavía no tiene una experiencia pública habilitada.");}
-   renderActivity();track("page_view");
-  }else{
-   const {data,error}=await supabase.rpc("get_public_business_activities",{p_business_id:business.businessId});
-   if(error)throw error;renderList(Array.isArray(data)?data:[]);
+/**
+ * Public activity queries shared by the homepage, catalog and activity directory.
+ * Keep the experience renderer in actividad-experiencia-publica.js so importing
+ * these helpers never starts page rendering or requires activity-page DOM nodes.
+ */
+export async function loadPublicActivities(client, business) {
+  if (!client?.rpc || !business?.businessId) {
+    throw new Error("Falta el contexto del negocio para consultar sus actividades.");
   }
- }catch(e){status(e.message||"No se pudo cargar la actividad.",true);}
+  const { data, error } = await client.rpc("get_public_business_activities", {
+    p_business_id: business.businessId
+  });
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
 }
-init();
+
+export async function syncPublicActivitiesLink(client, business, link) {
+  if (!link || !business?.businessId) return;
+  try {
+    const activities = await loadPublicActivities(client, business);
+    const available = activities.length > 0;
+    link.hidden = !available;
+    if (available) {
+      link.href = publicBusinessUrl("actividades/index.html", {}, business);
+      link.setAttribute("aria-label", "Ver actividades de " + business.businessName);
+    }
+  } catch (error) {
+    console.warn("No se pudo comprobar si hay actividades públicas:", error?.message || error);
+    link.hidden = true;
+  }
+}
