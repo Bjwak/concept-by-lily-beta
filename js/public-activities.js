@@ -49,7 +49,7 @@ function renderTree(){
  $("treeOwnerName").textContent=p.name;
  $("treeTitle").textContent=activity.config?.tree_title||"Mi arbolito";
  $("treeDescription").textContent=activity.config?.tree_description||"Comparte tu arbolito y recibe regalos.";
- const gifts=tree.gifts||[];$("giftCount").textContent=gifts.length+" regalo"+(gifts.length===1?"":"s");
+ const gifts=tree.gifts||[];$("giftCount").textContent=Number(tree.gift_count??gifts.length)+" regalo"+(Number(tree.gift_count??gifts.length)===1?"":"s");
  const list=$("giftList");list.replaceChildren();
  if(!gifts.length){const empty=document.createElement("p");empty.className="activity-empty";empty.textContent="Todavía no hay regalos. Comparte tu arbolito para recibir el primero.";list.append(empty);}
  else for(const gift of gifts){const item=document.createElement("article");item.className="gift-card";const name=document.createElement("strong");name.textContent=gift.sender_name;const msg=document.createElement("p");msg.textContent=gift.message;const date=document.createElement("small");date.textContent=new Date(gift.created_at).toLocaleDateString("es-NI",{dateStyle:"medium"});item.append(name,msg,date);list.append(item);}
