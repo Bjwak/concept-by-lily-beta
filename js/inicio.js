@@ -278,6 +278,12 @@ function applyHomepageSettings() {
   const sharedLogoMode = homepageSettings?.shared_logo_mode === 'image_only' || homepageSettings?.logo_mode === 'image_only' || originalProfile.shared_logo_mode === 'image_only' || originalProfile.logo_mode === 'image_only' ? 'image_only' : 'with_name';
   config.shared_logo_mode = sharedLogoMode;
   config.logo_mode = sharedLogoMode;
+  // La identidad de marca es compartida: cada plantilla usa los colores
+  // originales de Omnira Original, aunque conserve su propia composición.
+  for (const key of ["brand_color_mode","brand_color_one","brand_color_two","brand_word_colors","brand_symbol_color"]) {
+    if (originalProfile[key] !== undefined) config[key] = originalProfile[key];
+    else if (homepageSettings?.[key] !== undefined) config[key] = homepageSettings[key];
+  }
   config.brand_name = sharedBrandName;
   config.logo_image_path = sharedLogoPath;
   config.logo_position = ["left","center","right"].includes(savedBrandPositions[pageTemplate]) ? savedBrandPositions[pageTemplate] : defaultBrandPositions[pageTemplate];
@@ -301,6 +307,15 @@ function applyHomepageSettings() {
   }
   const palette = HOME_PALETTES[config.palette_id] || GENERIC_HOME_PALETTE;
   document.documentElement.dataset.homePalette = config.palette_id || "omnira_default";
+  if (pageTemplate === "restaurant") {
+    const luminance = color => { const channels = color.slice(1).match(/.{2}/g).map(part => parseInt(part,16)/255).map(value => value <= .04045 ? value/12.92 : Math.pow((value+.055)/1.055,2.4)); return .2126*channels[0]+.7152*channels[1]+.0722*channels[2]; };
+    const contrast = (a,b) => (Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
+    const headerInk = contrast("#ffffff",palette.header) >= contrast(palette.ink,palette.header) ? "#ffffff" : palette.ink;
+    const heroSurface = backgroundMode === "custom" ? heroBackground : (backgroundMode === "uniform" ? palette.paper : "linear-gradient(135deg,"+palette.heroStart+","+palette.heroEnd+")");
+    const contentSurface = backgroundMode === "custom" ? contentBackground : palette.paper;
+    const restaurantVars = { header:palette.header, headerInk, ink:palette.ink, muted:palette.muted, accent:palette.accent, deep:palette.deep, soft:palette.soft, line:palette.line, hero:heroSurface, content:contentSurface, footer:palette.footer };
+    Object.entries(restaurantVars).forEach(([key,value]) => document.documentElement.style.setProperty("--restaurant-"+key,value));
+  }
   Object.entries(palette).forEach(([key,value]) => document.documentElement.style.setProperty('--home-palette-'+key,value));
   const footerContrastSafe = (color, background, fallback, minimum = 4.5) => { const luminance = value => { if (!/^#[0-9a-f]{6}$/i.test(value || '')) return 0; const channels = value.slice(1).match(/.{2}/g).map(part => parseInt(part, 16) / 255).map(channel => channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4)); return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]; }; const foreground = luminance(color), backdrop = luminance(background); return /^#[0-9a-f]{6}$/i.test(color || '') && (Math.max(foreground, backdrop) + 0.05) / (Math.min(foreground, backdrop) + 0.05) >= minimum ? color : fallback; };
   const footerMode = config.footer_color_mode === 'custom' ? 'custom' : 'palette';
