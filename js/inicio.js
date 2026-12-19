@@ -897,7 +897,7 @@ const withHomepageTimeout = (promise, label) => Promise.race([
   promise,
   new Promise((_, reject) => setTimeout(() => reject(new Error("Tiempo de espera agotado al cargar " + label)), 10000))
 ]);
-resolvePublicBusiness(supabase).then(context => {
+withHomepageTimeout(resolvePublicBusiness(supabase), "el negocio público").then(context => {
   publicBusinessContext = context;
   applyPublicBusinessIdentity(context);
   return Promise.allSettled([
@@ -906,6 +906,8 @@ resolvePublicBusiness(supabase).then(context => {
   ]);
 }).then(async () => {
   applyHomepageSettings();
+  // El encabezado ya está configurado; no debe esperar a que terminen las consultas de productos.
+  document.body.classList.remove("homepage-config-loading");
   if (homepageSettings?.page_template) void syncPublicActivitiesLink(supabase, publicBusinessContext, document.querySelector("[data-omnira-activities-link]") || document.getElementById("navActivitiesLabel"));
   try {
     await withHomepageTimeout(renderNailsCategoryGallery(), "las categorías de Nails Studio");
