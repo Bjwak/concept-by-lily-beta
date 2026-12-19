@@ -55,7 +55,7 @@ function renderTree(){
  else for(const gift of gifts){const item=document.createElement("article");item.className="gift-card";const name=document.createElement("strong");name.textContent=gift.sender_name;const msg=document.createElement("p");msg.textContent=gift.message;const date=document.createElement("small");date.textContent=new Date(gift.created_at).toLocaleDateString("es-NI",{dateStyle:"medium"});item.append(name,msg,date);list.append(item);}
  $("giftPrompt").textContent=activity.config?.gift_prompt||"Déjale un regalo y un mensaje.";
  const ownToken=(()=>{try{return localStorage.getItem(ownTokenKey())||"";}catch{return "";}})();$("giftForm").hidden=ownToken===recipientToken;
- $("activityShare").hidden=false;const wa=$("activityWhatsApp");if(wa){const shareText="Te comparto mi arbolito de "+business.businessName+". ¡Déjame un regalo! "+activityUrl(recipientToken);wa.href="https://wa.me/?text="+encodeURIComponent(shareText);wa.addEventListener("click",()=>track("share"),{once:true});}
+ $("activityShare").hidden=false;const wa=$("activityWhatsApp");if(wa){const shareText="Te comparto mi arbolito de "+business.businessName+". ¡Déjame un regalo! "+activityUrl(recipientToken);wa.href="https://wa.me/?text="+encodeURIComponent(shareText);wa.onclick=()=>track("share");}
 }
 async function loadTree(token){
  recipientToken=token;
@@ -100,17 +100,17 @@ function renderActivity(){
  $("experienceSubtitle").textContent=activity.subtitle||"Participa y comparte";
  $("experienceBusiness").textContent=business.businessName;
  const cover=$("experienceCover");if(activity.cover_image_url){cover.src=activity.cover_image_url;cover.hidden=false;}else cover.hidden=true;
+ const interactive=activity.config?.experience_mode==="gift_tree";
  $("treeTitle").textContent=activity.config?.tree_title||"Mi arbolito";
- $("createTreePanel").hidden=false;
  $("createTreeDescription").textContent=activity.config?.tree_description||"Crea tu arbolito y compártelo con tus contactos.";
+ $("createTreePanel").hidden=!interactive;$("treePanel").hidden=true;
+ if(!interactive){$("experienceIntro").hidden=false;return;}
  $("createTreeForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("createTreeSubmit");b.disabled=true;try{await createTree($("treeName").value.trim(),recipientToken||null);}catch(err){status(err.message||"No se pudo crear tu arbolito.",true);}finally{b.disabled=false;}});
  $("giftForm").addEventListener("submit",submitGift);
  $("activityShare").addEventListener("click",shareTree);
- $("inviteOwnTree").addEventListener("click",()=>{$("createTreePanel").hidden=false;$("treePanel").hidden=true;$("treeName").focus();$("createTreeDescription").textContent=activity.config?.invitation_prompt||"Crea tu propio arbolito y compártelo.";});
  if(recipientToken){loadTree(recipientToken).catch(e=>status(e.message,true));}
  else{$("treePanel").hidden=true;$("experienceIntro").hidden=false;}
-}
-function renderList(rows){
+}function renderList(rows){
  const root=$("publicActivitiesList");root.replaceChildren();
  if(!rows.length){status("Este negocio todavía no tiene actividades publicadas.");return;}
  status(rows.length+" actividad"+(rows.length===1?"":"es")+" disponible"+(rows.length===1?"":"s"));
