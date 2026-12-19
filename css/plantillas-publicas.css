@@ -494,3 +494,7 @@ body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve
 
 .template-hardware-utility{display:flex;justify-content:space-between;gap:24px;padding:10px 5vw;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--home-palette-header,#29283b);color:#fff}
 .template-hardware-utility span:last-child{text-align:right}
+
+/* The activity entry stays secondary to the restaurant menu and reservation action. */
+body[data-page-template="restaurant"] .site-header .main-nav .omnira-activity-nav-link{display:inline-flex;align-items:center;padding:6px 10px;border:1px solid currentColor;border-radius:999px;font-size:9px;letter-spacing:.06em;opacity:.82;white-space:nowrap}
+body[data-page-template="restaurant"] .site-header .main-nav .omnira-activity-nav-link:hover{opacity:1}
