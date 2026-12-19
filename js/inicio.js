@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261214-industry-flow-tags-07";
 import { syncPublicActivitiesLink } from "./public-activities.js?v=20261216-public-activities-01";
-import { APPROVED_STATIC_TEMPLATES } from "./homepage-static-templates.js?v=20261214-nails-categories-03";
+import { APPROVED_STATIC_TEMPLATES } from "./homepage-static-templates.js?v=20261219-preview-canvas-contrast-activities-01";
 
 const supabase = createClient(
   "https://lljlmyshxijzuzyzafxa.supabase.co",
@@ -97,7 +97,7 @@ function renderStaticPublicTemplate(template, config = {}) {
     const heroCopy = '<div class="template-hero-copy"><p class="eyebrow" id="hero-eyebrow">' + copy.heroEyebrow + '</p><h1 id="intro-title">' + copy.heroTitle + '</h1><p class="intro-copy" id="hero-description">' + copy.heroDescription + '</p><a class="primary-link" id="hero-cta" href="#colecciones">' + copy.heroCta + ' <span aria-hidden="true">↗</span></a><span class="template-hero-note" id="hero-note">' + copy.heroNote + '</span></div>';
     main.innerHTML = '<section class="template-restaurant-hero" data-home-section="hero">' + heroCopy + '<div class="template-hero-photo restaurant-photo" role="img" aria-label="Interior de restaurante"></div></section><section class="restaurant-menu" id="colecciones" aria-labelledby="collections-title" data-home-section="collections"><div class="dish-heading"><div><p class="eyebrow" id="collections-eyebrow">DE NUESTRA COCINA</p><h2 id="collections-title">Favoritos de la casa</h2></div><p class="section-aside" id="collectionsAside">Una selección preparada para compartir.</p></div><p id="newProductsMessage" class="restaurant-menu-message" role="status">Estamos preparando el menú…</p><div id="newProducts" class="restaurant-dish-grid" aria-live="polite"></div></section>';
     const nav = document.querySelector(".site-header .main-nav");
-    if (nav) nav.innerHTML = '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#contacto">' + copy.nav[2] + '</a><a href="#contacto">' + copy.nav[3] + '</a><a class="restaurant-reserve-link" href="#colecciones">' + copy.nav[4] + '</a>';
+    if (nav) nav.innerHTML = '<a href="#colecciones">' + copy.nav[0] + '</a><a href="#colecciones">' + copy.nav[1] + '</a><a href="#contacto">' + copy.nav[2] + '</a><a href="#contacto">' + copy.nav[3] + '</a><a class="restaurant-reserve-link" href="#colecciones">' + copy.nav[4] + '</a><a class="omnira-activity-nav-link" data-omnira-activities-link href="#" hidden>Actividades</a>';
     const publicTemplateLinks = config.template_links || {};
     const publicLinkKeys = ["template_restaurant_nav_link_1","template_restaurant_nav_link_2","template_restaurant_nav_link_3","template_restaurant_nav_link_4","template_restaurant_reserve_link"];
     nav?.querySelectorAll("a").forEach((link,index) => {
@@ -326,7 +326,7 @@ function applyHomepageSettings() {
   if (templateRoot) {
     const heroSurface = backgroundMode === "custom" ? heroBackground : (backgroundMode === "uniform" ? palette.paper : "linear-gradient(135deg,"+palette.heroStart+","+palette.heroEnd+")");
     const contentSurface = backgroundMode === "custom" ? contentBackground : palette.paper;
-    const templateVars = { paper:contentSurface, ink:palette.ink, muted:palette.muted, accent:palette.accent, deep:palette.deep, soft:palette.soft, line:palette.line, header:palette.header, footer:palette.footer, hero:heroSurface, content:contentSurface, closing:palette.closing };
+    const luminance = color => { const channels = color.slice(1).match(/.{2}/g).map(part => parseInt(part,16)/255).map(value => value <= .04045 ? value/12.92 : Math.pow((value+.055)/1.055,2.4)); return .2126*channels[0]+.7152*channels[1]+.0722*channels[2]; }; const contrast = (a,b) => (Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05); const headerInk = contrast('#ffffff',palette.header) >= contrast(palette.ink,palette.header) ? '#ffffff' : palette.ink; const templateVars = { paper:contentSurface, ink:palette.ink, headerInk, muted:palette.muted, accent:palette.accent, deep:palette.deep, soft:palette.soft, line:palette.line, header:palette.header, footer:palette.footer, hero:heroSurface, content:contentSurface, closing:palette.closing };
     Object.entries(templateVars).forEach(([key,value]) => templateRoot.style.setProperty('--template-'+key,value));
     templateRoot.style.backgroundColor = contentSurface;
     templateRoot.style.color = palette.ink;
@@ -888,7 +888,7 @@ resolvePublicBusiness(supabase).then(context => {
   ]);
 }).then(async () => {
   applyHomepageSettings();
-  if (homepageSettings?.page_template) void syncPublicActivitiesLink(supabase, publicBusinessContext, document.getElementById("navActivitiesLabel"));
+  if (homepageSettings?.page_template) void syncPublicActivitiesLink(supabase, publicBusinessContext, document.querySelector("[data-omnira-activities-link]") || document.getElementById("navActivitiesLabel"));
   try {
     await withHomepageTimeout(renderNailsCategoryGallery(), "las categorías de Nails Studio");
     await withHomepageTimeout(loadNewArrivals(), "los productos de portada");
