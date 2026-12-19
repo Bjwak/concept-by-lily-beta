@@ -5,6 +5,7 @@ const supabase=createClient("https://lljlmyshxijzuzyzafxa.supabase.co","sb_publi
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 let business=null, activity=null, tree=null, recipientToken=params.get("arbol")||"", visitorKey="";
+const ownTokenKey=()=> "omnira:activity-own-tree:"+business.businessId+":"+activitySlug;
 const activitySlug=params.get("actividad")||"";
 const labels={seasonal:"Campaña especial",challenge:"Reto",rewards:"Recompensas"};
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -53,7 +54,7 @@ function renderTree(){
  if(!gifts.length){const empty=document.createElement("p");empty.className="activity-empty";empty.textContent="Todavía no hay regalos. Comparte tu arbolito para recibir el primero.";list.append(empty);}
  else for(const gift of gifts){const item=document.createElement("article");item.className="gift-card";const name=document.createElement("strong");name.textContent=gift.sender_name;const msg=document.createElement("p");msg.textContent=gift.message;const date=document.createElement("small");date.textContent=new Date(gift.created_at).toLocaleDateString("es-NI",{dateStyle:"medium"});item.append(name,msg,date);list.append(item);}
  $("giftPrompt").textContent=activity.config?.gift_prompt||"Déjale un regalo y un mensaje.";
- $("giftForm").hidden=false;
+ const ownToken=(()=>{try{return localStorage.getItem(ownTokenKey())||"";}catch{return "";}})();$("giftForm").hidden=ownToken===recipientToken;
  $("activityShare").hidden=false;const wa=$("activityWhatsApp");if(wa){const shareText="Te comparto mi arbolito de "+business.businessName+". ¡Déjame un regalo! "+activityUrl(recipientToken);wa.href="https://wa.me/?text="+encodeURIComponent(shareText);wa.addEventListener("click",()=>track("share"),{once:true});}
 }
 async function loadTree(token){
@@ -66,7 +67,7 @@ async function createTree(name,parentToken=null){
  const {data,error}=await supabase.rpc("create_business_activity_participant",{p_business_id:business.businessId,p_activity_slug:activitySlug,p_display_name:name,p_parent_token:parentToken,p_visitor_key:visitorKey});
  if(error)throw error;
  const row=Array.isArray(data)?data[0]:data;if(!row?.participant_token)throw new Error("No se pudo crear tu arbolito.");
- recipientToken=row.participant_token;history.replaceState({}, "", activityUrl(recipientToken));
+ recipientToken=row.participant_token;try{localStorage.setItem(ownTokenKey(),recipientToken);}catch{}history.replaceState({}, "", activityUrl(recipientToken));
  await loadTree(recipientToken);
  if(activity.config?.show_products_after_create!==false)renderProducts();
  $("createTreePanel").hidden=true;$("treePanel").hidden=false;
@@ -76,7 +77,7 @@ async function submitGift(event){
  event.preventDefault();const button=$("sendGift");button.disabled=true;
  try{
   const form=new FormData(event.currentTarget);
-  const {error}=await supabase.rpc("submit_business_activity_gift",{p_business_id:business.businessId,p_activity_slug:activitySlug,p_recipient_token:recipientToken,p_sender_name:String(form.get("sender_name")||"").trim(),p_message:String(form.get("message")||"").trim(),p_sender_token:null,p_visitor_key:visitorKey});
+  const {error}=await supabase.rpc("submit_business_activity_gift",{p_business_id:business.businessId,p_activity_slug:activitySlug,p_recipient_token:recipientToken,p_sender_name:String(form.get("sender_name")||"").trim(),p_message:String(form.get("message")||"").trim(),p_sender_token:(()=>{try{return localStorage.getItem(ownTokenKey())||null;}catch{return null;}})(),p_visitor_key:visitorKey});
   if(error)throw error;
   await loadTree(recipientToken);$("giftForm").reset();status(activity.config?.gift_success_message||"Tu regalo fue enviado.");
   if(activity.config?.show_products_after_gift!==false)renderProducts();
