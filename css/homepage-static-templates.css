@@ -221,3 +221,151 @@ main.approved-template-host{
     height:clamp(260px,65vw,440px);
   }
 }
+
+
+/* Shared full-bleed layout system for every approved homepage template.
+   Backgrounds may span the viewport; content remains centered and safely inset. */
+.approved-homepage-template{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0;
+  min-height:100vh;
+  margin:0!important;
+  overflow-x:clip;
+}
+.approved-homepage-template .wrap{
+  box-sizing:border-box;
+  width:100%!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:max(32px,calc((100% - 1320px)/2))!important;
+  padding-right:max(32px,calc((100% - 1320px)/2))!important;
+}
+/* Large colored/image hero panels extend to both viewport edges. */
+.approved-homepage-template.restaurant .hero,
+.approved-homepage-template.hardware .promo{
+  width:100%!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+/* Keep header controls inside the content grid, never against the viewport edge. */
+.approved-homepage-template.restaurant .topnav,
+.approved-homepage-template.hardware .headmain,
+.approved-homepage-template.hardware .departments,
+.approved-homepage-template.fashion .masthead,
+.approved-homepage-template.home .header,
+.approved-homepage-template.nails .nails-header{
+  box-sizing:border-box;
+}
+.approved-homepage-template.restaurant .topnav,
+.approved-homepage-template.home .header{
+  gap:clamp(14px,2vw,30px);
+}
+.approved-homepage-template.restaurant .topnav .navlinks,
+.approved-homepage-template.home .header .navlinks,
+.approved-homepage-template.nails .nails-nav{
+  min-width:0;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:clamp(12px,1.8vw,25px);
+  padding-left:clamp(8px,1.2vw,18px);
+  padding-right:clamp(8px,1.2vw,18px);
+}
+.approved-homepage-template.restaurant .topnav>b,
+.approved-homepage-template.home .header>b,
+.approved-homepage-template.nails .nails-booking{
+  flex:0 0 auto;
+  white-space:nowrap;
+  margin-right:8px;
+}
+.approved-homepage-template.hardware .headmain .account{
+  flex:0 0 auto;
+  white-space:nowrap;
+  margin-right:8px;
+}
+.approved-homepage-template.hardware .departments{
+  flex-wrap:wrap;
+  row-gap:12px;
+}
+.approved-homepage-template.fashion .masthead .navlinks{
+  flex-wrap:wrap;
+  row-gap:12px;
+  padding-left:12px;
+  padding-right:12px;
+}
+.approved-homepage-template .hero,
+.approved-homepage-template .promo,
+.approved-homepage-template .editorial,
+.approved-homepage-template .nails-hero{
+  min-width:0;
+}
+.approved-homepage-template .hero-copy,
+.approved-homepage-template .promo-copy,
+.approved-homepage-template .editorial-copy,
+.approved-homepage-template .nails-hero-copy{
+  min-width:0;
+}
+@media(max-width:760px){
+  .approved-homepage-template .wrap{
+    padding-left:20px!important;
+    padding-right:20px!important;
+  }
+  .approved-homepage-template.restaurant .topnav,
+  .approved-homepage-template.home .header,
+  .approved-homepage-template.nails .nails-header{
+    flex-wrap:wrap;
+    row-gap:14px;
+  }
+  .approved-homepage-template.restaurant .topnav .navlinks,
+  .approved-homepage-template.home .header .navlinks,
+  .approved-homepage-template.nails .nails-nav{
+    order:3;
+    flex-basis:100%;
+    justify-content:flex-start;
+    padding-left:0;
+    padding-right:0;
+  }
+  .approved-homepage-template.hardware .headmain{
+    flex-wrap:wrap;
+  }
+  .approved-homepage-template.hardware .headmain .search{
+    order:3;
+    flex-basis:100%;
+  }
+  .approved-homepage-template.restaurant .hero,
+  .approved-homepage-template.hardware .promo,
+  .approved-homepage-template.fashion .editorial,
+  .approved-homepage-template.home .hero,
+  .approved-homepage-template.nails .nails-hero{
+    grid-template-columns:1fr;
+    gap:26px;
+  }
+  .approved-homepage-template.restaurant .hero-photo,
+  .approved-homepage-template.hardware .promo-photo{
+    min-height:260px;
+  }
+  .approved-homepage-template.home .hero-photo{
+    height:clamp(260px,65vw,440px);
+  }
+  .approved-homepage-template.hardware .shop-layout{
+    grid-template-columns:1fr;
+  }
+  .approved-homepage-template.restaurant .dish-grid,
+  .approved-homepage-template.hardware .product-grid,
+  .approved-homepage-template.home .rooms,
+  .approved-homepage-template.nails .nails-work-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:480px){
+  .approved-homepage-template.restaurant .dish-grid,
+  .approved-homepage-template.hardware .product-grid,
+  .approved-homepage-template.home .rooms,
+  .approved-homepage-template.nails .nails-work-grid,
+  .approved-homepage-template.fashion .looks{
+    grid-template-columns:1fr;
+  }
+}
