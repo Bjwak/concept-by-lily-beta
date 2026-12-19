@@ -652,3 +652,14 @@ body[data-page-template="restaurant"] .site-footer{background:var(--restaurant-f
   }
   body[data-page-template="restaurant"] .site-header .main-nav .restaurant-reserve-link{margin-left:0;}
 }
+
+/* Restaurant menu cards use the live template palette as well. */
+body[data-page-template="restaurant"] .restaurant-dish{
+  background:var(--restaurant-soft,#f0dfd5)!important;
+  color:var(--restaurant-ink,#30231e)!important;
+}
+body[data-page-template="restaurant"] .restaurant-dish h3,
+body[data-page-template="restaurant"] .restaurant-dish strong{color:var(--restaurant-deep,#745044)!important;}
+body[data-page-template="restaurant"] .restaurant-dish p{color:var(--restaurant-muted,#806b5e)!important;}
+body[data-page-template="restaurant"] .restaurant-dish-media{background:var(--restaurant-line,#ead9ce)!important;}
+body[data-page-template="restaurant"] .restaurant-menu .dish-heading h2{color:var(--restaurant-ink,#30231e)!important;}
