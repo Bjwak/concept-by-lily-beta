@@ -10,9 +10,9 @@ const ownEditTokenKey=()=> "omnira:activity-own-edit:"+business.businessId+":"+a
 const defaultTreeCustomization={tree_color:"#2F6B4F",ornament_color:"#D94F4F",lights_color:"#F6D36B",background_color:"#F7F0E5",decoration:"classic",topper:"star",light_mode:"multicolor",light_shape:"round"};
 const validHex=(value,fallback)=>/^#[0-9a-f]{6}$/i.test(String(value||""))?value:fallback;
 function readTreeCustomization(){const c=tree?.customization||{};return {...defaultTreeCustomization,...c,tree_color:validHex(c.tree_color,defaultTreeCustomization.tree_color),ornament_color:validHex(c.ornament_color,defaultTreeCustomization.ornament_color),lights_color:validHex(c.lights_color,defaultTreeCustomization.lights_color),background_color:validHex(c.background_color,defaultTreeCustomization.background_color)};}
-function customizationFromForm(){return {tree_color:$("treeColor").value,ornament_color:$("ornamentColor").value,lights_color:$("lightsColor").value,background_color:$("treeBackground").value,decoration:$("treeDecoration").value,topper:$("treeTopper").value};}
+function customizationFromForm(){return {tree_color:$("treeColor").value,ornament_color:$("ornamentColor").value,lights_color:$("lightsColor").value,background_color:$("treeBackground").value,decoration:$("treeDecoration").value,topper:$("treeTopper").value,light_mode:$("lightMode").value,light_shape:$("lightShape").value};}
 function renderTreeArtwork(custom=readTreeCustomization()){
- const root=$("#treeArtwork");if(!root)return;
+ const root=$("treeArtwork");if(!root)return;
  const treeColor=validHex(custom.tree_color,defaultTreeCustomization.tree_color),ornament=validHex(custom.ornament_color,defaultTreeCustomization.ornament_color),lights=validHex(custom.lights_color,defaultTreeCustomization.lights_color),background=validHex(custom.background_color,defaultTreeCustomization.background_color);
  const style=["classic","minimal","festive"].includes(custom.decoration)?custom.decoration:"classic";
  const topper=({star:"★",bow:"🎀",snowflake:"❄"})[custom.topper]||"★";
@@ -39,7 +39,7 @@ function fillTreeCustomizationForm(){
  const c=readTreeCustomization();
  $("editTreeName").value=tree?.participant?.name||"";
  $("treeColor").value=c.tree_color;$("ornamentColor").value=c.ornament_color;$("lightsColor").value=c.lights_color;$("treeBackground").value=c.background_color;
- $("treeDecoration").value=c.decoration;$("treeTopper").value=c.topper;
+ $("treeDecoration").value=c.decoration;$("treeTopper").value=c.topper;$("lightMode").value=c.light_mode||"multicolor";$("lightShape").value=c.light_shape||"round";
  renderTreeArtwork(c);
 }
 
