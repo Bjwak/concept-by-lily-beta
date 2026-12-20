@@ -43,7 +43,26 @@
       </section>
       <section id="treePanel" class="experience-panel" hidden>
         <div class="tree-heading"><div><p class="activities-eyebrow">ARBOLITO DE</p><h2 id="treeOwnerName"></h2></div><span id="giftCount" class="gift-count">0 regalos</span></div>
-        <div class="tree-illustration" aria-hidden="true"><span>⭐</span><span>🎄</span><span>🎁</span></div>
+        <div id="treeArtwork" class="tree-illustration" role="img" aria-label="Arbolito personalizado"></div>
+        <div class="tree-editor-tools">
+          <button id="editTreeToggle" class="secondary-action" type="button" hidden>Personalizar mi arbolito</button>
+          <form id="treeCustomizationForm" class="tree-customization-form" hidden>
+            <h3>Diseña tu arbolito</h3>
+            <label for="editTreeName">Nombre del arbolito</label>
+            <input id="editTreeName" name="display_name" minlength="2" maxlength="80" required>
+            <div class="tree-color-grid">
+              <label>Color del árbol<input id="treeColor" type="color" value="#2F6B4F"></label>
+              <label>Color de esferas<input id="ornamentColor" type="color" value="#D94F4F"></label>
+              <label>Color de luces<input id="lightsColor" type="color" value="#F6D36B"></label>
+              <label>Fondo<input id="treeBackground" type="color" value="#F7F0E5"></label>
+            </div>
+            <label for="treeDecoration">Estilo de decoración</label>
+            <select id="treeDecoration"><option value="classic">Clásico</option><option value="minimal">Minimalista</option><option value="festive">Festivo</option></select>
+            <label for="treeTopper">Adorno superior</label>
+            <select id="treeTopper"><option value="star">Estrella</option><option value="bow">Lazo</option><option value="snowflake">Copo de nieve</option></select>
+            <div class="tree-customization-actions"><button id="saveTreeCustomization" type="submit">Guardar diseño</button><button id="cancelTreeCustomization" class="secondary-action" type="button">Cancelar</button></div>
+          </form>
+        </div>
         <h3 id="giftPrompt">Déjale un regalo y un mensaje.</h3>
         <form id="giftForm" class="activity-form">
           <label for="senderName">Tu nombre</label><input id="senderName" name="sender_name" minlength="2" maxlength="80" required placeholder="¿Quién envía el regalo?">
