@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Participa en las actividades de este negocio y comparte la experiencia.">
   <title>Actividades | Tienda</title>
-  <link rel="stylesheet" href="../css/actividades-publicas.css?v=20261220-tree-customization-01">
-  <script type="module" src="../js/actividad-experiencia-publica.js?v=20261220-tree-editor-02"></script>
+  <link rel="stylesheet" href="../css/actividades-publicas.css?v=20261220-tree-gifts-01">
+  <script type="module" src="../js/actividad-experiencia-publica.js?v=20261220-tree-gifts-02"></script>
 </head>
 <body>
   <header class="activities-header">
@@ -66,6 +66,9 @@
         <h3 id="giftPrompt">Déjale un regalo y un mensaje.</h3>
         <form id="giftForm" class="activity-form">
           <label for="senderName">Tu nombre</label><input id="senderName" name="sender_name" minlength="2" maxlength="80" required placeholder="¿Quién envía el regalo?">
+          <label for="giftType">Tipo de regalo</label>
+          <select id="giftType" name="gift_type"><option value="virtual">Regalo virtual 🎄</option><option value="product">Un producto del catálogo 🎁</option></select>
+          <div id="giftProductChoice" hidden><label for="giftProduct">Producto que quieres dedicar</label><select id="giftProduct" name="product_id" disabled><option value="">Selecciona un producto</option></select><p class="gift-form-hint">El producto se mostrará como dedicatoria en el arbolito. No genera una compra ni un pedido.</p></div>
           <label for="giftMessage">Tu mensaje</label><textarea id="giftMessage" name="message" minlength="1" maxlength="500" required placeholder="Escribe un mensaje especial…"></textarea>
           <button id="sendGift" type="submit">Enviar regalo 🎁</button>
         </form>
