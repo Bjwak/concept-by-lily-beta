@@ -51,3 +51,11 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",Ari
 .gift-product img{width:76px;height:76px;flex:0 0 76px;object-fit:cover;border-radius:8px}
 .gift-product-detail{display:grid;gap:6px}.gift-product-detail span{font-size:13px;color:var(--muted);font-weight:700}
 .gift-form-hint{margin:0 0 6px;color:var(--muted);font-size:12px;line-height:1.5}
+
+/* Arbolito 3D: volumen, reflejos y luces animadas */
+.tree-illustration{position:relative;isolation:isolate;min-height:370px;padding:22px;border:1px solid rgba(255,255,255,.55);background-image:radial-gradient(ellipse at 50% 100%,rgba(35,57,43,.13),transparent 58%),radial-gradient(circle at 50% 0%,rgba(255,255,255,.7),transparent 52%);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -18px 35px rgba(70,55,35,.05)}
+.tree-illustration:before{content:"";position:absolute;inset:auto 12% 15px;height:22px;border-radius:50%;background:radial-gradient(ellipse,rgba(30,40,30,.2),transparent 70%);filter:blur(8px);z-index:-1}
+.tree-illustration svg{width:min(100%,330px);max-height:390px;overflow:visible;filter:drop-shadow(0 18px 14px rgba(22,39,28,.2))}
+.tree-bulb{animation:treeLightPulse 1.8s ease-in-out infinite alternate;animation-delay:var(--bulb-delay,0s)}
+@keyframes treeLightPulse{from{opacity:.76}to{opacity:1;filter:drop-shadow(0 0 5px currentColor)}}
+@media(prefers-reduced-motion:reduce){.tree-bulb{animation:none}}
