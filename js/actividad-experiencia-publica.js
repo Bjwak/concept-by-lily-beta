@@ -119,7 +119,7 @@ function initTree3D(root,custom){
   tree3d={root,renderer,scene,camera,treeGroup,controls,observer,raf,canvas};
  }
  const {renderer,scene,treeGroup}=tree3d;
- while(treeGroup.children.length){const child=treeGroup.children.pop();treeGroup.remove(child);child.traverse?.(disposeTreeObject);}
+ while(treeGroup.children.length){const child=treeGroup.children[0];treeGroup.remove(child);child.traverse?.(disposeTreeObject);}
  const newTree=buildTree3D(custom);treeGroup.add(newTree);treeGroup.userData.bulbs=newTree.userData.bulbs;
  const bg=validHex(custom.background_color,defaultTreeCustomization.background_color);root.style.background=bg;root.style.setProperty("--tree-stage-color",bg);
  renderer.render(scene,tree3d.camera);
