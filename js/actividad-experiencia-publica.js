@@ -21,6 +21,15 @@ function renderTreeArtwork(custom=readTreeCustomization()){
  root.style.background=background;
  root.innerHTML='<svg viewBox="0 0 240 270" width="240" height="270" aria-hidden="true" focusable="false"><text x="120" y="34" text-anchor="middle" font-size="29">'+topper+'</text><path d="M120 48 L72 119 H94 L56 171 H91 L42 222 H198 L149 171 H184 L146 119 H168 Z" fill="'+treeColor+'" stroke="rgba(0,0,0,.08)" stroke-width="2"/><rect x="108" y="220" width="24" height="27" rx="3" fill="#8B5A3C"/>'+circles.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+ornament+'" stroke="rgba(255,255,255,.75)" stroke-width="2"/>').join("")+lightsPoints.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+lights+'" stroke="#fff" stroke-width="1.5"/>').join("")+'</svg>';
 }
+async function claimLegacyTreeEditKey(){
+ try{
+  const existing=localStorage.getItem(ownEditTokenKey());if(existing)return;
+  const {data,error}=await supabase.rpc("claim_business_activity_tree_edit",{p_business_id:business.businessId,p_activity_slug:activitySlug,p_participant_token:recipientToken,p_visitor_key:visitorKey});
+  if(error||!data)return;
+  localStorage.setItem(ownEditTokenKey(),data);
+  $("editTreeToggle").hidden=false;
+ }catch(e){console.warn("Tree edit recovery unavailable:",e?.message||e);}
+}
 function fillTreeCustomizationForm(){
  const c=readTreeCustomization();
  $("editTreeName").value=tree?.participant?.name||"";
@@ -80,7 +89,7 @@ function renderTree(){
  else for(const gift of gifts){const item=document.createElement("article");item.className="gift-card";const name=document.createElement("strong");name.textContent=gift.sender_name;const msg=document.createElement("p");msg.textContent=gift.message;const date=document.createElement("small");date.textContent=new Date(gift.created_at).toLocaleDateString("es-NI",{dateStyle:"medium"});item.append(name,msg,date);list.append(item);}
  $("giftPrompt").textContent=activity.config?.gift_prompt||"Déjale un regalo y un mensaje.";
  const ownToken=(()=>{try{return localStorage.getItem(ownTokenKey())||"";}catch{return "";}})();const isOwnTree=ownToken===recipientToken;
- $("giftForm").hidden=isOwnTree;$("inviteOwnTree").hidden=isOwnTree;const hasEditKey=(()=>{try{return !!localStorage.getItem(ownEditTokenKey());}catch{return false;}})();$("editTreeToggle").hidden=!(isOwnTree&&hasEditKey);
+ $("giftForm").hidden=isOwnTree;$("inviteOwnTree").hidden=isOwnTree;const hasEditKey=(()=>{try{return !!localStorage.getItem(ownEditTokenKey());}catch{return false;}})();$("editTreeToggle").hidden=!(isOwnTree&&hasEditKey);if(isOwnTree&&!hasEditKey)claimLegacyTreeEditKey();
  $("treeCustomizationForm").hidden=true;
  $("activityShare").hidden=false;const wa=$("activityWhatsApp");if(wa){const shareText="Te comparto mi arbolito de "+business.businessName+". ¡Déjame un regalo! "+activityUrl(recipientToken);wa.href="https://wa.me/?text="+encodeURIComponent(shareText);wa.onclick=()=>track("share");}
 }
