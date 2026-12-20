@@ -86,8 +86,30 @@ function renderTree(){
  const gifts=tree.gifts||[];$("giftCount").textContent=Number(tree.gift_count??gifts.length)+" regalo"+(Number(tree.gift_count??gifts.length)===1?"":"s");
  const list=$("giftList");list.replaceChildren();
  if(!gifts.length){const empty=document.createElement("p");empty.className="activity-empty";empty.textContent="Todavía no hay regalos. Comparte tu arbolito para recibir el primero.";list.append(empty);}
- else for(const gift of gifts){const item=document.createElement("article");item.className="gift-card";const name=document.createElement("strong");name.textContent=gift.sender_name;const msg=document.createElement("p");msg.textContent=gift.message;const date=document.createElement("small");date.textContent=new Date(gift.created_at).toLocaleDateString("es-NI",{dateStyle:"medium"});item.append(name,msg,date);list.append(item);}
+ else for(const gift of gifts){
+  const item=document.createElement("article");item.className="gift-card";
+  const name=document.createElement("strong");name.textContent=gift.sender_name;
+  const kind=document.createElement("span");kind.className="gift-kind";kind.textContent=gift.gift_type==="product"?"🎁 Regalo del catálogo":"✨ Regalo virtual";
+  item.append(name,kind);
+  if(gift.gift_type==="product"&&gift.product_name){
+   const product=document.createElement("div");product.className="gift-product";
+   if(gift.product_image_path){const image=document.createElement("img");image.src=storageImage(gift.product_image_path);image.alt=gift.product_name;image.loading="lazy";product.append(image);}
+   const detail=document.createElement("div");detail.className="gift-product-detail";
+   const title=document.createElement("strong");title.textContent=gift.product_name;detail.append(title);
+   if(gift.product_price!==null&&gift.product_price!==undefined){const price=document.createElement("span");price.textContent=new Intl.NumberFormat("es-NI",{style:"currency",currency:gift.product_currency||"NIO"}).format(Number(gift.product_price)||0);detail.append(price);}
+   product.append(detail);item.append(product);
+  }
+  const msg=document.createElement("p");msg.textContent=gift.message;const date=document.createElement("small");date.textContent=new Date(gift.created_at).toLocaleDateString("es-NI",{dateStyle:"medium"});item.append(msg,date);list.append(item);
+ }
  $("giftPrompt").textContent=activity.config?.gift_prompt||"Déjale un regalo y un mensaje.";
+ const giftProductSelect=$("giftProduct");if(giftProductSelect){
+  giftProductSelect.replaceChildren(new Option("Selecciona un producto","")); 
+  for(const product of (activity.products||[])){const option=new Option(product.name,product.id);giftProductSelect.add(option);}
+  const hasProducts=(activity.products||[]).length>0;$("giftProductChoice").hidden=!hasProducts;
+  if(!hasProducts){$("giftType").value="virtual";$("giftType").disabled=true;}else $("giftType").disabled=false;
+  giftProductSelect.required=$("giftType").value==="product";
+  giftProductSelect.disabled=$("giftType").value!=="product";
+ }
  const ownToken=(()=>{try{return localStorage.getItem(ownTokenKey())||"";}catch{return "";}})();const isOwnTree=ownToken===recipientToken;
  $("giftForm").hidden=isOwnTree;$("inviteOwnTree").hidden=isOwnTree;const hasEditKey=(()=>{try{return !!localStorage.getItem(ownEditTokenKey());}catch{return false;}})();$("editTreeToggle").hidden=!(isOwnTree&&hasEditKey);if(isOwnTree&&!hasEditKey)claimLegacyTreeEditKey();
  $("treeCustomizationForm").hidden=true;
@@ -131,7 +153,10 @@ async function submitGift(event){
  event.preventDefault();const button=$("sendGift");button.disabled=true;
  try{
   const form=new FormData(event.currentTarget);
-  const {error}=await supabase.rpc("submit_business_activity_gift",{p_business_id:business.businessId,p_activity_slug:activitySlug,p_recipient_token:recipientToken,p_sender_name:String(form.get("sender_name")||"").trim(),p_message:String(form.get("message")||"").trim(),p_sender_token:(()=>{try{return localStorage.getItem(ownTokenKey())||null;}catch{return null;}})(),p_visitor_key:visitorKey});
+  const giftType=String(form.get("gift_type")||"virtual");
+  const productId=giftType==="product"?String(form.get("product_id")||""):null;
+  if(giftType==="product"&&!productId)throw new Error("Selecciona el producto que quieres regalar.");
+  const {error}=await supabase.rpc("submit_business_activity_gift_v2",{p_business_id:business.businessId,p_activity_slug:activitySlug,p_recipient_token:recipientToken,p_sender_name:String(form.get("sender_name")||"").trim(),p_message:String(form.get("message")||"").trim(),p_sender_token:(()=>{try{return localStorage.getItem(ownTokenKey())||null;}catch{return null;}})(),p_visitor_key:visitorKey,p_gift_type:giftType,p_product_id:productId});
   if(error)throw error;
   await loadTree(recipientToken);$("giftForm").reset();status(activity.config?.gift_success_message||"Tu regalo fue enviado.");
   if(activity.config?.show_products_after_gift!==false)renderProducts();
@@ -162,6 +187,7 @@ function renderActivity(){
  if(!interactive){$("experienceIntro").hidden=false;return;}
  $("createTreeForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("createTreeSubmit");b.disabled=true;try{await createTree($("treeName").value.trim(),recipientToken||null);}catch(err){status(err.message||"No se pudo crear tu arbolito.",true);}finally{b.disabled=false;}});
  $("giftForm").addEventListener("submit",submitGift);
+ $("giftType").addEventListener("change",()=>{const productMode=$("giftType").value==="product";$("giftProduct").disabled=!productMode;$("giftProduct").required=productMode;if(!productMode)$("giftProduct").value="";});
  $("editTreeToggle").addEventListener("click",()=>{fillTreeCustomizationForm();$("treeCustomizationForm").hidden=false;$("editTreeToggle").hidden=true;});
  $("cancelTreeCustomization").addEventListener("click",()=>{$("treeCustomizationForm").hidden=true;$("editTreeToggle").hidden=false;renderTreeArtwork();});
  $("treeCustomizationForm").addEventListener("input",()=>renderTreeArtwork(customizationFromForm()));
