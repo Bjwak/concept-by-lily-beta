@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10111d"><meta name="description" content="Explora plataformas de entretenimiento y solicita tu suscripción.">
+<title>Plataformas | Streaming</title>
+<link rel="stylesheet" href="./streaming.css?v=20261230-streaming-01">
+<script type="module" src="./streaming.js?v=20261230-streaming-01"></script>
+</head>
+<body>
+<header class="stream-head"><a class="stream-brand" href="../">STREAM<span>HUB</span></a><span id="businessName">Plataformas digitales</span><a class="stream-back" href="../">Volver al inicio</a></header>
+<main>
+<section class="stream-hero"><div><span class="stream-kicker">ENTRETENIMIENTO A TU ALCANCE</span><h1>Tus plataformas favoritas.<br><em>En un solo lugar.</em></h1><p>Explora los servicios disponibles y envíanos tu solicitud. Nuestro equipo revisará la disponibilidad y te contactará para confirmar tu suscripción.</p><a href="#platforms" class="stream-hero-cta">Explorar plataformas <span>↘</span></a></div><div class="stream-hero-art" aria-hidden="true"><div class="stream-orb orb-one"></div><div class="stream-orb orb-two"></div><div class="stream-screen"><span>PLAY</span><b>STREAM<br>YOUR WAY</b></div></div></section>
+<section id="platforms" class="stream-platform-section"><div class="stream-section-heading"><div><span class="stream-kicker">CATÁLOGO DIGITAL</span><h2>Elige lo que quieres ver.</h2></div><p>Solicita una plataforma y confirmaremos quién puede atenderte.</p></div><div id="platformGrid" class="stream-platform-grid"><p class="stream-loading">Cargando plataformas…</p></div></section>
+<section class="stream-how"><div><span class="stream-kicker">SENCILLO Y PERSONALIZADO</span><h2>Tu solicitud.<br>Atención de nuestro equipo.</h2></div><div class="stream-how-steps"><article><b>01</b><strong>Elige tu plataforma</strong><p>Revisa los servicios que ofrecemos.</p></article><article><b>02</b><strong>Envía tus datos</strong><p>Déjanos tu nombre, teléfono y correo.</p></article><article><b>03</b><strong>Confirmamos contigo</strong><p>Revisamos los perfiles y te contactamos para completar la contratación.</p></article></div></section>
+</main>
+<footer class="stream-footer"><strong id="footerBusiness">Plataformas digitales</strong><span>Atención personalizada · Solicitudes sujetas a disponibilidad</span></footer>
+<div id="requestModal" class="stream-modal" hidden role="dialog" aria-modal="true" aria-labelledby="requestTitle"><section class="stream-modal-card"><button id="closeRequest" class="stream-modal-close" type="button" aria-label="Cerrar">×</button><span class="stream-kicker">SOLICITUD DE SUSCRIPCIÓN</span><h2 id="requestTitle">Solicitar plataforma</h2><p id="selectedPlatform" class="stream-selected-platform"></p><form id="requestForm"><input type="hidden" name="platform_id"><label>Nombre completo<input name="customer_name" autocomplete="name" minlength="2" maxlength="120" required></label><label>Número telefónico<input name="customer_phone" type="tel" inputmode="tel" autocomplete="tel" minlength="8" maxlength="20" placeholder="8888 8888" required></label><label>Correo electrónico<input name="customer_email" type="email" autocomplete="email" maxlength="254" required></label><label>Plan solicitado<input name="requested_plan" maxlength="100" required></label><label>Información adicional<textarea name="customer_notes" rows="3" maxlength="1000" placeholder="Opcional"></textarea></label><p id="requestMessage" class="stream-form-message" role="status"></p><button id="submitRequest" class="stream-submit" type="submit">Enviar solicitud</button></form><small>Enviar esta solicitud no reserva un perfil ni genera un cobro. Te contactaremos para confirmar disponibilidad.</small></section></div>
+</body></html>
