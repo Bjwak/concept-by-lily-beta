@@ -216,6 +216,28 @@ function renderStaticPublicTemplate(template, config = {}) {
     if (node && /^(https?:|mailto:|tel:|#|\/|\.\/)/i.test(href)) node.setAttribute("href", href);
   }
 
+
+  if (template === "fashion") {
+    const categoryLinks = config.template_category_links || {};
+    for (let index = 1; index <= 3; index++) {
+      const mapping = categoryLinks["template_fashion_look_" + index];
+      if (!mapping?.store_slug || !mapping?.category_slug) continue;
+      const card = root.querySelector(".look:nth-child(" + index + ")");
+      if (!card) continue;
+      const categoryName = String(mapping.category_name || "").trim();
+      const label = card.querySelector("span");
+      if (label && categoryName) label.textContent = categoryName;
+      const href = publicBusinessUrl("catalogo/index.html", {
+        tienda: mapping.store_slug, categoria: mapping.category_slug
+      }, publicBusinessContext);
+      if (href) {
+        card.setAttribute("href", href);
+        card.setAttribute("aria-label", "Ver categoría " + (categoryName || "seleccionada"));
+      }
+    }
+  }
+
+
   const imageFields = {
     hardware: [[".promo-photo","template_hardware_hero_image"],...Array.from({length:3},(_,i)=>[".product:nth-child("+(i+1)+") img","template_hardware_product_"+(i+1)+"_image"])],
     fashion: [[".editorial-photo","template_fashion_hero_image"],...Array.from({length:3},(_,i)=>[".look:nth-child("+(i+1)+")","template_fashion_look_"+(i+1)+"_image"])],
