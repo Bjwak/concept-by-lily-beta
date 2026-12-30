@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261214-industry-flow-tags-07";
+import { resolvePublicBusiness, publicBusinessUrl, applyPublicBusinessIdentity } from "./public-business.js?v=20261229-onboarding-industries-02";
 import { syncPublicActivitiesLink } from "./public-activities.js?v=20261216-public-activities-01";
 import { APPROVED_STATIC_TEMPLATES } from "./homepage-static-templates.js?v=20261219-preview-canvas-contrast-activities-01";
 
