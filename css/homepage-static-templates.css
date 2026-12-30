@@ -63,6 +63,10 @@ main.approved-template-host{width:100%!important;max-width:none!important;margin
 .approved-homepage-template .brand[data-logo-position="left"]{left:0!important;transform:translateX(0)!important;text-align:left!important;}
 .approved-homepage-template .brand[data-logo-position="center"]{left:50%!important;transform:translateX(-50%)!important;text-align:center!important;}
 .approved-homepage-template .brand[data-logo-position="right"]{left:100%!important;transform:translateX(-100%)!important;text-align:right!important;}
+/* Fashion masthead: align the brand within the centered header without relative-offset drift. */
+.approved-homepage-template.fashion .masthead>.brand[data-logo-position="left"]{left:auto!important;transform:none!important;margin-left:0;margin-right:auto;}
+.approved-homepage-template.fashion .masthead>.brand[data-logo-position="center"]{left:auto!important;transform:none!important;margin-left:auto;margin-right:auto;}
+.approved-homepage-template.fashion .masthead>.brand[data-logo-position="right"]{left:auto!important;transform:none!important;margin-left:auto;margin-right:0;}
 body[data-page-template="restaurant"] .site-header{position:relative;}
 body[data-page-template="restaurant"] .site-header .brand[data-logo-position="left"]{position:relative;left:0;transform:translateX(0);}
 body[data-page-template="restaurant"] .site-header .brand[data-logo-position="center"]{position:relative;left:50%;transform:translateX(-50%);}
